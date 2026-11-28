@@ -73,7 +73,7 @@ final class ForeignLines {
             String text = line.getString();
             if (!text.isBlank() && !alreadyShown.contains(text)) kept.add(line);
         }
-        // Les aides de touche et les barres de maintien des autres mods vont au bout du trait sous l'en-tête.
+        // Les aides de touche et les barres de maintien des autres mods vont dans l'en-tête, sur la ligne du type.
         ForeignTooltips.Result foreign = ForeignTooltips.read(kept);
         for (Component line : foreign.remaining()) {
             String text = line.getString();

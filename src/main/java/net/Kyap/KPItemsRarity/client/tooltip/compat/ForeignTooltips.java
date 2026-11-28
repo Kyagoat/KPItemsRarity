@@ -24,7 +24,7 @@ public final class ForeignTooltips {
 
     /**
      * @param remaining les lignes qu'aucune règle n'a prises
-     * @param keys      les touches à afficher au bout du trait sous l'en-tête ("Z", "Maj")
+     * @param keys      les touches à afficher sur la ligne du type, dans l'en-tête ("Z", "Maj")
      * @param hold      remplissage d'une barre de maintien en cours, de 0 à 1, ou -1 s'il n'y en a pas
      */
     public record Result(List<Component> remaining, List<String> keys, float hold) {

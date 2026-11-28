@@ -25,15 +25,10 @@ public final class RpgFrame {
      * @param headerHeight hauteur de l'en-tête (plus clair, avec une lueur de la couleur du cadre), 0 = aucun
      */
     public static void draw(GuiGraphics g, int x, int y, int w, int h, int headerHeight, FrameStyle style) {
-        draw(g, x, y, w, h, headerHeight, 0, style);
-    }
-
-    /** @param separatorGap place laissée au bout droit du trait sous l'en-tête (pour les touches) */
-    public static void draw(GuiGraphics g, int x, int y, int w, int h, int headerHeight, int separatorGap, FrameStyle style) {
         float glow = style.pulse() ? breathing() : 1.0f;
         g.fill(x + 2, y + 2, x + w + 3, y + h + 3, SHADOW);
         g.fillGradient(x, y, x + w, y + h, BACKGROUND_TOP, BACKGROUND_BOTTOM);
-        if (headerHeight > 0) drawHeader(g, x, y, w, headerHeight, separatorGap, style.accent(), glow);
+        if (headerHeight > 0) drawHeader(g, x, y, w, headerHeight, style.accent(), glow);
         outline(g, x - 1, y - 1, w + 2, h + 2, OUTLINE);
         outline(g, x, y, w, h, Palette.argb(style.accent(), (int) (0xB4 * glow)));
         g.fill(x + 1, y + 1, x + w - 1, y + 2, SHEEN);
@@ -45,10 +40,10 @@ public final class RpgFrame {
         return 0.7f + 0.3f * (float) Math.sin(Util.getMillis() / 380.0);
     }
 
-    private static void drawHeader(GuiGraphics g, int x, int y, int w, int headerHeight, int separatorGap, int accent, float glow) {
+    private static void drawHeader(GuiGraphics g, int x, int y, int w, int headerHeight, int accent, float glow) {
         g.fill(x, y, x + w, y + headerHeight, HEADER);
         g.fillGradient(x + 1, y + 1, x + w - 1, y + Math.min(headerHeight, 26), Palette.argb(accent, (int) (0x46 * glow)), Palette.argb(accent, 0));
-        separator(g, x + 6, x + w - 6 - separatorGap, y + headerHeight, accent);
+        separator(g, x + 6, x + w - 6, y + headerHeight, accent);
     }
 
     private static void drawOrnaments(GuiGraphics g, int x, int y, int w, int h, int accent, int ornaments) {

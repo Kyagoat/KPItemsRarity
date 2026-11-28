@@ -91,8 +91,8 @@ final class ItemCard {
         addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description);
 
         ModRarity rarity = ItemRarity.of(stack);
-        return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity),
-                keys(foreign.keys(), foreign.hold()));
+        ItemHeader header = new ItemHeader(stack, def, stats, rarity, shownSince, keys(foreign.keys(), foreign.hold()));
+        return new Card(header, body, durability(), FrameStyle.of(rarity));
     }
 
     @Nullable
@@ -174,7 +174,7 @@ final class ItemCard {
     private static final int HOLD_BAR_LENGTH = 12;
 
     /**
-     * Toutes les touches au même endroit, au bout du trait sous l'en-tête : "[Z]  [Alt]". Celles des autres mods (Ponder
+     * Toutes les touches au même endroit, sur la ligne du type à gauche de l'aperçu : "[Z] [Alt]". Celles des autres mods (Ponder
      * de Create...) sortent de leur texte ; la barre de maintien d'une touche s'y dessine en petit pendant qu'elle se remplit.
      */
     @Nullable

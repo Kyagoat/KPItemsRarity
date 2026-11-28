@@ -40,6 +40,8 @@ import org.jetbrains.annotations.Nullable;
  */
 final class ItemHeader implements Card.Header {
     private static final int PAD = 7, NAME_H = 11, SUBTITLE_H = 10, ICON_TOP = PAD + 12;
+    /** Écart entre le type et les touches, et entre les touches et l'aperçu. */
+    private static final int KEYS_GAP = 8, ICON_MARGIN = 5;
 
     private final ItemStack stack;
     /** Depuis quand l'objet est survolé : le nom trop long attend un peu avant de défiler. */
@@ -47,13 +49,17 @@ final class ItemHeader implements Card.Header {
     private final Component name;
     private final Component rarityLabel;
     private final Component subtitle;
+    /** Touches à maintenir ("[Z] [Alt]"), sur la ligne du type, à gauche de l'aperçu ; null s'il n'y en a pas. */
+    @Nullable private final Component keys;
     @Nullable private final BaseValue base;
     private final int accent;
     /** Taille de l'aperçu de l'objet (la même pour tous les objets). */
     private final int icon = ClientConfig.iconSize();
 
-    ItemHeader(ItemStack stack, @Nullable ItemDefinition def, @Nullable ItemStats stats, ModRarity rarity, long shownSince) {
+    ItemHeader(ItemStack stack, @Nullable ItemDefinition def, @Nullable ItemStats stats, ModRarity rarity, long shownSince,
+               @Nullable Component keys) {
         this.stack = stack;
+        this.keys = keys;
         this.shownSince = shownSince;
         this.accent = Palette.rarity(rarity);
         this.name = stack.getHoverName().copy().withStyle(Style.EMPTY.withBold(true)
@@ -76,7 +82,8 @@ final class ItemHeader implements Card.Header {
     @Override
     public int width(Font font) {
         int nameLine = Math.min(font.width(name), ScrollingName.MAX_WIDTH) + 12 + font.width(rarityLabel);
-        int textBesideIcon = Math.max(font.width(subtitle), base != null ? base.width(font) : 0) + icon + 10;
+        int subtitleLine = font.width(subtitle) + (keys != null ? KEYS_GAP + font.width(keys) : 0);
+        int textBesideIcon = Math.max(subtitleLine, base != null ? base.width(font) : 0) + icon + 10;
         return Math.max(nameLine, textBesideIcon);
     }
 
@@ -95,6 +102,7 @@ final class ItemHeader implements Card.Header {
         g.drawString(font, rarityLabel, right - font.width(rarityLabel), y - 2, 0xFFFFFF, true);
         y += NAME_H;
         g.drawString(font, subtitle, left, y, Palette.TEXT_DIM, true);
+        if (keys != null) g.drawString(font, keys, right - icon - ICON_MARGIN - font.width(keys), y, 0xFFFFFF, true);
         y += SUBTITLE_H;
         if (base != null) base.draw(g, font, left, y + 3);
         drawIcon(g, right - icon, top + ICON_TOP);
