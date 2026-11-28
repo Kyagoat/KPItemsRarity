@@ -238,8 +238,8 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
     // ---------------------------------------------------------------- Encadrés
 
     /**
-     * Encadré d'un passif : nom et voyant d'état sur la première ligne, puis sa description et (Alt) sa formule,
-     * retournées à la largeur. Plus pâle quand le passif n'est pas actif.
+     * Encadré d'un passif : nom et voyant d'état sur la première ligne, puis sa description retournée à la largeur.
+     * Plus pâle quand le passif n'est pas actif.
      */
     final class Passive implements Elem {
         private static final int PAD = 5, NAME_H = 11, LINE_H = 10, MIN_WIDTH = 60;
@@ -247,20 +247,17 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         private static final int INSIDE_TOP = 4, INSIDE_BOTTOM = 4, BELOW = 3;
         private final Component name, state;
         private final Wrapped description;
-        @Nullable private final Wrapped formula;
         private final int color;
         private final boolean on;
 
         /**
-         * @param state   voyant à droite du nom (actif, en recharge...)
-         * @param formula réglages bruts, montrés avec Alt (null sinon)
-         * @param on      le passif agit en ce moment
+         * @param state voyant à droite du nom (actif, en recharge...)
+         * @param on    le passif agit en ce moment
          */
-        public Passive(Component name, Component state, Component description, @Nullable Component formula, int color, boolean on) {
+        public Passive(Component name, Component state, Component description, int color, boolean on) {
             this.name = name;
             this.state = state;
             this.description = new Wrapped(description, MIN_WIDTH);
-            this.formula = formula == null ? null : new Wrapped(formula, MIN_WIDTH);
             this.color = color;
             this.on = on;
         }
@@ -269,13 +266,9 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
             return description.lines(font, wrapWidth - 2 * PAD);
         }
 
-        private List<FormattedCharSequence> formulaLines(Font font, int wrapWidth) {
-            return formula == null ? List.of() : formula.lines(font, wrapWidth - 2 * PAD);
-        }
-
         @Override
         public int height(Font font, int wrapWidth) {
-            int lines = descriptionLines(font, wrapWidth).size() + formulaLines(font, wrapWidth).size();
+            int lines = descriptionLines(font, wrapWidth).size();
             return INSIDE_TOP + NAME_H + lines * LINE_H + INSIDE_BOTTOM + BELOW;
         }
 
@@ -295,10 +288,6 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
             textY += NAME_H;
             for (FormattedCharSequence line : descriptionLines(font, area.wrapWidth())) {
                 g.drawString(font, line, x0 + PAD, textY, on ? 0xE8E8E8 : Palette.TEXT_DIM, true);
-                textY += LINE_H;
-            }
-            for (FormattedCharSequence line : formulaLines(font, area.wrapWidth())) {
-                g.drawString(font, line, x0 + PAD, textY, Palette.TEXT_FAINT, true);
                 textY += LINE_H;
             }
         }

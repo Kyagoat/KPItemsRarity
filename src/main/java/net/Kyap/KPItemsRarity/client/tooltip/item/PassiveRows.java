@@ -75,8 +75,7 @@ final class PassiveRows {
         MutableComponent name = Component.literal("✧ ").append(passive.name()).withStyle(style -> style.withColor(color).withBold(true));
         if (pieces != null) name.append(Component.translatable("tooltip.kpitemsrarity.passive.pieces", pieces)
                 .withStyle(style -> style.withColor(Palette.TEXT_FAINT).withBold(false)));
-        Component formula = null;
-        boxes.add(new Elem.Passive(name, state(passive, on, player), passive.description(), formula, color, on));
+        boxes.add(new Elem.Passive(name, state(passive, on, player), passive.description(), color, on));
     }
 
     /** Le voyant à droite du nom : inactif (pas porté), en recharge, en attente de sa condition, ou actif. */

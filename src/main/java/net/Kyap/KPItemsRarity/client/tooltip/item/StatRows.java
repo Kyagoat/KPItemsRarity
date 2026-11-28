@@ -37,13 +37,11 @@ import java.util.Locale;
  *
  * Toujours un signe, vert pour un bonus, rouge pour un malus, gris tant que le jet n'est pas tiré (menu créatif,
  * JEI : on ne voit que ce qu'il pourrait donner) ; le nom en gris clair. L'ordre est celui des stats
- * ("order" dans kp_stats, le même que la fiche de personnage). Maj : une courte explication sous chaque stat.
+ * ("order" dans kp_stats, le même que la fiche de personnage).
  */
 final class StatRows {
     private StatRows() {}
 
-    /** Largeur où couper l'explication d'une stat (Maj). */
-    private static final int HELP_WIDTH = 150;
     private static final Comparator<Entry> ORDER = Comparator.comparingInt((Entry e) -> e.stat().order).thenComparing(e -> e.stat().id);
 
     /**
