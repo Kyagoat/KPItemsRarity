@@ -149,19 +149,32 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
     /** Texte libre (lore, descriptions, textes des autres mods), retourné à la largeur ; un paragraphe vide = ligne vide. */
     final class Text implements Elem {
         private static final int LINE_H = 10, MIN_WIDTH = 40;
+        private static final int HINT_GAP = 6;
         private final List<Wrapped> paragraphs = new ArrayList<>();
         private final int color;
+        /** Touches au bout de la première ligne ("[Z]"), la ligne s'arrêtant avant elles ; null s'il n'y en a pas. */
+        @Nullable private final Component hint;
 
         public Text(List<Component> paragraphs, int color) {
+            this(paragraphs, color, null);
+        }
+
+        public Text(List<Component> paragraphs, int color, @Nullable Component hint) {
             for (Component paragraph : paragraphs) this.paragraphs.add(new Wrapped(paragraph, MIN_WIDTH));
             this.color = color;
+            this.hint = hint;
         }
 
         @Override
         public int height(Font font, int wrapWidth) {
             int lines = 0;
-            for (Wrapped paragraph : paragraphs) lines += paragraph.lines(font, wrapWidth).size();
+            for (int i = 0; i < paragraphs.size(); i++) lines += paragraphs.get(i).lines(font, wrapWidth, reserve(font, i)).size();
             return lines * LINE_H;
+        }
+
+        /** Place gardée à droite de la première ligne du premier paragraphe, pour la touche. */
+        private int reserve(Font font, int paragraph) {
+            return paragraph == 0 && hint != null ? font.width(hint) + HINT_GAP : 0;
         }
 
         @Override
@@ -171,8 +184,9 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
 
         @Override
         public void draw(GuiGraphics g, Font font, Area area, int y) {
-            for (Wrapped paragraph : paragraphs) {
-                for (FormattedCharSequence line : paragraph.lines(font, area.wrapWidth())) {
+            if (hint != null) g.drawString(font, hint, area.textRight() - font.width(hint), y, 0xFFFFFF, true);
+            for (int i = 0; i < paragraphs.size(); i++) {
+                for (FormattedCharSequence line : paragraphs.get(i).lines(font, area.wrapWidth(), reserve(font, i))) {
                     g.drawString(font, line, area.left(), y, color, true);
                     y += LINE_H;
                 }

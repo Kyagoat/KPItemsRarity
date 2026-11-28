@@ -30,7 +30,7 @@ public final class ClientConfig {
             .defineInRange("tooltipMaxWidth", 280, 120, 500);
 
     public static final ModConfigSpec.BooleanValue GROUP_FOREIGN_KEYS = BUILDER
-            .comment("Regrouper les touches des autres mods ([Z] de Create...) dans l'en-tête de l'infobulle (ligne du type),",
+            .comment("Regrouper les touches des autres mods ([Z] de Create...) au bout de la première ligne de la description,",
                      "avec leur barre de maintien. Coupé : leurs lignes d'aide restent dans le texte, telles quelles.")
             .define("groupForeignKeys", true);
 

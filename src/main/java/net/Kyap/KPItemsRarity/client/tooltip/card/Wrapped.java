@@ -2,9 +2,12 @@ package net.Kyap.KPItemsRarity.client.tooltip.card;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Un texte retourné à la ligne à une largeur donnée. Le découpage est gardé tant que la largeur ne change pas :
@@ -13,7 +16,7 @@ import java.util.List;
 final class Wrapped {
     private final Component text;
     private final int minWidth;
-    private int width = -1;
+    private int width = -1, reserve = -1;
     private List<FormattedCharSequence> lines = List.of();
 
     /** @param minWidth largeur en dessous de laquelle on ne coupe pas (un mot par ligne serait illisible) */
@@ -24,10 +27,44 @@ final class Wrapped {
 
     /** Les lignes à cette largeur ; un texte vide donne une ligne vide (un saut de paragraphe). */
     List<FormattedCharSequence> lines(Font font, int width) {
-        if (width != this.width) {
+        return lines(font, width, 0);
+    }
+
+    /**
+     * Pareil, la première ligne s'arrêtant {@code reserve} pixels plus tôt (une touche est dessinée au bout). Le texte
+     * coupé garde le style de son début : c'est le cas du texte du bas, d'une seule couleur.
+     */
+    List<FormattedCharSequence> lines(Font font, int width, int reserve) {
+        if (width != this.width || reserve != this.reserve) {
             this.width = width;
-            this.lines = text.getString().isEmpty() ? List.of(FormattedCharSequence.EMPTY) : font.split(text, Math.max(minWidth, width));
+            this.reserve = reserve;
+            this.lines = split(font, Math.max(minWidth, width), reserve);
         }
         return lines;
+    }
+
+    private List<FormattedCharSequence> split(Font font, int width, int reserve) {
+        String s = text.getString();
+        if (s.isEmpty()) return List.of(FormattedCharSequence.EMPTY);
+        if (reserve <= 0) return font.split(text, width);
+        Style style = firstStyle(text);
+        int cut = font.getSplitter().plainIndexAtWidth(s, Math.max(minWidth, width - reserve), style);
+        if (cut >= s.length()) return List.of(Component.literal(s).withStyle(style).getVisualOrderText());
+        int space = s.lastIndexOf(' ', cut);
+        if (space > 0) cut = space;
+        List<FormattedCharSequence> out = new ArrayList<>();
+        out.add(Component.literal(s.substring(0, cut).stripTrailing()).withStyle(style).getVisualOrderText());
+        out.addAll(font.split(Component.literal(s.substring(cut).stripLeading()).withStyle(style), width));
+        return out;
+    }
+
+    private static Style firstStyle(Component text) {
+        Style[] first = {text.getStyle()};
+        text.visit((style, content) -> {
+            if (content.isEmpty()) return Optional.empty();
+            first[0] = style;
+            return Optional.of(Boolean.TRUE);
+        }, Style.EMPTY);
+        return first[0];
     }
 }

@@ -17,9 +17,7 @@ import net.Kyap.KPItemsRarity.data.SetDefinition;
 import net.Kyap.KPItemsRarity.data.StatDefinition;
 import net.Kyap.KPItemsRarity.rarity.ItemRarity;
 import net.Kyap.KPItemsRarity.rarity.ModRarity;
-import net.Kyap.KPItemsRarity.stats.EquippedStats;
 import net.Kyap.KPItemsRarity.stats.SetLayout;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.Holder;
@@ -27,7 +25,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -88,11 +85,10 @@ final class ItemCard {
         addSet();
         PassiveRows.addConditions(body, def);
         PassiveRows.addPassives(body, def);
-        addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description);
+        addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description, foreignKeys(foreign.keys(), foreign.hold()));
 
         ModRarity rarity = ItemRarity.of(stack);
-        ItemHeader header = new ItemHeader(stack, def, stats, rarity, shownSince, keys(foreign.keys(), foreign.hold()));
-        return new Card(header, body, durability(), FrameStyle.of(rarity));
+        return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
     }
 
     @Nullable
@@ -152,33 +148,29 @@ final class ItemCard {
         return names;
     }
 
-    /** "Panoplie X ◆◆◇◇◇  2/4          Maintiens [Alt]" : le détail est dans la carte de panoplie. */
+    /** "Panoplie X ◆◆◇◇◇                    [Alt]" : la touche ouvre la carte de la panoplie, au bout de sa ligne. */
     private void addSet() {
         if (def == null || !def.hasSet()) return;
         SetDefinition set = RarityData.set(def.set);
         if (set == null) return;
-        Player player = Minecraft.getInstance().player;
-        int worn = player != null ? EquippedStats.countSetPieces(player).getOrDefault(def.set, 0) : 0;
-        SetLayout layout = SetLayout.of(def.set);
-        int tier = layout.tier();
-        Component left = set.name().withStyle(style -> style.withColor(Palette.tier(tier)))
-                .append(" ").append(Texts.tierPips(tier))
-                .append(Component.literal("  " + worn + "/" + layout.wearable())
-                        .withStyle(style -> style.withColor(worn > 0 ? Palette.POSITIVE : Palette.TEXT_DIM)));
+        int tier = SetLayout.of(def.set).tier();
+        Component left = set.name().withStyle(style -> style.withColor(Palette.tier(tier))).append(" ").append(Texts.tierPips(tier));
+        Component key = Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
+                .withStyle(style -> style.withColor(Palette.KEY));
         body.add(Elem.Gap.SECTION);
-        body.add(new Elem.Line(left));
+        body.add(new Elem.Line(left, key));
     }
 
     // ---------------------------------------------------------------- Touches
 
-    private static final int HOLD_BAR_LENGTH = 12;
+    private static final int HOLD_BAR_LENGTH = 8;
 
     /**
-     * Toutes les touches au même endroit, sur la ligne du type à gauche de l'aperçu : "[Z] [Alt]". Celles des autres mods (Ponder
-     * de Create...) sortent de leur texte ; la barre de maintien d'une touche s'y dessine en petit pendant qu'elle se remplit.
+     * Les touches des autres mods ("[Z] [Maj]" de Create : Ponder, résumé) : elles agissent sur la description de
+     * l'objet, elles se mettent donc au bout de sa première ligne. Pendant un maintien, sa barre s'y remplit en petit.
      */
     @Nullable
-    private Component keys(List<String> foreignKeys, float hold) {
+    private static Component foreignKeys(List<String> keys, float hold) {
         List<Component> parts = new ArrayList<>();
         String ponder = CreateCompat.ponderKey();
         if (hold >= 0) {
@@ -188,25 +180,21 @@ final class ItemCard {
             bar.append(Component.literal("|".repeat(HOLD_BAR_LENGTH - filled)).withStyle(style -> style.withColor(Palette.KEY)));
             parts.add(bar);
         }
-        for (String key : foreignKeys) {
+        for (String key : keys) {
             if (hold >= 0 && key.equals(ponder)) continue;
             parts.add(Component.literal("[" + key + "]").withStyle(style -> style.withColor(Palette.KEY)));
         }
-        if (def != null && def.hasSet() && RarityData.set(def.set) != null) {
-            parts.add(Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
-                    .withStyle(style -> style.withColor(Palette.KEY)));
-        }
         if (parts.isEmpty()) return null;
-        MutableComponent keys = Component.empty();
-        for (int i = 0; i < parts.size(); i++) keys.append(i == 0 ? Component.empty() : Component.literal(" ")).append(parts.get(i));
-        return keys;
+        MutableComponent out = Component.empty();
+        for (int i = 0; i < parts.size(); i++) out.append(i == 0 ? Component.empty() : Component.literal(" ")).append(parts.get(i));
+        return out;
     }
 
     /**
      * Le texte du bas, après un trait : celui des autres mods, puis le lore d'un équipement ou la description d'un
      * objet simple. Une description automatique s'efface devant le texte que le mod de l'objet écrit déjà.
      */
-    private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description description) {
+    private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description description, @Nullable Component keys) {
         List<Component> texts = new ArrayList<>(foreignTexts);
         if (gear) {
             Component lore = LoreText.item(stack, def);
@@ -214,8 +202,11 @@ final class ItemCard {
         } else if (description != null && !(description.automatic() && !texts.isEmpty())) {
             texts.addAll(description.lines());
         }
-        if (texts.isEmpty()) return;
+        if (texts.isEmpty()) {
+            if (keys != null) body.add(new Elem.Line(Component.empty(), keys)); // rare : des touches sans aucun texte
+            return;
+        }
         if (!body.isEmpty()) body.add(new Elem.Rule());
-        body.add(new Elem.Text(texts, Palette.TEXT_DIM));
+        body.add(new Elem.Text(texts, Palette.TEXT_DIM, keys));
     }
 }
