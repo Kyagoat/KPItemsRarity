@@ -74,8 +74,10 @@ public final class CardRenderer {
         Placement p = place(size, scroll, anchorX, anchorY, g.guiWidth(), g.guiHeight());
         g.pose().pushPose();
         g.pose().translate(0, 0, z);
-        RpgFrame.draw(g, p.x(), p.y(), size.width(), p.height(), size.headerH(), card.style());
+        int keysW = card.keys() != null && size.headerH() > 0 ? font.width(card.keys()) : 0;
+        RpgFrame.draw(g, p.x(), p.y(), size.width(), p.height(), size.headerH(), keysW > 0 ? keysW + 5 : 0, card.style());
         card.header().draw(g, font, p.left(), p.right(), p.y());
+        if (keysW > 0) g.drawString(font, card.keys(), p.x() + size.width() - 6 - keysW, p.y() + size.headerH() - 4, 0xFFFFFF, false);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200); // au-dessus des objets dessinés dans l'en-tête
         if (size.bodyH() > 0) drawBody(g, font, card, p);

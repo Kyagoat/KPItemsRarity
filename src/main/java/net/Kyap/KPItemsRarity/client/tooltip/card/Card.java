@@ -16,8 +16,13 @@ import java.util.List;
  * @param body   corps, de haut en bas
  * @param footer pied fixe (durabilité), ou null
  * @param style  couleur et ornements du cadre
+ * @param keys   touches à maintenir ("[Z]  [Alt]"), au bout du trait sous l'en-tête, ou null
  */
-public record Card(Header header, List<Elem> body, @Nullable Component footer, FrameStyle style) {
+public record Card(Header header, List<Elem> body, @Nullable Component footer, FrameStyle style, @Nullable Component keys) {
+
+    public Card(Header header, List<Elem> body, @Nullable Component footer, FrameStyle style) {
+        this(header, body, footer, style, null);
+    }
 
     /** L'en-tête dit sa taille et se dessine lui-même : c'est la seule partie propre à chaque fenêtre. */
     public interface Header {

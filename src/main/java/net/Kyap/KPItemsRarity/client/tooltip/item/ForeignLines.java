@@ -3,7 +3,6 @@ package net.Kyap.KPItemsRarity.client.tooltip.item;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
-import net.Kyap.KPItemsRarity.client.tooltip.text.Texts;
 import net.Kyap.KPItemsRarity.mixin.ClientTextTooltipAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -184,21 +183,24 @@ final class ForeignLines {
      */
     private static List<Component> joinBrokenLines(List<Component> lines) {
         List<Component> sentences = new ArrayList<>();
-        MutableComponent current = null;
+        StringBuilder current = new StringBuilder();
         for (Component line : lines) {
             String text = line.getString().trim();
             if (text.isEmpty()) continue;
-            MutableComponent styled = Texts.harmonized(line, Palette.TEXT_DIM); // couleurs d'origine gardées
-            if (current == null) current = Component.empty();
-            else current.append(" ");
-            current.append(styled);
+            if (!current.isEmpty()) current.append(' ');
+            current.append(text);
             if (SENTENCE_END.matcher(text).matches()) {
-                sentences.add(current);
-                current = null;
+                sentences.add(dim(current.toString()));
+                current.setLength(0);
             }
         }
-        if (current != null) sentences.add(current);
+        if (!current.isEmpty()) sentences.add(dim(current.toString()));
         return sentences;
+    }
+
+    /** Tout le texte des autres mods dans notre gris, pour que l'infobulle reste d'une seule couleur. */
+    private static Component dim(String text) {
+        return Component.literal(text).withStyle(style -> style.withColor(Palette.TEXT_DIM));
     }
 
     // ---------------------------------------------------------------- Lecture

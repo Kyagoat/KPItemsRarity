@@ -90,10 +90,10 @@ final class ItemCard {
         PassiveRows.addConditions(body, def);
         PassiveRows.addPassives(body, def);
         addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description);
-        addKeys(foreign.keys(), foreign.hold());
 
         ModRarity rarity = ItemRarity.of(stack);
-        return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
+        return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity),
+                keys(foreign.keys(), foreign.hold()));
     }
 
     @Nullable
@@ -175,36 +175,32 @@ final class ItemCard {
     private static final int HOLD_BAR_LENGTH = 12;
 
     /**
-     * Toutes les touches au même endroit, en haut à droite du corps : "[Z]  [Alt]". Celles des autres mods (Ponder de
-     * Create...) sortent de leur texte ; la barre de maintien d'une touche s'y dessine en petit pendant qu'elle se remplit.
+     * Toutes les touches au même endroit, au bout du trait sous l'en-tête : "[Z]  [Alt]". Celles des autres mods (Ponder
+     * de Create...) sortent de leur texte ; la barre de maintien d'une touche s'y dessine en petit pendant qu'elle se remplit.
      */
-    private void addKeys(List<String> foreignKeys, float hold) {
+    @Nullable
+    private Component keys(List<String> foreignKeys, float hold) {
         List<Component> parts = new ArrayList<>();
+        String ponder = ponderKey();
         if (hold >= 0) {
-            String key = ponderKey();
-            MutableComponent bar = Component.literal(key != null ? "[" + key + "] " : "").withStyle(style -> style.withColor(Palette.KEY));
+            MutableComponent bar = Component.literal(ponder != null ? "[" + ponder + "] " : "").withStyle(style -> style.withColor(Palette.KEY));
             int filled = Math.round(hold * HOLD_BAR_LENGTH);
             bar.append(Component.literal("|".repeat(filled)).withStyle(style -> style.withColor(Palette.KEY_FILL)));
             bar.append(Component.literal("|".repeat(HOLD_BAR_LENGTH - filled)).withStyle(style -> style.withColor(Palette.KEY)));
             parts.add(bar);
         }
         for (String key : foreignKeys) {
-            if (hold >= 0 && key.equals(ponderKey())) continue;
+            if (hold >= 0 && key.equals(ponder)) continue;
             parts.add(Component.literal("[" + key + "]").withStyle(style -> style.withColor(Palette.KEY)));
         }
         if (def != null && def.hasSet() && RarityData.set(def.set) != null) {
             parts.add(Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
                     .withStyle(style -> style.withColor(Palette.KEY)));
         }
-        if (parts.isEmpty()) return;
+        if (parts.isEmpty()) return null;
         MutableComponent keys = Component.empty();
-        for (int i = 0; i < parts.size(); i++) keys.append(i == 0 ? Component.empty() : Component.literal("  ")).append(parts.get(i));
-        // Sur la première ligne du corps si sa droite est libre, sinon sur une ligne à elle.
-        if (!body.isEmpty() && body.getFirst() instanceof Elem.Line line && line.right().getString().isEmpty()) {
-            body.set(0, new Elem.Line(line.left(), keys, line.indent(), false));
-        } else {
-            body.addFirst(new Elem.Line(Component.empty(), keys));
-        }
+        for (int i = 0; i < parts.size(); i++) keys.append(i == 0 ? Component.empty() : Component.literal(" ")).append(parts.get(i));
+        return keys;
     }
 
     /** La touche Ponder de Create si elle existe ("Z"), lue dans les touches du jeu. */
