@@ -16,7 +16,7 @@ import java.util.List;
  * Un élément du corps d'une fenêtre (infobulle d'objet ou carte de panoplie). Chacun sait sa hauteur, la largeur
  * qu'il demande et comment se dessiner : le moteur ({@link CardRenderer}) n'a plus qu'à les empiler.
  *
- *   Line     une ligne de texte, avec un texte grisé aligné à droite (ou l'indice "[Maj]")
+ *   Line     une ligne de texte, avec un texte grisé aligné à droite (ou l'indice "[Alt]")
  *   Title    un petit titre de section avec son trait ("Enchantements ───")
  *   Gap      un espace vide
  *   Rule     un trait de séparation
@@ -49,7 +49,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
 
     // ---------------------------------------------------------------- Texte
 
-    /** Une ligne : texte à gauche (décalé de {@code indent}), texte à droite, ou l'indice "[Maj]" s'il tient. */
+    /** Une ligne : texte à gauche (décalé de {@code indent}), texte à droite, ou l'indice "[Alt]" s'il tient. */
     record Line(Component left, Component right, int indent, boolean hint) implements Elem {
         public Line(Component left) {
             this(left, Component.empty(), 0, false);
@@ -63,7 +63,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
             this(left, Component.empty(), indent, false);
         }
 
-        /** La même ligne avec un indice ("[Maj] pour le détail") à droite, affiché seulement s'il tient. */
+        /** La même ligne avec un indice ("[Alt] pour le détail") à droite, affiché seulement s'il tient. */
         public Line withHint(Component hintText) {
             return new Line(left, hintText, indent, true);
         }
@@ -238,7 +238,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
     // ---------------------------------------------------------------- Encadrés
 
     /**
-     * Encadré d'un passif : nom et voyant d'état sur la première ligne, puis sa description et (Maj) sa formule,
+     * Encadré d'un passif : nom et voyant d'état sur la première ligne, puis sa description et (Alt) sa formule,
      * retournées à la largeur. Plus pâle quand le passif n'est pas actif.
      */
     final class Passive implements Elem {
@@ -253,7 +253,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
 
         /**
          * @param state   voyant à droite du nom (actif, en recharge...)
-         * @param formula réglages bruts, montrés avec Maj (null sinon)
+         * @param formula réglages bruts, montrés avec Alt (null sinon)
          * @param on      le passif agit en ce moment
          */
         public Passive(Component name, Component state, Component description, @Nullable Component formula, int color, boolean on) {
