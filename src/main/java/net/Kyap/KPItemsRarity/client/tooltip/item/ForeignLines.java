@@ -3,6 +3,7 @@ package net.Kyap.KPItemsRarity.client.tooltip.item;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
+import net.Kyap.KPItemsRarity.client.tooltip.text.Texts;
 import net.Kyap.KPItemsRarity.mixin.ClientTextTooltipAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -77,6 +78,19 @@ final class ForeignLines {
         return new Split(statLines, images, joinBrokenLines(texts));
     }
 
+    /** Empreinte des lignes (texte et couleurs) : change quand un autre mod anime son texte (barre Ponder de Create). */
+    static int signature(List<ClientTooltipComponent> vanilla) {
+        int[] hash = {vanilla.size()};
+        for (ClientTooltipComponent component : vanilla) {
+            if (!(component instanceof ClientTextTooltip line)) continue;
+            ((ClientTextTooltipAccessor) line).kpitemsrarity$getText().accept((index, style, codePoint) -> {
+                hash[0] = 31 * (31 * hash[0] + codePoint) + (style.getColor() == null ? 0 : style.getColor().getValue());
+                return true;
+            });
+        }
+        return hash[0];
+    }
+
     /**
      * L'objet de la case survolée, pour un écran qui dessine l'infobulle sans dire de quel objet elle parle (Curios) ;
      * seulement si l'infobulle commence bien par son nom.
@@ -138,22 +152,21 @@ final class ForeignLines {
      */
     private static List<Component> joinBrokenLines(List<Component> lines) {
         List<Component> sentences = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
+        MutableComponent current = null;
         for (Component line : lines) {
-            if (!current.isEmpty()) current.append(' ');
             String text = line.getString().trim();
-            current.append(text);
+            if (text.isEmpty()) continue;
+            MutableComponent styled = Texts.harmonized(line, Palette.TEXT_DIM); // couleurs d'origine gardées
+            if (current == null) current = Component.empty();
+            else current.append(" ");
+            current.append(styled);
             if (SENTENCE_END.matcher(text).matches()) {
-                sentences.add(dim(current.toString()));
-                current.setLength(0);
+                sentences.add(current);
+                current = null;
             }
         }
-        if (!current.isEmpty()) sentences.add(dim(current.toString()));
+        if (current != null) sentences.add(current);
         return sentences;
-    }
-
-    private static Component dim(String text) {
-        return Component.literal(text).withStyle(style -> style.withColor(Palette.TEXT_DIM));
     }
 
     // ---------------------------------------------------------------- Lecture

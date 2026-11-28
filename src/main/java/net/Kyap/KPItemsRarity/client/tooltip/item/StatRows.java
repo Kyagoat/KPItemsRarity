@@ -218,7 +218,7 @@ final class StatRows {
             }
         }
         if (best >= 0 && lines.get(best) instanceof Elem.Line line) {
-            lines.set(best, line.withHint(Component.translatable("tooltip.kpitemsrarity.rpg.help_hint").withStyle(st -> st.withColor(Palette.TEXT_FAINT))));
+            lines.set(best, line.withHint(Component.translatable("tooltip.kpitemsrarity.rpg.help_hint").withStyle(st -> st.withColor(Palette.KEY))));
         }
     }
 }

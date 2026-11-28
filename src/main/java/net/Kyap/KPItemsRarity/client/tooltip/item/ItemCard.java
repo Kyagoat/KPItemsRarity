@@ -165,7 +165,7 @@ final class ItemCard {
                 .append(Component.literal("  " + worn + "/" + layout.wearable())
                         .withStyle(style -> style.withColor(worn > 0 ? Palette.POSITIVE : Palette.TEXT_DIM)));
         Component right = Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
-                .withStyle(style -> style.withColor(Palette.TEXT_FAINT));
+                .withStyle(style -> style.withColor(Palette.KEY));
         body.add(Elem.Gap.SECTION);
         body.add(new Elem.Line(left, right));
     }

@@ -71,7 +71,8 @@ public final class RpgTooltip {
     private static void draw(GuiGraphics g, Font font, List<ClientTooltipComponent> lines, ItemStack stack, int mouseX, int mouseY) {
         try {
             Hovered key = new Hovered(stack.copy(), Screen.hasShiftDown());
-            CardRenderer.Placement shown = SHOWN.render(g, font, key, () -> ItemCard.of(stack, lines, font, SHOWN.shownSince()), mouseX, mouseY, Z);
+            CardRenderer.Placement shown = SHOWN.render(g, font, key, ForeignLines.signature(lines),
+                    () -> ItemCard.of(stack, lines, font, SHOWN.shownSince()), mouseX, mouseY, Z);
             if (shown.viewport().scrolling()) lastScrollingRender = Util.getMillis();
         } catch (RuntimeException e) {
             // Pas de repli sur une infobulle texte : le bug est signalé une fois dans le journal, rien n'est affiché.

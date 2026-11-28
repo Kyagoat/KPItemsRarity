@@ -22,6 +22,7 @@ public final class LiveCard {
     @Nullable private CardRenderer.Size size;
     private long builtAt;
     private long shownSince;
+    private int signature;
 
     /**
      * Dessine la carte de {@code key} à côté de (anchorX, anchorY), à la profondeur {@code z} ; {@code build} n'est
@@ -29,6 +30,15 @@ public final class LiveCard {
      * @return où la carte a été dessinée
      */
     public CardRenderer.Placement render(GuiGraphics g, Font font, Object key, Supplier<Card> build, int anchorX, int anchorY, int z) {
+        return render(g, font, key, 0, build, anchorX, anchorY, z);
+    }
+
+    /**
+     * Pareil, avec une empreinte de ce qui change sans changer d'objet (le texte d'un autre mod qui s'anime : barre
+     * Ponder de Create) : la carte est refaite dès qu'elle change, sans revenir en haut ni relancer les animations.
+     */
+    public CardRenderer.Placement render(GuiGraphics g, Font font, Object key, int signature, Supplier<Card> build,
+                                         int anchorX, int anchorY, int z) {
         long now = Util.getMillis();
         boolean sameKey = key.equals(this.key);
         if (!sameKey) {
@@ -37,7 +47,8 @@ public final class LiveCard {
             scroll.reset();
             card = null;
         }
-        if (card == null || now - builtAt > REFRESH_MS) {
+        if (card == null || signature != this.signature || now - builtAt > REFRESH_MS) {
+            this.signature = signature;
             Card built = build.get();
             size = CardRenderer.measure(built, font);
             card = built;
