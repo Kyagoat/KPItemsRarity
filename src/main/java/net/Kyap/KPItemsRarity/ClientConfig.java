@@ -29,7 +29,16 @@ public final class ClientConfig {
             .comment("Largeur maximale : une infobulle avec beaucoup de texte s'élargit jusque-là au lieu de s'allonger.")
             .defineInRange("tooltipMaxWidth", 280, 120, 500);
 
+    public static final ModConfigSpec.BooleanValue GROUP_FOREIGN_KEYS = BUILDER
+            .comment("Regrouper les touches des autres mods ([Z] de Create...) au bout du trait sous l'en-tête de l'infobulle,",
+                     "avec leur barre de maintien. Coupé : leurs lignes d'aide restent dans le texte, telles quelles.")
+            .define("groupForeignKeys", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
+
+    public static boolean groupForeignKeys() {
+        return !SPEC.isLoaded() || GROUP_FOREIGN_KEYS.get();
+    }
 
     public static int tooltipMaxWidth() {
         return SPEC.isLoaded() ? TOOLTIP_MAX_WIDTH.get() : 280;

@@ -3,6 +3,7 @@ package net.Kyap.KPItemsRarity.client.tooltip.item;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
+import net.Kyap.KPItemsRarity.client.tooltip.compat.ForeignTooltips;
 import net.Kyap.KPItemsRarity.mixin.ClientTextTooltipAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -25,7 +26,6 @@ import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -51,12 +51,6 @@ final class ForeignLines {
     /** Les lignes triées : celles qui ressemblent à des stats, les images, et le texte (en phrases). */
     record Split(List<Elem> statLines, List<ClientTooltipComponent> images, List<Component> texts, List<String> keys, float hold) {}
 
-    /** Une touche entre crochets dans une courte ligne d'aide ("Maintenir [Z] pour y réfléchir"). */
-    private static final Pattern KEY_HINT = Pattern.compile("\\[([^\\[\\]]{1,14})\\]");
-    private static final int HINT_MAX_LENGTH = 48;
-    /** Une barre de maintien faite de traits ("||||||||"), qui se remplit en changeant de couleur. */
-    private static final Pattern HOLD_BAR = Pattern.compile("^\\s*\\|{6,}\\s*$");
-
     /** Le bloc vanilla des attributs ("Dans la main principale : ...") ne sert à rien : l'en-tête et les stats le disent déjà. */
     @SubscribeEvent
     public static void onSkipAttributes(GatherSkippedAttributeTooltipsEvent event) {
@@ -74,39 +68,20 @@ final class ForeignLines {
         Set<String> alreadyShown = alreadyShown(stack, enchantmentNames);
         List<Elem> statLines = new ArrayList<>();
         List<Component> texts = new ArrayList<>();
-        List<String> keys = new ArrayList<>();
-        float hold = -1;
+        List<Component> kept = new ArrayList<>();
         for (Component line : withoutNameAndAttributes(lines)) {
             String text = line.getString();
-            if (text.isBlank() || alreadyShown.contains(text)) continue;
-            if (HOLD_BAR.matcher(text).matches()) {
-                hold = holdProgress(line);
-                continue;
-            }
-            Matcher key = KEY_HINT.matcher(text);
-            if (text.length() <= HINT_MAX_LENGTH && key.find()) {
-                if (!keys.contains(key.group(1))) keys.add(key.group(1));
-                continue;
-            }
+            if (!text.isBlank() && !alreadyShown.contains(text)) kept.add(line);
+        }
+        // Les aides de touche et les barres de maintien des autres mods vont au bout du trait sous l'en-tête.
+        ForeignTooltips.Result foreign = ForeignTooltips.read(kept);
+        for (Component line : foreign.remaining()) {
+            String text = line.getString();
             Matcher stat = STAT_LINE.matcher(text);
             if (stat.matches()) statLines.add(new Elem.Line(asStatLine(stat)));
             else texts.add(line);
         }
-        return new Split(statLines, images, joinBrokenLines(texts), keys, hold);
-    }
-
-    /** Remplissage d'une barre de maintien : les traits d'une autre couleur que le dernier (encore vide), de 0 à 1. */
-    private static float holdProgress(Component bar) {
-        List<Integer> colors = new ArrayList<>();
-        bar.visit((style, content) -> {
-            int color = style.getColor() == null ? -1 : style.getColor().getValue();
-            content.codePoints().filter(c -> c == '|').forEach(c -> colors.add(color));
-            return Optional.empty();
-        }, Style.EMPTY);
-        if (colors.isEmpty()) return 0;
-        int empty = colors.getLast();
-        long filled = colors.stream().filter(c -> c != empty).count();
-        return (float) filled / colors.size();
+        return new Split(statLines, images, joinBrokenLines(texts), foreign.keys(), foreign.hold());
     }
 
     /** Empreinte des lignes (texte et couleurs) : change quand un autre mod anime son texte (barre Ponder de Create). */

@@ -5,6 +5,7 @@ import net.Kyap.KPItemsRarity.client.tooltip.card.Card;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.client.tooltip.card.FrameStyle;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
+import net.Kyap.KPItemsRarity.client.tooltip.compat.CreateCompat;
 import net.Kyap.KPItemsRarity.client.tooltip.text.ItemDescriptions;
 import net.Kyap.KPItemsRarity.client.tooltip.text.LoreText;
 import net.Kyap.KPItemsRarity.client.tooltip.text.Texts;
@@ -18,7 +19,6 @@ import net.Kyap.KPItemsRarity.rarity.ItemRarity;
 import net.Kyap.KPItemsRarity.rarity.ModRarity;
 import net.Kyap.KPItemsRarity.stats.EquippedStats;
 import net.Kyap.KPItemsRarity.stats.SetLayout;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -37,7 +37,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -181,7 +180,7 @@ final class ItemCard {
     @Nullable
     private Component keys(List<String> foreignKeys, float hold) {
         List<Component> parts = new ArrayList<>();
-        String ponder = ponderKey();
+        String ponder = CreateCompat.ponderKey();
         if (hold >= 0) {
             MutableComponent bar = Component.literal(ponder != null ? "[" + ponder + "] " : "").withStyle(style -> style.withColor(Palette.KEY));
             int filled = Math.round(hold * HOLD_BAR_LENGTH);
@@ -201,17 +200,6 @@ final class ItemCard {
         MutableComponent keys = Component.empty();
         for (int i = 0; i < parts.size(); i++) keys.append(i == 0 ? Component.empty() : Component.literal(" ")).append(parts.get(i));
         return keys;
-    }
-
-    /** La touche Ponder de Create si elle existe ("Z"), lue dans les touches du jeu. */
-    @Nullable
-    private static String ponderKey() {
-        for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
-            if (mapping.getName().toLowerCase(Locale.ROOT).contains("ponder")) {
-                return Texts.shortKey(mapping.getTranslatedKeyMessage()).getString();
-            }
-        }
-        return null;
     }
 
     /**
