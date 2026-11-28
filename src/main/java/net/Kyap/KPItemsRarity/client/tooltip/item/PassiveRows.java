@@ -12,7 +12,6 @@ import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.PassiveEffects;
 import net.Kyap.KPItemsRarity.stats.Conditions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
@@ -76,7 +75,7 @@ final class PassiveRows {
         MutableComponent name = Component.literal("✧ ").append(passive.name()).withStyle(style -> style.withColor(color).withBold(true));
         if (pieces != null) name.append(Component.translatable("tooltip.kpitemsrarity.passive.pieces", pieces)
                 .withStyle(style -> style.withColor(Palette.TEXT_FAINT).withBold(false)));
-        Component formula = Screen.hasShiftDown() ? formula(passive) : null;
+        Component formula = null;
         boxes.add(new Elem.Passive(name, state(passive, on, player), passive.description(), formula, color, on));
     }
 
@@ -94,15 +93,6 @@ final class PassiveRows {
     private static boolean isWaiting(PassiveDefinition passive, Player player) {
         PassiveEffect effect = PassiveEffects.get(passive.effect);
         return effect != null && effect.isWaiting(player, passive);
-    }
-
-    /** Maj : les réglages bruts du passif, "life_steal · ratio 0.2 · cooldown 10 s" (et ses autres effets après un "+"). */
-    private static Component formula(PassiveDefinition passive) {
-        StringBuilder text = new StringBuilder();
-        appendEffect(text, passive);
-        for (PassiveDefinition part : passive.and) appendEffect(text.append(" + "), part);
-        if (passive.cooldown > 0) text.append(" · cooldown ").append((int) passive.cooldown).append(" s");
-        return Component.literal(text.toString());
     }
 
     private static void appendEffect(StringBuilder text, PassiveDefinition effect) {

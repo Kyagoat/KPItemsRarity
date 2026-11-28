@@ -20,7 +20,6 @@ import net.Kyap.KPItemsRarity.stats.EquippedStats;
 import net.Kyap.KPItemsRarity.stats.SetLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -87,7 +86,6 @@ final class ItemCard {
         addSet();
         PassiveRows.addConditions(body, def);
         PassiveRows.addPassives(body, def);
-        addQuality();
         addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description);
 
         ModRarity rarity = ItemRarity.of(stack);
@@ -168,14 +166,6 @@ final class ItemCard {
                 .withStyle(style -> style.withColor(Palette.KEY));
         body.add(Elem.Gap.SECTION);
         body.add(new Elem.Line(left, right));
-    }
-
-    /** Maj : la qualité du jet (où se situent les lignes dans leurs fourchettes). */
-    private void addQuality() {
-        if (stats == null || !Screen.hasShiftDown()) return;
-        body.add(Elem.Gap.SECTION);
-        body.add(new Elem.Line(Component.translatable("tooltip.kpitemsrarity.rpg.quality").withStyle(style -> style.withColor(Palette.TEXT_DIM)),
-                Component.literal(Math.round(ItemRarity.quality(stack) * 100) + " %").withStyle(style -> style.withColor(Palette.TEXT_SOFT))));
     }
 
     /**

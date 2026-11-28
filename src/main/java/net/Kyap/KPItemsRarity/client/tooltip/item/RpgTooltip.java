@@ -8,7 +8,6 @@ import net.Kyap.KPItemsRarity.client.tooltip.setcard.SetCard;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -37,16 +36,16 @@ public final class RpgTooltip {
     private static long lastScrollingRender;
     private static boolean warned;
 
-    /** Ce que montre l'infobulle : l'objet (comparé par son contenu, pas par sa case) et Maj, qui ajoute les détails. */
-    private record Hovered(ItemStack stack, boolean shift) {
+    /** Ce que montre l'infobulle : l'objet, comparé par son contenu, pas par sa case. */
+    private record Hovered(ItemStack stack) {
         @Override
         public boolean equals(Object other) {
-            return other instanceof Hovered hovered && shift == hovered.shift && ItemStack.isSameItemSameComponents(stack, hovered.stack);
+            return other instanceof Hovered hovered && ItemStack.isSameItemSameComponents(stack, hovered.stack);
         }
 
         @Override
         public int hashCode() {
-            return 31 * ItemStack.hashItemAndComponents(stack) + (shift ? 1 : 0);
+            return ItemStack.hashItemAndComponents(stack);
         }
     }
 
@@ -70,7 +69,7 @@ public final class RpgTooltip {
 
     private static void draw(GuiGraphics g, Font font, List<ClientTooltipComponent> lines, ItemStack stack, int mouseX, int mouseY) {
         try {
-            Hovered key = new Hovered(stack.copy(), Screen.hasShiftDown());
+            Hovered key = new Hovered(stack.copy());
             CardRenderer.Placement shown = SHOWN.render(g, font, key, ForeignLines.signature(lines),
                     () -> ItemCard.of(stack, lines, font, SHOWN.shownSince()), mouseX, mouseY, Z);
             if (shown.viewport().scrolling()) lastScrollingRender = Util.getMillis();

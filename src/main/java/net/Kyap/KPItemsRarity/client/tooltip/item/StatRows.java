@@ -12,12 +12,9 @@ import net.Kyap.KPItemsRarity.events.AttributeEvents;
 import net.Kyap.KPItemsRarity.stats.ItemRolls;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -63,14 +60,9 @@ final class StatRows {
         List<Elem> otherAttributes = collectVanilla(entries, stack);
         entries.sort(ORDER);
 
-        int first = body.size();
-        for (Entry e : entries) {
-            body.add(line(e));
-            addHelp(body, font, e.stat());
-        }
+        for (Entry e : entries) body.add(line(e));
         body.addAll(otherAttributes);
         body.addAll(unknown);
-        if (stats != null && !Screen.hasShiftDown()) addShiftHint(body.subList(first, body.size()), font);
     }
 
     // ---------------------------------------------------------------- Collecte
@@ -196,29 +188,4 @@ final class StatRows {
         return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
-    // ---------------------------------------------------------------- Aide (Maj)
-
-    /** Maj enfoncée : une courte explication grisée sous la stat, coupée en lignes étroites. */
-    private static void addHelp(List<Elem> body, Font font, StatDefinition stat) {
-        if (!Screen.hasShiftDown()) return;
-        String key = "stat." + stat.namespace + "." + stat.id + ".desc";
-        if (!Language.getInstance().has(key)) return;
-        for (var part : font.getSplitter().splitLines(Component.translatable(key), HELP_WIDTH, Style.EMPTY)) {
-            body.add(new Elem.Line(Component.literal(part.getString()).withStyle(st -> st.withColor(Palette.TEXT_FAINT).withItalic(true)), 8));
-        }
-    }
-
-    /** Indice discret "[Maj] : ce que fait chaque stat", sur la ligne la plus courte (là où il tient le mieux). */
-    private static void addShiftHint(List<Elem> lines, Font font) {
-        int best = -1, bestW = Integer.MAX_VALUE;
-        for (int i = 0; i < lines.size(); i++) {
-            if (lines.get(i) instanceof Elem.Line line && line.right().getString().isEmpty() && font.width(line.left()) < bestW) {
-                best = i;
-                bestW = font.width(line.left());
-            }
-        }
-        if (best >= 0 && lines.get(best) instanceof Elem.Line line) {
-            lines.set(best, line.withHint(Component.translatable("tooltip.kpitemsrarity.rpg.help_hint").withStyle(st -> st.withColor(Palette.KEY))));
-        }
-    }
 }
