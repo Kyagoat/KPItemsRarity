@@ -28,8 +28,10 @@ public final class Palette {
     /** Enchantements. */
     public static final int MAGIC = 0xC79BFF;
     public static final int DURABILITY = 0xC8A878;
-    /** Une touche à maintenir ("[Maj]", "[Z]"), la nôtre comme celle d'un autre mod : bleu clair, ce sur quoi on agit. */
-    public static final int KEY = 0x7FD4FF;
+    /** Les touches à maintenir ("[Alt]", "[Z]"), en haut à droite du corps : discrètes. */
+    public static final int KEY = TEXT_FAINT;
+    /** Partie remplie d'une barre de maintien (Ponder de Create). */
+    public static final int KEY_FILL = TEXT_SOFT;
 
     // ---------------------------------------------------------------- Raretés et paliers
 

@@ -18,12 +18,14 @@ import net.Kyap.KPItemsRarity.rarity.ItemRarity;
 import net.Kyap.KPItemsRarity.rarity.ModRarity;
 import net.Kyap.KPItemsRarity.stats.EquippedStats;
 import net.Kyap.KPItemsRarity.stats.SetLayout;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -35,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -87,6 +90,7 @@ final class ItemCard {
         PassiveRows.addConditions(body, def);
         PassiveRows.addPassives(body, def);
         addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description);
+        addKeys(foreign.keys(), foreign.hold());
 
         ModRarity rarity = ItemRarity.of(stack);
         return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
@@ -162,10 +166,56 @@ final class ItemCard {
                 .append(" ").append(Texts.tierPips(tier))
                 .append(Component.literal("  " + worn + "/" + layout.wearable())
                         .withStyle(style -> style.withColor(worn > 0 ? Palette.POSITIVE : Palette.TEXT_DIM)));
-        Component right = Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
-                .withStyle(style -> style.withColor(Palette.KEY));
         body.add(Elem.Gap.SECTION);
-        body.add(new Elem.Line(left, right));
+        body.add(new Elem.Line(left));
+    }
+
+    // ---------------------------------------------------------------- Touches
+
+    private static final int HOLD_BAR_LENGTH = 12;
+
+    /**
+     * Toutes les touches au même endroit, en haut à droite du corps : "[Z]  [Alt]". Celles des autres mods (Ponder de
+     * Create...) sortent de leur texte ; la barre de maintien d'une touche s'y dessine en petit pendant qu'elle se remplit.
+     */
+    private void addKeys(List<String> foreignKeys, float hold) {
+        List<Component> parts = new ArrayList<>();
+        if (hold >= 0) {
+            String key = ponderKey();
+            MutableComponent bar = Component.literal(key != null ? "[" + key + "] " : "").withStyle(style -> style.withColor(Palette.KEY));
+            int filled = Math.round(hold * HOLD_BAR_LENGTH);
+            bar.append(Component.literal("|".repeat(filled)).withStyle(style -> style.withColor(Palette.KEY_FILL)));
+            bar.append(Component.literal("|".repeat(HOLD_BAR_LENGTH - filled)).withStyle(style -> style.withColor(Palette.KEY)));
+            parts.add(bar);
+        }
+        for (String key : foreignKeys) {
+            if (hold >= 0 && key.equals(ponderKey())) continue;
+            parts.add(Component.literal("[" + key + "]").withStyle(style -> style.withColor(Palette.KEY)));
+        }
+        if (def != null && def.hasSet() && RarityData.set(def.set) != null) {
+            parts.add(Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
+                    .withStyle(style -> style.withColor(Palette.KEY)));
+        }
+        if (parts.isEmpty()) return;
+        MutableComponent keys = Component.empty();
+        for (int i = 0; i < parts.size(); i++) keys.append(i == 0 ? Component.empty() : Component.literal("  ")).append(parts.get(i));
+        // Sur la première ligne du corps si sa droite est libre, sinon sur une ligne à elle.
+        if (!body.isEmpty() && body.getFirst() instanceof Elem.Line line && line.right().getString().isEmpty()) {
+            body.set(0, new Elem.Line(line.left(), keys, line.indent(), false));
+        } else {
+            body.addFirst(new Elem.Line(Component.empty(), keys));
+        }
+    }
+
+    /** La touche Ponder de Create si elle existe ("Z"), lue dans les touches du jeu. */
+    @Nullable
+    private static String ponderKey() {
+        for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+            if (mapping.getName().toLowerCase(Locale.ROOT).contains("ponder")) {
+                return Texts.shortKey(mapping.getTranslatedKeyMessage()).getString();
+            }
+        }
+        return null;
     }
 
     /**
