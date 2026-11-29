@@ -4,6 +4,7 @@ import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.client.ShareKey;
 import net.Kyap.KPItemsRarity.client.tooltip.card.CardRenderer;
 import net.Kyap.KPItemsRarity.client.tooltip.card.LiveCard;
+import net.Kyap.KPItemsRarity.client.tooltip.compat.TooltipStacks;
 import net.Kyap.KPItemsRarity.client.tooltip.setcard.SetCard;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
@@ -53,7 +54,8 @@ public final class RpgTooltip {
      * Remplace une infobulle du jeu, s'il le faut.
      * @param lines   les lignes de l'infobulle vanilla (et des autres mods), déjà prêtes à dessiner
      * @param hovered l'objet de l'infobulle selon le jeu ; vide pour une infobulle sans objet, ou d'un écran qui ne
-     *                le donne pas (Curios : on le cherche alors dans la case survolée)
+     *                le donne pas (Curios : on le cherche alors dans la case survolée ; Cinematic Interactions : dans
+     *                le dernier texte d'objet préparé, voir TooltipStacks)
      * @return vrai si l'infobulle vanilla ne doit pas être dessinée
      */
     public static boolean replace(GuiGraphics g, Font font, List<ClientTooltipComponent> lines, @Nullable ItemStack hovered,
@@ -61,6 +63,7 @@ public final class RpgTooltip {
         if (SetCard.isOpen()) return true; // carte de panoplie figée : aucune autre infobulle, même sans objet
         if (lines.isEmpty()) return false;
         ItemStack stack = hovered != null && !hovered.isEmpty() ? hovered : ForeignLines.hoveredSlotItem(lines);
+        if (stack.isEmpty()) stack = TooltipStacks.recent(ForeignLines.title(lines)); // mod qui ne donne que le texte (Cinematic)
         if (stack.isEmpty()) return false; // infobulle d'un bouton, d'un panneau... : celle du jeu
         if (ShareKey.isSetDetailsDown() && SetCard.open(stack, mouseX, mouseY)) return true;
         draw(g, font, lines, stack, mouseX, mouseY);

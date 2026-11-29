@@ -101,6 +101,11 @@ final class ForeignLines {
      * L'objet de la case survolée, pour un écran qui dessine l'infobulle sans dire de quel objet elle parle (Curios) ;
      * seulement si l'infobulle commence bien par son nom.
      */
+    /** Le titre de l'infobulle (texte de sa première ligne), "" si elle ne commence pas par du texte. */
+    static String title(List<ClientTooltipComponent> vanilla) {
+        return !vanilla.isEmpty() && vanilla.getFirst() instanceof ClientTextTooltip line ? text(line).getString() : "";
+    }
+
     static ItemStack hoveredSlotItem(List<ClientTooltipComponent> vanilla) {
         if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)) return ItemStack.EMPTY;
         if (!(vanilla.getFirst() instanceof ClientTextTooltip firstLine)) return ItemStack.EMPTY;
