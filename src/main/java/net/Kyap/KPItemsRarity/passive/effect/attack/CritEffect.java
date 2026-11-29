@@ -8,7 +8,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 
 /**
  * crit_effect : un coup critique donne un effet à la cible (Givre mordant : lenteur ; Venin : poison).
- * Réglages : source (arrow|melee|any), effect, seconds, amplifier (voir Effects).
+ * Réglages : hit_types (voir HitType), effect, seconds, amplifier (voir Effects).
  */
 public final class CritEffect implements PassiveEffect {
     @Override
@@ -18,7 +18,7 @@ public final class CritEffect implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (!hit.from(passive.source()) || !CritTracker.critNow(hit.attacker())) return;
+        if (!CritTracker.critNow(hit.attacker())) return;
         MobEffectInstance effect = Effects.of(passive);
         if (effect != null) hit.target().addEffect(effect, hit.attacker());
     }

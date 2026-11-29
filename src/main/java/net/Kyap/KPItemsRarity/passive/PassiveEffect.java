@@ -92,9 +92,12 @@ public interface PassiveEffect {
 
     // ---------------------------------------------------------------- Ce que reçoit chaque moment
 
-    record Attack(Player attacker, LivingEntity target, LivingIncomingDamageEvent event, boolean melee, boolean projectile) {
-        public boolean from(HitSource hitSourceWanted) {
-            return hitSourceWanted.matches(event.getSource(), melee, projectile);
+    // Le type du coup (hit_types du passif) est déjà filtré avant l'appel : voir HitType. is() ne sert qu'à un effet
+    // qui fait quelque chose de plus sur certains types (Roulé en boule renvoie les projectiles).
+
+    record Attack(Player attacker, LivingEntity target, LivingIncomingDamageEvent event) {
+        public boolean is(HitType type) {
+            return type.matches(event.getSource());
         }
 
         public void multiply(double factor) {
@@ -106,9 +109,9 @@ public interface PassiveEffect {
         }
     }
 
-    record Defense(Player victim, DamageSource source, LivingIncomingDamageEvent event, boolean melee, boolean projectile) {
-        public boolean from(HitSource hitSourceWanted) {
-            return hitSourceWanted.matches(source, melee, projectile);
+    record Defense(Player victim, DamageSource source, LivingIncomingDamageEvent event) {
+        public boolean is(HitType type) {
+            return type.matches(source);
         }
 
         public void multiply(double factor) {
@@ -122,11 +125,7 @@ public interface PassiveEffect {
 
     record Lethal(Player victim, LivingDamageEvent.Pre event) {}
 
-    record Dealt(Player attacker, LivingEntity victim, DamageSource source, float damage) {
-        public boolean from(HitSource hitSourceWanted) {
-            return hitSourceWanted.matches(source, source.getDirectEntity() == attacker, source.getDirectEntity() instanceof Projectile);
-        }
-    }
+    record Dealt(Player attacker, LivingEntity victim, DamageSource source, float damage) {}
 
     record Taken(Player victim, DamageSource source, float damage) {}
 

@@ -15,7 +15,7 @@ import java.util.WeakHashMap;
  * armor_ignore : le coup ignore une partie de l'armure de la cible.
  * Réglages : flat (points), stat + per (1 point par "per" points de stat), crit_only (seulement sur un
  * coup critique, de mêlée ou tiré), every_nth (le n-ième coup d'affilée sur la même cible ignore toute l'armure),
- * falling (un coup de mêlée porté en chute, comme l'écrasement de la masse, ignore toute l'armure), weapon (seulement
+ * falling (un coup porté en chute, comme l'écrasement de la masse, ignore toute l'armure), weapon (seulement
  * avec cette arme en main, "minecraft:mace").
  */
 public final class ArmorIgnore implements PassiveEffect {
@@ -39,7 +39,6 @@ public final class ArmorIgnore implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (!hit.melee() && !hit.projectile()) return;
         if (!holdsWeapon(hit.attacker(), passive.str("weapon", ""))) return;
         boolean crit = CritTracker.critNow(hit.attacker());
         double ignore = 0;
@@ -50,7 +49,7 @@ public final class ArmorIgnore implements PassiveEffect {
         }
         int nth = (int) passive.num("every_nth", 0);
         if (nth > 0 && nthHit(hit.attacker(), hit.target(), nth)) ignore = ALL_ARMOR;
-        if (passive.flag("falling") && hit.melee() && hit.attacker().fallDistance > FALL_SMASH) ignore = ALL_ARMOR;
+        if (passive.flag("falling") && hit.attacker().fallDistance > FALL_SMASH) ignore = ALL_ARMOR;
         if (ignore > 0) ignoreArmor(hit, ignore);
     }
 

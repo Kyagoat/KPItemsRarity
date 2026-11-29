@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * sprint_charge : après "seconds" de course, le coup de mêlée suivant fait + bonus de dégâts et repousse la cible
+ * sprint_charge : après "seconds" de course, le coup suivant (Charge : hit_types "melee") fait + bonus de dégâts et repousse la cible
  * (knockback, en force de recul vanilla). Réglages : seconds (2), bonus (0.5), knockback (1.5).
  */
 public final class SprintCharge implements PassiveEffect {
@@ -19,7 +19,7 @@ public final class SprintCharge implements PassiveEffect {
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (!hit.melee() || isWaiting(attacker, passive)) return;
+        if (isWaiting(attacker, passive)) return;
         hit.multiply(1 + passive.num("bonus", 0.5));
         float yaw = attacker.getYRot() * Mth.DEG_TO_RAD;
         hit.target().knockback(passive.num("knockback", 1.5), Mth.sin(yaw), -Mth.cos(yaw));

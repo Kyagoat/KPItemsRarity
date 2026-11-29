@@ -5,7 +5,7 @@ import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * damage_reduction : dégâts reçus × (1 − ratio). Réglages : source (voir HitSource ; any par défaut),
+ * damage_reduction : dégâts reçus × (1 − ratio). Réglages : hit_types (voir HitType ; tous si absent),
  * ratio (1 = aucun dégât : le coup est annulé, une flèche rebondit), chance (1 : à chaque coup), crouch_only
  * (seulement accroupi).
  */
@@ -17,7 +17,7 @@ public final class DamageReduction implements PassiveEffect {
 
     @Override
     public boolean onDefend(Defense hit, PassiveDefinition passive) {
-        if (!hit.from(passive.source()) || isWaiting(hit.victim(), passive)) return false;
+        if (isWaiting(hit.victim(), passive)) return false;
         if (hit.victim().getRandom().nextDouble() >= passive.num("chance", 1)) return false;
         double ratio = passive.num("ratio", 0);
         if (ratio >= 1) {

@@ -6,7 +6,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.projectile.Projectile;
 
 /** ricochet : un tir qui tue touche le monstre le plus proche (dans "radius" blocs) avec ratio des dégâts. */
 public final class Ricochet implements PassiveEffect {
@@ -21,7 +20,7 @@ public final class Ricochet implements PassiveEffect {
     @Override
     public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         LivingEntity victim = hit.victim();
-        if (ricocheting || victim.getHealth() > 0 || !(hit.source().getDirectEntity() instanceof Projectile)) return false;
+        if (ricocheting || victim.getHealth() > 0) return false;
         LivingEntity next = nearestEnemy(hit, passive.num("radius", 8));
         if (next == null) return true;
         ricocheting = true;

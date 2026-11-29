@@ -5,7 +5,7 @@ import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.effect.common.Contexts;
 import net.minecraft.world.entity.player.Player;
 
-/** context_damage : + bonus de dégâts dans un contexte (voir Contexts). Réglages : contexts, bonus, source (any). */
+/** context_damage : + bonus de dégâts dans un contexte (voir Contexts). Réglages : contexts, bonus, hit_types (voir HitType). */
 public final class ContextDamage implements PassiveEffect {
     @Override
     public String id() {
@@ -14,7 +14,7 @@ public final class ContextDamage implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (hit.from(passive.source()) && Contexts.any(hit.attacker(), Contexts.of(passive))) hit.multiply(1 + passive.num("bonus", 0));
+        if (Contexts.any(hit.attacker(), Contexts.of(passive))) hit.multiply(1 + passive.num("bonus", 0));
     }
 
     @Override

@@ -2,19 +2,24 @@ package net.Kyap.KPItemsRarity.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.Kyap.KPItemsRarity.passive.HitSource;
+import net.Kyap.KPItemsRarity.KPItemsRarity;
+import net.Kyap.KPItemsRarity.passive.HitType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Un passif, à la manière des objets légendaires de Dofus : data/<ns>/kp_passives/<nom>.json
  * {
  *   "effect": "life_steal",                   // type d'effet (voir passive/PassiveEffects)
- *   "params": { "ratio": 0.2, "below_health": 0.3, "low_ratio": 1.5 },  // "source" : voir passive/HitSource
+ *   "params": { "ratio": 0.2, "below_health": 0.3, "low_ratio": 1.5 },  // "hit_types" : voir passive/HitType
  *   "cooldown": 0,                            // secondes ; 0 = pas de recharge
  *   "and": [ { "effect": "...", "params": {} } ] // facultatif : d'autres effets du même passif (même nom, même recharge)
  * }
@@ -31,32 +36,48 @@ public class PassiveDefinition {
     /** Les autres effets du passif (Venin : un poison ET de l'armure ignorée). Ils prennent son nom et sa recharge. */
     public List<PassiveDefinition> and = List.of();
 
-    /** Réglage "source" converti au chargement ; null s'il est absent ou faux (tous les coups comptent alors). */
-    @Nullable private transient HitSource source;
+    /** Réglage "hit_types" converti au chargement ; vide s'il est absent (tous les coups comptent alors). */
+    private transient Set<HitType> hitTypes = EnumSet.noneOf(HitType.class);
 
-    /** Donne son identifiant au passif et à ses autres effets, et lit leur source. */
+    /** Donne son identifiant au passif et à ses autres effets, et lit leurs types de coups. */
     public void setId(String id) {
         this.id = id;
-        this.source = readSource();
+        this.hitTypes = readHitTypes();
         for (PassiveDefinition part : and) {
             part.id = id;
             part.cooldown = cooldown;
-            part.source = part.readSource();
+            part.hitTypes = part.readHitTypes();
         }
     }
 
-    @Nullable
-    private HitSource readSource() {
-        JsonElement element = params != null ? params.get("source") : null;
-        return element != null && element.isJsonPrimitive() ? HitSource.parse(element.getAsString(), id) : null;
+    /** "hit_types": "melee" ou ["melee", "projectile"] ; les noms inconnus sont signalés et ignorés. */
+    private Set<HitType> readHitTypes() {
+        Set<HitType> types = EnumSet.noneOf(HitType.class);
+        if (params != null && params.has("source")) {
+            KPItemsRarity.LOGGER.warn("Passif {} : le réglage \"source\" s'appelle maintenant \"hit_types\" ; il est ignoré", id);
+        }
+        JsonElement element = params != null ? params.get("hit_types") : null;
+        if (element == null) return types;
+        List<JsonElement> names = new ArrayList<>();
+        if (element.isJsonArray()) element.getAsJsonArray().forEach(names::add);
+        else names.add(element);
+        for (JsonElement name : names) {
+            HitType type = name.isJsonPrimitive() ? HitType.parse(name.getAsString(), id) : null;
+            if (type != null) types.add(type);
+        }
+        return types;
     }
 
-    /**
-     * D'où doivent venir les coups auxquels l'effet réagit : le réglage "source" du JSON, sinon tous les coups (ANY).
-     * Un passif qui ne veut qu'un genre de coup le dit dans ses données ("source": "melee", "arrow"...).
-     */
-    public HitSource source() {
-        return source != null ? source : HitSource.ANY;
+    /** Les types de coups auxquels l'effet réagit (voir HitType) ; vide = tous. */
+    public Set<HitType> hitTypes() {
+        return hitTypes;
+    }
+
+    /** L'effet réagit-il à ce coup ? Oui s'il n'a pas de "hit_types", ou si le coup est de l'un d'eux. */
+    public boolean reactsTo(DamageSource source) {
+        if (hitTypes.isEmpty()) return true;
+        for (HitType type : hitTypes) if (type.matches(source)) return true;
+        return false;
     }
 
     public double num(String key, double fallback) {

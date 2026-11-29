@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * repel : un coup de mêlée reçu repousse l'attaquant ("strength"). Avec min_fall, une chute d'au moins
+ * repel : un coup reçu repousse l'attaquant ("strength" ; hit_types "melee" pour le corps à corps seulement). Avec min_fall, une chute d'au moins
  * min_fall blocs fait rebondir au lieu de blesser (comme fall_bounce, avec la même "strength").
  */
 public final class Repel implements PassiveEffect {
@@ -18,7 +18,7 @@ public final class Repel implements PassiveEffect {
     @Override
     public boolean onDefend(Defense hit, PassiveDefinition passive) {
         Player victim = hit.victim();
-        if (!hit.melee() || !(hit.source().getEntity() instanceof LivingEntity attacker) || attacker == victim) return false;
+        if (!(hit.source().getEntity() instanceof LivingEntity attacker) || attacker == victim) return false;
         attacker.knockback(passive.num("strength", 0.8), victim.getX() - attacker.getX(), victim.getZ() - attacker.getZ());
         return true; // une seule repousse par coup
     }

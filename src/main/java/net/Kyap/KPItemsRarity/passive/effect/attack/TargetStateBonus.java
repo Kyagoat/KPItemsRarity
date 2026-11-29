@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * target_state_bonus : + bonus de dégâts contre une cible dans un état. Réglages : bonus, source (any), state :
+ * target_state_bonus : + bonus de dégâts contre une cible dans un état. Réglages : bonus, hit_types (voir HitType), state :
  * burning (en feu), poisoned, withered, slowed, full_health (pleine vie), below:0.3 (sous 30 % de sa vie),
  * not_targeting (un monstre qui ne te cible pas : il ne t'a pas vu venir).
  */
@@ -21,7 +21,7 @@ public final class TargetStateBonus implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (hit.from(passive.source()) && matches(hit.attacker(), hit.target(), passive.str("state", ""))) {
+        if (matches(hit.attacker(), hit.target(), passive.str("state", ""))) {
             hit.multiply(1 + passive.num("bonus", 0));
         }
     }

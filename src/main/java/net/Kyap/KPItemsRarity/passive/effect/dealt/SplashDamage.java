@@ -10,7 +10,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 
 import java.util.Comparator;
 import java.util.List;
@@ -39,8 +38,7 @@ public final class SplashDamage implements PassiveEffect {
     @Override
     public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        boolean direct = hit.source().getDirectEntity() == attacker || hit.source().getDirectEntity() instanceof Projectile;
-        if (splashing || !direct || attacker == hit.victim()) return false;
+        if (splashing || attacker == hit.victim()) return false;
         int count = hits.merge(attacker, 1, Integer::sum);
         if (count < (int) Math.max(1, passive.num("every_nth", 5))) return false;
         hits.put(attacker, 0);

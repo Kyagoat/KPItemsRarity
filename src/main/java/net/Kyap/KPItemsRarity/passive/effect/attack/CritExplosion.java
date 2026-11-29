@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * crit_explosion : un critique sous max_health PV fait exploser la cible (radius ; ne casse pas de blocs).
- * Réglage source : quels critiques comptent (voir HitSource ; tous si absent).
+ * Réglage hit_types : quels critiques comptent (voir HitType ; tous si absent).
  */
 public final class CritExplosion implements PassiveEffect {
     @Override
@@ -21,7 +21,7 @@ public final class CritExplosion implements PassiveEffect {
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (!hit.from(passive.source()) || !CritTracker.critNow(attacker) || isWaiting(attacker, passive) || !PassiveCooldowns.ready(attacker, passive)) return;
+        if (!CritTracker.critNow(attacker) || isWaiting(attacker, passive) || !PassiveCooldowns.ready(attacker, passive)) return;
         LivingEntity target = hit.target();
         attacker.level().explode(attacker, target.getX(), target.getY(0.5), target.getZ(),
                 (float) passive.num("radius", 2.5), Level.ExplosionInteraction.NONE);

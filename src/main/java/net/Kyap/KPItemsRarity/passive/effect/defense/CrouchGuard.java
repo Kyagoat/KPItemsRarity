@@ -1,6 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.defense;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
+import net.Kyap.KPItemsRarity.passive.HitType;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +20,7 @@ public final class CrouchGuard implements PassiveEffect {
     public boolean onDefend(Defense hit, PassiveDefinition passive) {
         Player victim = hit.victim();
         if (!victim.isCrouching()) return false;
-        if (passive.flag("reflect_projectiles") && hit.projectile() && hit.source().getEntity() instanceof LivingEntity shooter && shooter != victim) {
+        if (passive.flag("reflect_projectiles") && hit.is(HitType.PROJECTILE) && hit.source().getEntity() instanceof LivingEntity shooter && shooter != victim) {
             float damage = hit.event().getAmount();
             hit.event().setCanceled(true);
             shooter.hurt(victim.damageSources().thorns(victim), damage);
