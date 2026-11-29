@@ -1,6 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
+import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.effect.common.Families;
 
@@ -13,6 +14,6 @@ public final class FamilyDamage implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition p) {
-        if (hit.from(p.str("source", "any")) && Families.is(hit.target(), p.str("tag", ""))) hit.multiply(1 + p.num("ratio", 0));
+        if (hit.from(p.source(HitSource.ANY)) && Families.is(hit.target(), p.str("tag", ""))) hit.multiply(1 + p.num("ratio", 0));
     }
 }

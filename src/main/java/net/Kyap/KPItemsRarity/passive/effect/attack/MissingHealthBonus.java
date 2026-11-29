@@ -1,6 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
+import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.entity.player.Player;
 
@@ -13,7 +14,7 @@ public final class MissingHealthBonus implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!hit.from(p.str("source", "any"))) return;
+        if (!hit.from(p.source(HitSource.ANY))) return;
         Player attacker = hit.attacker();
         double missing = 1 - attacker.getHealth() / attacker.getMaxHealth();
         if (missing > 0) hit.multiply(1 + missing * p.num("ratio", 1));

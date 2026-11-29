@@ -2,9 +2,11 @@ package net.Kyap.KPItemsRarity.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -12,7 +14,7 @@ import java.util.List;
  * Un passif, à la manière des objets légendaires de Dofus : data/<ns>/kp_passives/<nom>.json
  * {
  *   "effect": "life_steal",                   // type d'effet (voir passive/PassiveEffects)
- *   "params": { "ratio": 0.2, "below_health": 0.3, "low_ratio": 1.5 },
+ *   "params": { "ratio": 0.2, "below_health": 0.3, "low_ratio": 1.5 },  // "source" : voir passive/HitSource
  *   "cooldown": 0,                            // secondes ; 0 = pas de recharge
  *   "and": [ { "effect": "...", "params": {} } ] // facultatif : d'autres effets du même passif (même nom, même recharge)
  * }
@@ -29,13 +31,29 @@ public class PassiveDefinition {
     /** Les autres effets du passif (Venin : un poison ET de l'armure ignorée). Ils prennent son nom et sa recharge. */
     public List<PassiveDefinition> and = List.of();
 
-    /** Donne son identifiant au passif et à ses autres effets. */
+    /** Réglage "source" converti au chargement ; null s'il est absent ou faux (l'effet prend alors sa valeur par défaut). */
+    @Nullable private transient HitSource source;
+
+    /** Donne son identifiant au passif et à ses autres effets, et lit leur source. */
     public void setId(String id) {
         this.id = id;
+        this.source = readSource();
         for (PassiveDefinition part : and) {
             part.id = id;
             part.cooldown = cooldown;
+            part.source = part.readSource();
         }
+    }
+
+    @Nullable
+    private HitSource readSource() {
+        JsonElement e = params != null ? params.get("source") : null;
+        return e != null && e.isJsonPrimitive() ? HitSource.parse(e.getAsString(), id) : null;
+    }
+
+    /** D'où doivent venir les coups auxquels l'effet réagit ; {@code fallback} si les données ne le disent pas. */
+    public HitSource source(HitSource fallback) {
+        return source != null ? source : fallback;
     }
 
     public double num(String key, double fallback) {

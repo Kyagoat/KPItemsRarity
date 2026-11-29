@@ -2,6 +2,7 @@ package net.Kyap.KPItemsRarity.passive.effect.dealt;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.passive.CritTracker;
+import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.effect.common.Effects;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,7 +24,7 @@ public final class HitEffect implements PassiveEffect {
     public boolean onDealt(Dealt hit, PassiveDefinition p) {
         Player attacker = hit.attacker();
         boolean direct = hit.source().getDirectEntity() == attacker || hit.source().getDirectEntity() instanceof Projectile;
-        if (!direct || attacker == hit.victim() || !hit.victim().isAlive() || !hit.from(p.str("source", "any"))) return false;
+        if (!direct || attacker == hit.victim() || !hit.victim().isAlive() || !hit.from(p.source(HitSource.ANY))) return false;
         if (p.flag("crit_only") && !CritTracker.critNow(attacker)) return false;
         if (attacker.getRandom().nextDouble() >= p.num("chance", 1)) return false;
         MobEffectInstance effect = Effects.of(p);

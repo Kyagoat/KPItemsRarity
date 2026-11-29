@@ -1,6 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
+import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.PassiveStats;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +18,7 @@ public final class FlatDamage implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!hit.from(p.str("source", "melee")) || p.flag("sprinting_only") && !hit.attacker().isSprinting()) return;
+        if (!hit.from(p.source(HitSource.MELEE)) || p.flag("sprinting_only") && !hit.attacker().isSprinting()) return;
         double per = Math.max(1e-6, p.num("per", 10));
         double add = Math.floor(value(hit.attacker(), p.str("stat", "max_health")) / per) * p.num("amount", 1);
         if (add > 0) hit.add(add);
