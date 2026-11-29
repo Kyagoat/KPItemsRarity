@@ -153,9 +153,10 @@ final class PanelRows {
      */
     private static List<Row> passives(Player player) {
         List<Row> rows = new ArrayList<>();
-        for (String id : PassiveRows.activeIds(player)) {
+        Set<String> active = PassiveRows.activeIds(player);
+        for (String id : active) {
             PassiveDefinition passive = RarityData.passive(id);
-            Elem box = PassiveRows.box(id, player);
+            Elem box = PassiveRows.box(id, player, active);
             if (passive == null || box == null) continue;
             PassiveRows.State state = PassiveRows.stateOf(passive, true, player);
             String value = switch (state) {

@@ -79,6 +79,7 @@ final class SetCardContent {
         TreeSet<Integer> counts = new TreeSet<>(thresholds.keySet());
         counts.addAll(passiveTiers.keySet());
         var active = counts.floor(wornCount);
+        Set<String> activePassives = PassiveRows.activeIds(player);
         boolean first = true;
         for (int n : counts) {
             boolean reached = n <= wornCount;
@@ -95,7 +96,7 @@ final class SetCardContent {
                 if (stat != null) body.add(new Elem.Line(bonusText(stat, b.getValue(), reached)));
             }
             for (String id : passiveTiers.getOrDefault(n, List.of())) {
-                Elem box = PassiveRows.box(id, player);
+                Elem box = PassiveRows.box(id, player, activePassives);
                 if (box != null) body.add(box);
             }
         }

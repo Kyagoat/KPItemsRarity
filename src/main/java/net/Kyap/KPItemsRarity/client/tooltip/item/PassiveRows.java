@@ -53,9 +53,10 @@ public final class PassiveRows {
     static void addPassives(List<Elem> body, @Nullable ItemDefinition def) {
         if (def == null || def.passives.isEmpty()) return;
         Player player = Minecraft.getInstance().player;
+        Set<String> active = activeIds(player);
         List<Elem> boxes = new ArrayList<>();
         for (String id : def.passives) {
-            Elem box = box(id, player);
+            Elem box = box(id, player, active);
             if (box != null) boxes.add(box);
         }
         if (boxes.isEmpty()) return;
@@ -70,12 +71,17 @@ public final class PassiveRows {
         return ids;
     }
 
-    /** L'encadré d'un passif, avec son état en direct ; null si le passif n'existe pas. */
+    /**
+     * L'encadré d'un passif, avec son état en direct ; null si le passif n'existe pas.
+     *
+     * @param active les passifs actifs du joueur ({@link #activeIds}), calculés une fois par l'appelant pour tous
+     *               ses encadrés : les retrouver demande de relire tout l'équipement
+     */
     @Nullable
-    public static Elem box(String id, @Nullable Player player) {
+    public static Elem box(String id, @Nullable Player player, Set<String> active) {
         PassiveDefinition passive = RarityData.passive(id);
         if (passive == null) return null;
-        boolean on = activeIds(player).contains(id);
+        boolean on = active.contains(id);
         int color = on ? ACTIVE : INACTIVE;
         MutableComponent name = Component.literal("✧ ").append(passive.name()).withStyle(style -> style.withColor(color).withBold(true));
         return new Elem.Passive(name, state(passive, on, player), passive.description(), color, on);
