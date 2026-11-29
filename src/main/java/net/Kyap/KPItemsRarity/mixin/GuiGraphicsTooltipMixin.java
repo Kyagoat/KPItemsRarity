@@ -26,7 +26,7 @@ public abstract class GuiGraphicsTooltipMixin {
 
     @Inject(method = "renderTooltipInternal", at = @At("HEAD"), cancellable = true)
     private void kpitemsrarity$rpgTooltip(Font font, List<ClientTooltipComponent> lines, int mouseX, int mouseY,
-                                        ClientTooltipPositioner positioner, CallbackInfo ci) {
-        if (RpgTooltip.replace((GuiGraphics) (Object) this, font, lines, tooltipStack, mouseX, mouseY)) ci.cancel();
+                                        ClientTooltipPositioner positioner, CallbackInfo callback) {
+        if (RpgTooltip.replace((GuiGraphics) (Object) this, font, lines, tooltipStack, mouseX, mouseY)) callback.cancel();
     }
 }

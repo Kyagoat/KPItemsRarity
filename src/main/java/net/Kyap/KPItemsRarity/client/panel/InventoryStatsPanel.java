@@ -360,7 +360,7 @@ public final class InventoryStatsPanel {
 
     /** Couleur plus sombre pour rester lisible sur le fond gris clair. */
     private static int darken(int rgb) {
-        int red = (rgb >> 16) & 0xFF, gr = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
-        return ((red * 11 / 20) << 16) | ((gr * 11 / 20) << 8) | (b * 11 / 20);
+        int red = (rgb >> 16) & 0xFF, green = (rgb >> 8) & 0xFF, blue = rgb & 0xFF;
+        return ((red * 11 / 20) << 16) | ((green * 11 / 20) << 8) | (blue * 11 / 20);
     }
 }

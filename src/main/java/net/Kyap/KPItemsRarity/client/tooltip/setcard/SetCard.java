@@ -70,8 +70,8 @@ public final class SetCard {
 
     /** Une case dessinée à la dernière image : la pièce affichée et où (pour le survol). */
     private record PieceSlot(SetLayout.Piece shown, int x, int y) {
-        boolean contains(int mx, int my) {
-            return mx >= x && mx < x + BOX && my >= y && my < y + BOX;
+        boolean contains(int mouseX, int mouseY) {
+            return mouseX >= x && mouseX < x + BOX && mouseY >= y && mouseY < y + BOX;
         }
     }
 
@@ -210,14 +210,14 @@ public final class SetCard {
     /** Un point de 2 px par pièce au choix : couleur de la panoplie pour celle affichée, vert pour celle portée. */
     private static void drawChoiceDots(GuiGraphics graphics, List<SetLayout.Piece> group, SetLayout.Piece shown, Set<String> worn, int accent, int x, int y) {
         int dotsW = group.size() * 3 - 1;
-        int dx = x + (BOX - dotsW) / 2, dy = y + BOX - 4;
-        graphics.fill(dx - 1, dy - 1, dx + dotsW + 1, dy + 3, DOTS_BG);
+        int dotsX = x + (BOX - dotsW) / 2, dotsY = y + BOX - 4;
+        graphics.fill(dotsX - 1, dotsY - 1, dotsX + dotsW + 1, dotsY + 3, DOTS_BG);
         for (SetLayout.Piece piece : group) {
             int color = piece == shown ? Palette.argb(accent, 0xFF)
                     : worn.contains(piece.id()) ? Palette.argb(Palette.POSITIVE, 0xC0)
                     : Palette.argb(Palette.TEXT_FAINT, 0xA0);
-            graphics.fill(dx, dy, dx + 2, dy + 2, color);
-            dx += 3;
+            graphics.fill(dotsX, dotsY, dotsX + 2, dotsY + 2, color);
+            dotsX += 3;
         }
     }
 

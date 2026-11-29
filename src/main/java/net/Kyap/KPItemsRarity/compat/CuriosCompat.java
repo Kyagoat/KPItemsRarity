@@ -63,9 +63,9 @@ public final class CuriosCompat {
         List<ItemStack> out = new ArrayList<>();
         if (getCuriosInventory == null) return out;
         try {
-            var inv = (Optional<?>) getCuriosInventory.invoke(null, entity);
-            if (inv.isEmpty()) return out;
-            var handler = (IItemHandler) getEquippedCurios.invoke(inv.get());
+            var inventory = (Optional<?>) getCuriosInventory.invoke(null, entity);
+            if (inventory.isEmpty()) return out;
+            var handler = (IItemHandler) getEquippedCurios.invoke(inventory.get());
             for (int i = 0; i < handler.getSlots(); i++) {
                 ItemStack stack = handler.getStackInSlot(i);
                 if (!stack.isEmpty()) out.add(stack);

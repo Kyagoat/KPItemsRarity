@@ -63,10 +63,10 @@ public class ItemDefinition {
     /** La fourchette écrite dans le fichier ([min, max] ou [valeur]), remise dans l'ordre ; null si la stat n'y est pas. */
     @Nullable
     public RollRange range(String stat) {
-        int[] r = stats.get(stat);
-        if (r == null || r.length == 0) return null;
-        int alpha = r[0], b = r.length > 1 ? r[1] : r[0];
-        return new RollRange(Math.min(alpha, b), Math.max(alpha, b));
+        int[] bounds = stats.get(stat);
+        if (bounds == null || bounds.length == 0) return null;
+        int first = bounds[0], second = bounds.length > 1 ? bounds[1] : bounds[0];
+        return new RollRange(Math.min(first, second), Math.max(first, second));
     }
 
     public boolean hasSet() {

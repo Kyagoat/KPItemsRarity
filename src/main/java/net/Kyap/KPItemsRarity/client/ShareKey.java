@@ -74,9 +74,9 @@ public final class ShareKey {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft minecraft = Minecraft.getInstance();
         while (SHARE.consumeClick()) {
-            if (mc.player == null || mc.screen != null) continue;
+            if (minecraft.player == null || minecraft.screen != null) continue;
             PacketDistributor.sendToServer(ShareItemPayload.held());
         }
     }

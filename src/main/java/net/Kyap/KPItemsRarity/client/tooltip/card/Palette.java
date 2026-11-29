@@ -138,10 +138,11 @@ public final class Palette {
         return (Math.max(0, Math.min(255, alpha)) << 24) | (rgb & 0xFFFFFF);
     }
 
-    /** Mélange de a vers b : t = 0 donne a, t = 1 donne b. */
-    public static int mix(int alpha, int blue, float progress) {
-        int ar = (alpha >> 16) & 0xFF, ag = (alpha >> 8) & 0xFF, ab = alpha & 0xFF;
-        int br = (blue >> 16) & 0xFF, bg = (blue >> 8) & 0xFF, bb = blue & 0xFF;
-        return ((int) (ar + (br - ar) * progress) << 16) | ((int) (ag + (bg - ag) * progress) << 8) | (int) (ab + (bb - ab) * progress);
+    /** Mélange de from vers to : progress = 0 donne from, progress = 1 donne to. */
+    public static int mix(int from, int to, float progress) {
+        int fromRed = (from >> 16) & 0xFF, fromGreen = (from >> 8) & 0xFF, fromBlue = from & 0xFF;
+        int toRed = (to >> 16) & 0xFF, toGreen = (to >> 8) & 0xFF, toBlue = to & 0xFF;
+        return ((int) (fromRed + (toRed - fromRed) * progress) << 16) | ((int) (fromGreen + (toGreen - fromGreen) * progress) << 8)
+                | (int) (fromBlue + (toBlue - fromBlue) * progress);
     }
 }

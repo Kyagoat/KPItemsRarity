@@ -76,19 +76,19 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         @Override
         public int width(Font font) {
             int width = indent + font.width(left);
-            int rw = hint ? 0 : font.width(right);
-            return rw > 0 ? width + 12 + rw : width;
+            int rightWidth = hint ? 0 : font.width(right);
+            return rightWidth > 0 ? width + 12 + rightWidth : width;
         }
 
         @Override
         public void draw(GuiGraphics graphics, Font font, Area area, int y) {
-            Component rt = right;
+            Component rightText = right;
             int room = area.inner() - area.gutter();
-            if (hint && font.width(left) + indent + 8 + font.width(rt) > room) rt = Component.empty();
-            int rightW = font.width(rt);
+            if (hint && font.width(left) + indent + 8 + font.width(rightText) > room) rightText = Component.empty();
+            int rightW = font.width(rightText);
             int leftMax = room - indent - (rightW > 0 ? rightW + 6 : 0);
             graphics.drawString(font, RpgFrame.fit(font, left, leftMax), area.left() + indent, y, 0xFFFFFF, true);
-            if (rightW > 0) graphics.drawString(font, rt, area.textRight() - rightW, y, 0xFFFFFF, true);
+            if (rightW > 0) graphics.drawString(font, rightText, area.textRight() - rightW, y, 0xFFFFFF, true);
         }
     }
 

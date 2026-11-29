@@ -34,16 +34,16 @@ public final class JumpLaunch implements PassiveEffect {
 
     /** Élan vertical pour monter de "height" blocs (gravité 0,08 par tick, frottement 2 %), cherché pas à pas. */
     static double velocityFor(double height) {
-        double value = 0.42;
-        while (value < 4 && peak(value) < height) value += 0.01;
-        return value;
+        double velocity = 0.42;
+        while (velocity < 4 && peak(velocity) < height) velocity += 0.01;
+        return velocity;
     }
 
-    private static double peak(double value) {
+    private static double peak(double velocity) {
         double y = 0;
-        while (value > 0) {
-            y += value;
-            value = (value - 0.08) * 0.98;
+        while (velocity > 0) {
+            y += velocity;
+            velocity = (velocity - 0.08) * 0.98;
         }
         return y;
     }

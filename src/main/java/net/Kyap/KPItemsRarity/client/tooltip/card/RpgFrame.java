@@ -69,9 +69,9 @@ public final class RpgFrame {
     }
 
     /** Blason : une barre et un losange, centrés sur (cx, cy). */
-    private static void crest(GuiGraphics graphics, int centerX, int cy, int bright, int accent) {
-        GuiSprites.draw(graphics, GuiSprites.CREST, centerX - 7, cy - 1, 15, 3, tint(accent, 1f));
-        GuiSprites.draw(graphics, GuiSprites.CREST_GEM, centerX - 1, cy - 3, 3, 7, bright);
+    private static void crest(GuiGraphics graphics, int centerX, int centerY, int bright, int accent) {
+        GuiSprites.draw(graphics, GuiSprites.CREST, centerX - 7, centerY - 1, 15, 3, tint(accent, 1f));
+        GuiSprites.draw(graphics, GuiSprites.CREST_GEM, centerX - 1, centerY - 3, 3, 7, bright);
     }
 
     /** Un contour d'un pixel à l'intérieur du rectangle (x, y, w, h), d'une couleur unie (sans image). */

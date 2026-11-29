@@ -67,8 +67,8 @@ public class StatDefinition {
         ResourceLocation attributeId = attribute == null ? null : ResourceLocation.tryParse(attribute);
         resolvedAttribute = attributeId == null ? null : BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).orElse(null);
         resolvedOperation = AttributeModifier.Operation.ADD_VALUE;
-        for (AttributeModifier.Operation op : AttributeModifier.Operation.values()) {
-            if (op.getSerializedName().equalsIgnoreCase(operation)) resolvedOperation = op;
+        for (AttributeModifier.Operation candidate : AttributeModifier.Operation.values()) {
+            if (candidate.getSerializedName().equalsIgnoreCase(operation)) resolvedOperation = candidate;
         }
         resolvedRgb = parseRgb(color);
     }

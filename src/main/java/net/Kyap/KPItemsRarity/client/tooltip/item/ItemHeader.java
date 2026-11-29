@@ -105,9 +105,9 @@ final class ItemHeader implements Card.Header {
         RpgFrame.pedestal(graphics, x - 3, y - 3, icon + 6, icon + 6, accent);
         float flip = 1f, bob = 0f;
         if (ClientConfig.animatedIcon()) {
-            long ms = Util.getMillis();
-            bob = (float) Math.sin(ms / 650.0);
-            float progress = (ms % 6000L) / 900f;
+            long now = Util.getMillis();
+            bob = (float) Math.sin(now / 650.0);
+            float progress = (now % 6000L) / 900f;
             if (progress < 1f) {
                 float eased = progress * progress * (3f - 2f * progress);
                 flip = Math.max(0.06f, Math.abs((float) Math.cos(eased * Math.PI * 2)));
@@ -190,14 +190,14 @@ final class ItemHeader implements Card.Header {
         void draw(GuiGraphics graphics, Font font, int x, int y) {
             if (armor) graphics.blitSprite(ResourceLocation.withDefaultNamespace("hud/armor_full"), x, y + 2, 9, 9);
             else graphics.drawString(font, "⚔", x, y + 2, Palette.TEXT_SOFT, true);
-            int vx = x + 12;
+            int valueX = x + 12;
             graphics.pose().pushPose();
-            graphics.pose().translate(vx, y, 0);
+            graphics.pose().translate(valueX, y, 0);
             graphics.pose().scale(1.5f, 1.5f, 1.0f);
             graphics.drawString(font, value, 0, 0, rolled ? Palette.TEXT : Palette.TEXT_DIM, true);
             graphics.pose().popPose();
-            if (!range.isEmpty()) graphics.drawString(font, range, vx + (int) (font.width(value) * 1.5f) + 4, y + 4, Palette.TEXT_FAINT, true);
-            if (!label.getString().isEmpty()) graphics.drawString(font, label, vx, y + 14, Palette.TEXT_DIM, true);
+            if (!range.isEmpty()) graphics.drawString(font, range, valueX + (int) (font.width(value) * 1.5f) + 4, y + 4, Palette.TEXT_FAINT, true);
+            if (!label.getString().isEmpty()) graphics.drawString(font, label, valueX, y + 14, Palette.TEXT_DIM, true);
         }
     }
 

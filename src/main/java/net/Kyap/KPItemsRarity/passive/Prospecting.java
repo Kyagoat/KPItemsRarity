@@ -49,7 +49,7 @@ public final class Prospecting {
 
     /** Les objets des mods KP ont déjà leur Prospection dans leur table de drop. */
     private static boolean ownItem(ItemStack stack) {
-        String ns = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
-        return ns.equals("kpsets") || ns.equals(KPItemsRarity.MOD_ID);
+        String namespace = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+        return namespace.equals("kpsets") || namespace.equals(KPItemsRarity.MOD_ID);
     }
 }

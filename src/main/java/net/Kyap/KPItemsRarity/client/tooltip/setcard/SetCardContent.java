@@ -91,9 +91,9 @@ final class SetCardContent {
             body.add(new Elem.Title(Component.literal(mark).append(Component.translatable("setcard.kpitemsrarity.pieces", count)), titleColor));
             List<Map.Entry<String, Integer>> lines = new ArrayList<>(thresholds.getOrDefault(count, Map.of()).entrySet());
             lines.sort(Comparator.comparingInt(bonus -> bonus.getValue() < 0 ? 1 : 0));
-            for (Map.Entry<String, Integer> b : lines) {
-                StatDefinition stat = RarityData.stat(b.getKey());
-                if (stat != null) body.add(new Elem.Line(bonusText(stat, b.getValue(), reached)));
+            for (Map.Entry<String, Integer> bonusEntry : lines) {
+                StatDefinition stat = RarityData.stat(bonusEntry.getKey());
+                if (stat != null) body.add(new Elem.Line(bonusText(stat, bonusEntry.getValue(), reached)));
             }
             for (String id : passiveTiers.getOrDefault(count, List.of())) {
                 Elem box = PassiveRows.box(id, player, activePassives);
