@@ -9,11 +9,11 @@ import net.minecraft.world.level.Level;
  * Les contextes des passifs ("contexts": "water,rain") : l'un d'eux suffit.
  * water, rain, night, nether, end, overworld, gliding (élytres), falling (en chute), underground (sous terre, sans ciel).
  */
-final class Contexts {
+public final class Contexts {
     private Contexts() {}
 
     /** Le joueur est-il dans l'un des contextes de la liste (séparés par des virgules) ? */
-    static boolean any(Player player, String list) {
+    public static boolean any(Player player, String list) {
         for (String context : list.split(",")) {
             if (is(player, context.trim())) return true;
         }
@@ -21,8 +21,8 @@ final class Contexts {
     }
 
     /** La liste du passif : "contexts", ou "context". */
-    static String of(PassiveDefinition p) {
-        return p.str("contexts", p.str("context", ""));
+    public static String of(PassiveDefinition passive) {
+        return passive.str("contexts", passive.str("context", ""));
     }
 
     private static boolean is(Player player, String context) {

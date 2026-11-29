@@ -12,16 +12,16 @@ import org.jetbrains.annotations.Nullable;
  * L'effet de potion d'un passif, décrit par ses réglages : "effect" (minecraft:slowness), "seconds", "amplifier"
  * (0 = niveau I).
  */
-final class Effects {
+public final class Effects {
     private Effects() {}
 
     /** L'effet à donner, ou null si son identifiant n'existe pas. */
     @Nullable
-    static MobEffectInstance of(PassiveDefinition p) {
-        ResourceLocation id = ResourceLocation.tryParse(p.str("effect", ""));
+    public static MobEffectInstance of(PassiveDefinition passive) {
+        ResourceLocation id = ResourceLocation.tryParse(passive.str("effect", ""));
         Holder<MobEffect> effect = id == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
         if (effect == null) return null;
-        int ticks = (int) Math.round(p.num("seconds", 3) * 20);
-        return new MobEffectInstance(effect, ticks, (int) p.num("amplifier", 0));
+        int ticks = (int) Math.round(passive.num("seconds", 3) * 20);
+        return new MobEffectInstance(effect, ticks, (int) passive.num("amplifier", 0));
     }
 }
