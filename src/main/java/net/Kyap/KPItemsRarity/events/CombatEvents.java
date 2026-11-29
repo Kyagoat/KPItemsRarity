@@ -2,6 +2,7 @@ package net.Kyap.KPItemsRarity.events;
 
 import net.Kyap.KPItemsRarity.Config;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
+import net.Kyap.KPItemsRarity.compat.DummyCompat;
 import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.registry.ModAttributes;
 import net.minecraft.core.Holder;
@@ -139,9 +140,11 @@ public final class CombatEvents {
         if (!(attacker instanceof Player player) || !(event.getSource().getDirectEntity() instanceof Projectile)) return;
         boolean forced = CritTracker.consumeForced(player); // « ton coup suivant est un critique » vaut aussi pour un tir
         if (!forced && player.getRandom().nextDouble() >= value(player, ModAttributes.CRIT_CHANCE)) return;
-        event.setAmount(event.getAmount() * (float) value(player, ModAttributes.CRIT_DAMAGE));
+        float multiplier = (float) value(player, ModAttributes.CRIT_DAMAGE);
+        event.setAmount(event.getAmount() * multiplier);
         CritTracker.record(player);
         LivingEntity target = event.getEntity();
+        DummyCompat.projectileCrit(player, target, multiplier); // le mannequin d'entraînement l'affiche en rouge
         target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.0f);
         if (target.level() instanceof ServerLevel level) {
