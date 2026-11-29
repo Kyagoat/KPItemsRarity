@@ -43,6 +43,8 @@ public final class Conditions {
 
     /** "Armure totale ≤ 8" (clé tooltip.kpitemsrarity.condition.<condition>), la limite telle qu'écrite dans le fichier. */
     public static Component text(String condition, double limit) {
+        // La vie se lit en cœurs, comme partout ailleurs (2 PV = 1 ❤).
+        if (condition.equals("max_health")) limit /= 2;
         String shown = limit == Math.rint(limit) ? String.valueOf((long) limit) : String.valueOf(limit);
         return Component.translatable("tooltip.kpitemsrarity.condition." + condition, shown);
     }

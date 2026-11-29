@@ -2,6 +2,7 @@ package net.Kyap.KPItemsRarity.client.tooltip.setcard;
 
 import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
+import net.Kyap.KPItemsRarity.client.tooltip.item.PassiveRows;
 import net.Kyap.KPItemsRarity.client.tooltip.text.LoreText;
 import net.Kyap.KPItemsRarity.data.RarityData;
 import net.Kyap.KPItemsRarity.data.SetDefinition;
@@ -24,10 +25,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Ce que montre la carte d'une panoplie, sans rien mesurer ni dessiner : en-tête (nom, pièces portées,
- * palier), cases des pièces, un bloc par palier de bonus et le lore. La carte le place et le dessine.
+ * palier), cases des pièces, un bloc par palier (bonus et passifs) et le lore. La carte le place et le dessine.
  */
 final class SetCardContent {
     final String setId;
@@ -55,7 +57,7 @@ final class SetCardContent {
         this.title = set.name().withStyle(Style.EMPTY.withBold(true).withColor(TextColor.fromRgb(accent)));
         this.count = Component.literal(wornCount + "/" + layout.wearable());
         this.subtitle = subtitle(layout.firstTier(), layout.wearable());
-        addTiers(set);
+        addTiers(set, player);
         Component lore = LoreText.set(set);
         if (lore != null) {
             body.add(new Elem.Rule());
@@ -67,25 +69,34 @@ final class SetCardContent {
         return new SetCardContent(setId, set, player);
     }
 
-    /** Chaque palier : un petit titre (▸ actif, ✔ atteint), puis ses bonus un par ligne, la contrepartie en dernier. */
-    private void addTiers(SetDefinition set) {
+    /**
+     * Chaque palier : un petit titre (▸ actif, ✔ atteint), ses bonus un par ligne (la contrepartie en dernier), puis
+     * les passifs qu'il débloque, avec leur état en direct.
+     */
+    private void addTiers(SetDefinition set, @Nullable Player player) {
         var thresholds = set.thresholds();
-        var active = thresholds.floorEntry(wornCount);
+        var passiveTiers = set.passiveTiers();
+        TreeSet<Integer> counts = new TreeSet<>(thresholds.keySet());
+        counts.addAll(passiveTiers.keySet());
+        var active = counts.floor(wornCount);
         boolean first = true;
-        for (var entry : thresholds.entrySet()) {
-            int n = entry.getKey();
+        for (int n : counts) {
             boolean reached = n <= wornCount;
-            boolean isActive = active != null && active.getKey() == n;
+            boolean isActive = active != null && active == n;
             if (!first) body.add(Elem.Gap.SECTION);
             first = false;
             String mark = isActive ? "▸ " : reached ? "✔ " : "";
             int titleColor = isActive ? Palette.POSITIVE : reached ? Palette.TEXT_SOFT : Palette.TEXT_FAINT;
             body.add(new Elem.Title(Component.literal(mark).append(Component.translatable("setcard.kpitemsrarity.pieces", n)), titleColor));
-            List<Map.Entry<String, Integer>> lines = new ArrayList<>(entry.getValue().entrySet());
+            List<Map.Entry<String, Integer>> lines = new ArrayList<>(thresholds.getOrDefault(n, Map.of()).entrySet());
             lines.sort(Comparator.comparingInt(b -> b.getValue() < 0 ? 1 : 0));
             for (Map.Entry<String, Integer> b : lines) {
                 StatDefinition stat = RarityData.stat(b.getKey());
                 if (stat != null) body.add(new Elem.Line(bonusText(stat, b.getValue(), reached)));
+            }
+            for (String id : passiveTiers.getOrDefault(n, List.of())) {
+                Elem box = PassiveRows.box(id, player);
+                if (box != null) body.add(box);
             }
         }
     }

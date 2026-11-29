@@ -18,15 +18,18 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * Les conditions d'équipement ("✔ Armure totale ≤ 8") et les passifs de l'objet puis de sa panoplie, chacun dans
- * son encadré avec son état en direct : actif, en recharge, en attente (condition pas remplie), inactif.
+ * Les conditions d'équipement ("✔ Armure totale ≤ 8") et les passifs, chacun dans son encadré avec son état en
+ * direct : actif, en recharge, en attente (condition pas remplie), inactif.
+ *
+ * Où on les voit : l'infobulle d'un objet ne montre que SES passifs ; ceux d'une panoplie sont dans sa carte
+ * ([Alt], à leur palier), et tous ceux qui sont actifs dans la fiche de stats de l'inventaire, avec leur recharge.
  */
-final class PassiveRows {
+public final class PassiveRows {
     private PassiveRows() {}
 
     /** Couleurs du nom d'un passif (actif, pas porté) et de son état (en recharge, en attente). */
@@ -46,56 +49,72 @@ final class PassiveRows {
         });
     }
 
-    /** Passifs de l'objet, puis ceux de sa panoplie (avec le nombre de pièces qu'il faut porter). */
+    /** Les passifs de l'objet lui-même (ceux de sa panoplie sont dans la carte de panoplie). */
     static void addPassives(List<Elem> body, @Nullable ItemDefinition def) {
-        if (def == null) return;
+        if (def == null || def.passives.isEmpty()) return;
         Player player = Minecraft.getInstance().player;
-        Set<String> active = activeIds(player);
         List<Elem> boxes = new ArrayList<>();
-        for (String id : def.passives) addBox(boxes, id, null, player, active);
-        SetDefinition set = def.hasSet() ? RarityData.set(def.set) : null;
-        if (set != null) set.passiveTiers().forEach((pieces, ids) -> ids.forEach(id -> addBox(boxes, id, pieces, player, active)));
+        for (String id : def.passives) {
+            Elem box = box(id, player);
+            if (box != null) boxes.add(box);
+        }
         if (boxes.isEmpty()) return;
         body.add(Elem.Gap.SECTION);
         body.addAll(boxes);
     }
 
-    private static Set<String> activeIds(@Nullable Player player) {
-        Set<String> ids = new HashSet<>();
+    /** Les identifiants des passifs actifs du joueur, dans l'ordre (objets, puis panoplies), sans doublon. */
+    public static Set<String> activeIds(@Nullable Player player) {
+        Set<String> ids = new LinkedHashSet<>();
         if (player != null) ActivePassives.list(player).forEach(passive -> ids.add(passive.id));
         return ids;
     }
 
-    /** @param pieces pièces de panoplie qu'il faut porter, ou null pour un passif de l'objet */
-    private static void addBox(List<Elem> boxes, String id, @Nullable Integer pieces, @Nullable Player player, Set<String> active) {
+    /** L'encadré d'un passif, avec son état en direct ; null si le passif n'existe pas. */
+    @Nullable
+    public static Elem box(String id, @Nullable Player player) {
         PassiveDefinition passive = RarityData.passive(id);
-        if (passive == null) return;
-        boolean on = active.contains(id);
+        if (passive == null) return null;
+        boolean on = activeIds(player).contains(id);
         int color = on ? ACTIVE : INACTIVE;
         MutableComponent name = Component.literal("✧ ").append(passive.name()).withStyle(style -> style.withColor(color).withBold(true));
-        if (pieces != null) name.append(Component.translatable("tooltip.kpitemsrarity.passive.pieces", pieces)
-                .withStyle(style -> style.withColor(Palette.TEXT_FAINT).withBold(false)));
-        boxes.add(new Elem.Passive(name, state(passive, on, player), passive.description(), color, on));
+        return new Elem.Passive(name, state(passive, on, player), passive.description(), color, on);
+    }
+
+    /** L'état d'un passif porté. */
+    public enum State { INACTIVE, COOLDOWN, WAITING, ACTIVE }
+
+    public static State stateOf(PassiveDefinition passive, boolean on, @Nullable Player player) {
+        if (!on) return State.INACTIVE;
+        if (PassiveCooldowns.clientSecondsLeft(passive.id) > 0) return State.COOLDOWN;
+        if (player != null && isWaiting(passive, player)) return State.WAITING;
+        return State.ACTIVE;
+    }
+
+    /** Couleur d'un état, la même partout. */
+    public static int color(State state) {
+        return switch (state) {
+            case INACTIVE -> Palette.TEXT_FAINT;
+            case COOLDOWN -> COOLDOWN;
+            case WAITING -> WAITING;
+            case ACTIVE -> Palette.POSITIVE;
+        };
     }
 
     /** Le voyant à droite du nom : inactif (pas porté), en recharge, en attente de sa condition, ou actif. */
     private static Component state(PassiveDefinition passive, boolean on, @Nullable Player player) {
-        int secondsLeft = PassiveCooldowns.clientSecondsLeft(passive.id);
-        if (!on) return Component.translatable("tooltip.kpitemsrarity.passive.inactive").withStyle(style -> style.withColor(Palette.TEXT_FAINT));
-        if (secondsLeft > 0) return Component.translatable("tooltip.kpitemsrarity.passive.cooldown", secondsLeft).withStyle(style -> style.withColor(COOLDOWN));
-        if (player != null && isWaiting(passive, player)) {
-            return Component.translatable("tooltip.kpitemsrarity.passive.waiting").withStyle(style -> style.withColor(WAITING));
-        }
-        return Component.translatable("tooltip.kpitemsrarity.passive.active").withStyle(style -> style.withColor(Palette.POSITIVE));
+        State state = stateOf(passive, on, player);
+        Component text = switch (state) {
+            case INACTIVE -> Component.translatable("tooltip.kpitemsrarity.passive.inactive");
+            case COOLDOWN -> Component.translatable("tooltip.kpitemsrarity.passive.cooldown", PassiveCooldowns.clientSecondsLeft(passive.id));
+            case WAITING -> Component.translatable("tooltip.kpitemsrarity.passive.waiting");
+            case ACTIVE -> Component.translatable("tooltip.kpitemsrarity.passive.active");
+        };
+        return text.copy().withStyle(style -> style.withColor(color(state)));
     }
 
     private static boolean isWaiting(PassiveDefinition passive, Player player) {
         PassiveEffect effect = PassiveEffects.get(passive.effect);
         return effect != null && effect.isWaiting(player, passive);
-    }
-
-    private static void appendEffect(StringBuilder text, PassiveDefinition effect) {
-        text.append(effect.effect);
-        effect.params.entrySet().forEach(param -> text.append(" · ").append(param.getKey()).append(' ').append(param.getValue().getAsString()));
     }
 }

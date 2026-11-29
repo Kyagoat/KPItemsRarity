@@ -2,7 +2,10 @@ package net.Kyap.KPItemsRarity.client.panel;
 
 import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.compat.BetterCombatCompat;
+import net.Kyap.KPItemsRarity.client.tooltip.item.PassiveRows;
+import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.data.RarityData;
+import net.Kyap.KPItemsRarity.passive.PassiveCooldowns;
 import net.Kyap.KPItemsRarity.data.StatDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
@@ -20,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Les lignes de la fiche : TOUTES les caractéristiques du personnage, rangées par famille, même à 0
+ * Les lignes de la fiche : les passifs actifs en premier, puis TOUTES les caractéristiques du personnage, rangées par famille, même à 0
  * (en gris, repliées par défaut : on voit ce qu'on peut obtenir). Valeur "totale" (base comprise : 5 % de
  * critique, 40 d'endurance...) ou "bonus" (ce qu'apportent équipement, panoplies, potions, autres mods), selon
  * la stat (StatDefinition.showsTotal). Chaque ligne garde son détail pour le survol.
@@ -77,7 +80,10 @@ final class PanelRows {
             (v.gained() != 0 ? active : idle).computeIfAbsent(category, k -> new ArrayList<>()).add(row);
         }
         if (entity instanceof Player p) active.get("combat").add(0, attackRange(p));
-        return arrange(active, idle, showAll);
+        List<Row> rows = new ArrayList<>();
+        if (entity instanceof Player p) rows.addAll(passives(p));
+        rows.addAll(arrange(active, idle, showAll));
+        return rows;
     }
 
     /** Valeur affichée d'une stat (en points), sa base, et ce qui a été gagné en plus. */
@@ -134,6 +140,33 @@ final class PanelRows {
         if (hidden > 0 || showAll) {
             rows.add(new Toggle(showAll ? Component.translatable("panel.kpitemsrarity.hide_idle")
                     : Component.translatable("panel.kpitemsrarity.show_idle", hidden)));
+        }
+        return rows;
+    }
+
+    /** Couleur du titre des passifs : l'or de leurs encadrés. */
+    private static final int PASSIVE_COLOR = 0xB8860B;
+
+    /**
+     * Les passifs actifs (objets et panoplies), tout en haut : leur nom, et à droite "Prêt", "En attente" ou le temps
+     * de recharge qui reste. Au survol, leur encadré complet. Rien s'il n'y en a aucun.
+     */
+    private static List<Row> passives(Player player) {
+        List<Row> rows = new ArrayList<>();
+        for (String id : PassiveRows.activeIds(player)) {
+            PassiveDefinition passive = RarityData.passive(id);
+            Elem box = PassiveRows.box(id, player);
+            if (passive == null || box == null) continue;
+            PassiveRows.State state = PassiveRows.stateOf(passive, true, player);
+            String value = switch (state) {
+                case COOLDOWN -> Component.translatable("panel.kpitemsrarity.passive.cooldown", PassiveCooldowns.clientSecondsLeft(id)).getString();
+                case WAITING -> Component.translatable("panel.kpitemsrarity.passive.waiting").getString();
+                default -> Component.translatable("panel.kpitemsrarity.passive.ready").getString();
+            };
+            rows.add(new StatLine("passive:" + id, passive.name(), value, PassiveRows.color(state), Shade.NORMAL, List.of(box)));
+        }
+        if (!rows.isEmpty()) {
+            rows.add(0, new Header(Component.literal("✧ ").append(Component.translatable("panel.kpitemsrarity.category.passives")), PASSIVE_COLOR));
         }
         return rows;
     }
