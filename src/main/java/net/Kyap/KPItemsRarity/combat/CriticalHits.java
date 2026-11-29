@@ -117,10 +117,10 @@ public final class CriticalHits {
         }
     }
 
-    // ---------------------------------------------------------------- Ce que les passifs lisent
+    // ---------------------------------------------------------------- Ce que les passifs lisent et demandent
 
     /** Note que l'attaquant porte un critique, pour le coup en cours. */
-    public static void record(LivingEntity attacker) {
+    private static void record(LivingEntity attacker) {
         LAST_CRITICAL_TICK.put(attacker, attacker.level().getGameTime());
     }
 
@@ -136,7 +136,7 @@ public final class CriticalHits {
     }
 
     /** Vrai, une seule fois, si le coup en cours doit être un critique forcé. */
-    public static boolean consumeForced(LivingEntity attacker) {
+    private static boolean consumeForced(LivingEntity attacker) {
         return FORCED_NEXT.remove(attacker);
     }
 }
