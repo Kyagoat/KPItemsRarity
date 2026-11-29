@@ -20,6 +20,7 @@ import net.Kyap.KPItemsRarity.rarity.ItemRarity;
 import net.Kyap.KPItemsRarity.rarity.ModRarity;
 import net.Kyap.KPItemsRarity.stats.SetLayout;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -87,7 +88,18 @@ final class ItemCard {
         addSet();
         PassiveRows.addConditions(body, def);
         PassiveRows.addPassives(body, def);
-        addBottomText(vanillaRepeated ? List.of() : foreign.texts(), description, foreignKeys(foreign.keys(), foreign.hold()));
+        List<Component> foreignTexts = vanillaRepeated ? List.of() : foreign.texts();
+        List<String> keys = foreign.keys();
+        List<Component> createSummary = CreateCompat.description(stack);
+        if (!createSummary.isEmpty()) {
+            // Le résumé de Create est affiché d'office : son aide [Maj] s'en va, et si Maj est quand même enfoncée,
+            // les lignes que Create ajoute alors sont ce même résumé : on ne le montre qu'une fois.
+            keys = keys.stream().filter(key -> !CreateCompat.isSummaryKey(key)).toList();
+            List<Component> texts = new ArrayList<>(createSummary);
+            if (!Screen.hasShiftDown()) texts.addAll(foreignTexts);
+            foreignTexts = texts;
+        }
+        addBottomText(foreignTexts, description, foreignKeys(keys, foreign.hold()));
 
         ModRarity rarity = ItemRarity.of(stack);
         return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));

@@ -32,7 +32,7 @@ public final class GameKeys {
     }
 
     /** "Maj." , " MAJ " -> "maj" : sans casse, espaces ni ponctuation, pour comparer ce que le jeu et les mods écrivent. */
-    private static String normalize(String name) {
+    public static String normalize(String name) {
         return name.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
     }
 
