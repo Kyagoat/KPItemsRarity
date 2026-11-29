@@ -11,6 +11,9 @@ from PIL import Image
 OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'kpitemsrarity',
                    'textures', 'gui', 'sprites', 'frame')
 WHITE = (255, 255, 255)
+# Côté des images en 9 cases. Minecraft remplit leurs bords et leur centre en RÉPÉTANT ces morceaux, un dessin par
+# répétition : une petite image (3 px) donnerait des milliers de dessins par infobulle. 64 px : quelques-uns.
+NINE = 64
 
 
 def rgb(hex_):
@@ -70,18 +73,18 @@ save('header_glow', glow)
 save('sheen', solid(WHITE, 0x14))
 
 # Contour sombre et bordure (teintée), en 9 cases : un pixel de bord, centre vide
-save('outline', ring(3, rgb(0x05070C) + (255,), (0, 0, 0, 0)), nine(3, 3, 1))
-save('border', ring(3, WHITE + (0xB4,), (0, 0, 0, 0)), nine(3, 3, 1))
+save('outline', ring(NINE, rgb(0x05070C) + (255,), (0, 0, 0, 0)), nine(NINE, NINE, 1))
+save('border', ring(NINE, WHITE + (0xB4,), (0, 0, 0, 0)), nine(NINE, NINE, 1))
 
 # Équerres d'angle : un L de 6 px et un point, dans chaque coin d'une image en 9 cases
-corners = Image.new('RGBA', (13, 13), (0, 0, 0, 0))
-for cx, cy, dx, dy in ((0, 0, 1, 1), (12, 0, -1, 1), (0, 12, 1, -1), (12, 12, -1, -1)):
+corners = Image.new('RGBA', (NINE, NINE), (0, 0, 0, 0))
+for cx, cy, dx, dy in ((0, 0, 1, 1), (NINE - 1, 0, -1, 1), (0, NINE - 1, 1, -1), (NINE - 1, NINE - 1, -1, -1)):
     for i in range(6):
         corners.putpixel((cx + dx * i, cy), WHITE + (255,))
         corners.putpixel((cx, cy + dy * i), WHITE + (255,))
     corners.putpixel((cx + dx * 2, cy + dy * 2), WHITE + (255,))
-save('corners', corners, nine(13, 13, 6))
-save('corners_inner', corners, nine(13, 13, 6))
+save('corners', corners, nine(NINE, NINE, 6))
+save('corners_inner', corners, nine(NINE, NINE, 6))
 
 # Losange des côtés (7 x 7)
 gem = [(x + 3, y + 3) for x in range(-1, 2) for y in range(-2, 3)] + \
@@ -99,10 +102,11 @@ save('rule', solid(WHITE, 0x60))
 save('section_line', solid(WHITE, 0x50))
 
 # Encadré (passif, case d'objet) et socle de l'aperçu
-save('box', ring(3, WHITE + (0xB8,), WHITE + (0x30,)), nine(3, 3, 1))
-pedestal = Image.new('RGBA', (3, 3), WHITE + (0x22,))
-pedestal.putpixel((1, 2), WHITE + (0x80,))
-save('pedestal', pedestal, nine(3, 3, 1))
+save('box', ring(NINE, WHITE + (0xB8,), WHITE + (0x30,)), nine(NINE, NINE, 1))
+pedestal = Image.new('RGBA', (NINE, NINE), WHITE + (0x22,))
+for x in range(1, NINE - 1):
+    pedestal.putpixel((x, NINE - 1), WHITE + (0x80,))
+save('pedestal', pedestal, nine(NINE, NINE, 1))
 
 # Barre de défilement : rail (tel quel) et curseur (teinté)
 track = Image.new('RGBA', (3, 1))
