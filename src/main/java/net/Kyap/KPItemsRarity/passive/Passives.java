@@ -1,7 +1,6 @@
 package net.Kyap.KPItemsRarity.passive;
 
 import net.Kyap.KPItemsRarity.KPItemsRarity;
-import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.passive.effect.dealt.SplashDamage;
 import net.Kyap.KPItemsRarity.passive.effect.other.Taunt;
@@ -25,7 +24,6 @@ import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 
 import java.util.function.BiConsumer;
 
@@ -44,12 +42,6 @@ public final class Passives {
 
     /** Un soin donné par un passif (partage) ne relance pas les passifs. */
     private static boolean passiveHealing;
-
-    /** Retient les critiques de mêlée pour les passifs qui en dépendent (le coup est joué des deux côtés : serveur seul). */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onCrit(CriticalHitEvent critEvent) {
-        if (critEvent.isCriticalHit() && !critEvent.getEntity().level().isClientSide()) CriticalHits.record(critEvent.getEntity());
-    }
 
     /** Le joueur lance un coup de mêlée (avant le critique : Mèche peut le rendre critique). */
     @SubscribeEvent(priority = EventPriority.HIGH)

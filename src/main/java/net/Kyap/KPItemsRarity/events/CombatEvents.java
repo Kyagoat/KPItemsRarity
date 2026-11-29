@@ -1,6 +1,5 @@
 package net.Kyap.KPItemsRarity.events;
 
-import net.Kyap.KPItemsRarity.Config;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.compat.DummyCompat;
@@ -31,7 +30,6 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 
 import java.util.Collections;
@@ -40,31 +38,12 @@ import java.util.WeakHashMap;
 
 /**
  * Effets des attributs de combat du mod (registry/ModAttributes) :
- *  coup critique, dégâts critiques, vol de vie, esquive, perce-armure, dégâts des flèches,
- *  vitesse d'armement (arcs, arbalètes) et sagesse (expérience).
+ *  vol de vie, esquive, perce-armure, dégâts des flèches,
+ *  vitesse d'armement (arcs, arbalètes) et sagesse (expérience). Les critiques : combat/CriticalHits.
  */
 @EventBusSubscriber(modid = KPItemsRarity.MOD_ID)
 public final class CombatEvents {
     private CombatEvents() {}
-
-    // ---------------------------------------------------------------- Critique (corps à corps)
-
-    /**
-     * Le critique vanilla (coup en sautant) est remplacé par la chance de critique du joueur,
-     * et son multiplicateur par les dégâts critiques.
-     *
-     * En premier (HIGHEST) : c'est ce mod qui décide s'il y a critique, les autres mods qui écoutent l'événement
-     * (chiffres de dégâts du mannequin Dummmmmmy, mods de combat) voient donc notre décision et non le saut vanilla,
-     * et peuvent encore la retoucher après nous.
-     */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onCriticalHit(CriticalHitEvent event) {
-        Player player = event.getEntity();
-        boolean vanilla = event.isVanillaCritical() && !Config.DISABLE_VANILLA_CRITS.get();
-        boolean crit = CriticalHits.consumeForced(player) || vanilla || player.getRandom().nextDouble() < AttributeValues.of(player, ModAttributes.CRIT_CHANCE);
-        event.setCriticalHit(crit);
-        if (crit) event.setDamageMultiplier((float) AttributeValues.of(player, ModAttributes.CRIT_DAMAGE));
-    }
 
     // ---------------------------------------------------------------- Esquive, critique à distance, perce-armure
 
