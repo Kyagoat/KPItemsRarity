@@ -56,8 +56,12 @@ public final class CombatEvents {
     /**
      * Le critique vanilla (coup en sautant) est remplacé par la chance de critique du joueur,
      * et son multiplicateur par les dégâts critiques.
+     *
+     * En premier (HIGHEST) : c'est ce mod qui décide s'il y a critique, les autres mods qui écoutent l'événement
+     * (chiffres de dégâts du mannequin Dummmmmmy, mods de combat) voient donc notre décision et non le saut vanilla,
+     * et peuvent encore la retoucher après nous.
      */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onCriticalHit(CriticalHitEvent event) {
         Player player = event.getEntity();
         boolean vanilla = event.isVanillaCritical() && !Config.DISABLE_VANILLA_CRITS.get();
