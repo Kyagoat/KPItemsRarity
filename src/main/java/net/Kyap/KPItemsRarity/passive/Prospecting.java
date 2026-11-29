@@ -2,7 +2,7 @@ package net.Kyap.KPItemsRarity.passive;
 
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.effect.ContextProspection;
+import net.Kyap.KPItemsRarity.passive.effect.other.ContextProspection;
 import net.Kyap.KPItemsRarity.registry.ModAttributes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.item.ItemEntity;

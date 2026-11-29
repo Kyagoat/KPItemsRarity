@@ -2,8 +2,8 @@ package net.Kyap.KPItemsRarity.passive;
 
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.effect.SplashDamage;
-import net.Kyap.KPItemsRarity.passive.effect.Taunt;
+import net.Kyap.KPItemsRarity.passive.effect.dealt.SplashDamage;
+import net.Kyap.KPItemsRarity.passive.effect.other.Taunt;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
