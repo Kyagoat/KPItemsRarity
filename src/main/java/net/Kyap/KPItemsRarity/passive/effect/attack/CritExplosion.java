@@ -1,7 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.passive.PassiveCooldowns;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,7 +21,7 @@ public final class CritExplosion implements PassiveEffect {
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (!CritTracker.critNow(attacker) || isWaiting(attacker, passive) || !PassiveCooldowns.ready(attacker, passive)) return;
+        if (!CriticalHits.isCriticalNow(attacker) || isWaiting(attacker, passive) || !PassiveCooldowns.ready(attacker, passive)) return;
         LivingEntity target = hit.target();
         attacker.level().explode(attacker, target.getX(), target.getY(0.5), target.getZ(),
                 (float) passive.num("radius", 2.5), Level.ExplosionInteraction.NONE);

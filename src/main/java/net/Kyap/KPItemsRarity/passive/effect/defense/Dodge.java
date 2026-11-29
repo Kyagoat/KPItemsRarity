@@ -1,7 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.defense;
 
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.passive.PassiveCooldowns;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.PassiveStats;
@@ -39,7 +39,7 @@ public final class Dodge implements PassiveEffect {
             level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + 1.0, victim.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
         }
         if (hit.source().getEntity() instanceof LivingEntity attacker) counter(victim, attacker, passive);
-        if (passive.flag("next_crit")) CritTracker.forceNext(victim);
+        if (passive.flag("next_crit")) CriticalHits.forceNext(victim);
         return true;
     }
 

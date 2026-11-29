@@ -1,7 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.entity.player.Player;
 
@@ -23,7 +23,7 @@ public final class ChargedStrike implements PassiveEffect {
         Player attacker = swing.attacker();
         long now = attacker.level().getGameTime();
         Long before = last.put(attacker, now);
-        if (before == null || now - before >= passive.num("idle", 2) * 20) CritTracker.forceNext(attacker);
+        if (before == null || now - before >= passive.num("idle", 2) * 20) CriticalHits.forceNext(attacker);
     }
 
     @Override

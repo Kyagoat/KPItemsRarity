@@ -1,7 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.effect.common.Effects;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,7 +18,7 @@ public final class CritEffect implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (!CritTracker.critNow(hit.attacker())) return;
+        if (!CriticalHits.isCriticalNow(hit.attacker())) return;
         MobEffectInstance effect = Effects.of(passive);
         if (effect != null) hit.target().addEffect(effect, hit.attacker());
     }

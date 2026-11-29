@@ -1,7 +1,7 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.PassiveStats;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,7 +40,7 @@ public final class ArmorIgnore implements PassiveEffect {
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
         if (!holdsWeapon(hit.attacker(), passive.str("weapon", ""))) return;
-        boolean crit = CritTracker.critNow(hit.attacker());
+        boolean crit = CriticalHits.isCriticalNow(hit.attacker());
         double ignore = 0;
         if (!passive.flag("crit_only") || crit) {
             ignore += passive.num("flat", 0);

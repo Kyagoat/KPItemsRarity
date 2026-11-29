@@ -1,6 +1,7 @@
 package net.Kyap.KPItemsRarity.passive;
 
 import net.Kyap.KPItemsRarity.KPItemsRarity;
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.passive.effect.dealt.SplashDamage;
 import net.Kyap.KPItemsRarity.passive.effect.other.Taunt;
@@ -47,7 +48,7 @@ public final class Passives {
     /** Retient les critiques de mêlée pour les passifs qui en dépendent (le coup est joué des deux côtés : serveur seul). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onCrit(CriticalHitEvent critEvent) {
-        if (critEvent.isCriticalHit() && !critEvent.getEntity().level().isClientSide()) CritTracker.record(critEvent.getEntity());
+        if (critEvent.isCriticalHit() && !critEvent.getEntity().level().isClientSide()) CriticalHits.record(critEvent.getEntity());
     }
 
     /** Le joueur lance un coup de mêlée (avant le critique : Mèche peut le rendre critique). */

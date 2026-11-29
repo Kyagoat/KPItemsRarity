@@ -2,8 +2,8 @@ package net.Kyap.KPItemsRarity.events;
 
 import net.Kyap.KPItemsRarity.Config;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.compat.DummyCompat;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.registry.ModAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -68,7 +68,7 @@ public final class CombatEvents {
     public static void onCriticalHit(CriticalHitEvent event) {
         Player player = event.getEntity();
         boolean vanilla = event.isVanillaCritical() && !Config.DISABLE_VANILLA_CRITS.get();
-        boolean crit = CritTracker.consumeForced(player) || vanilla || player.getRandom().nextDouble() < value(player, ModAttributes.CRIT_CHANCE);
+        boolean crit = CriticalHits.consumeForced(player) || vanilla || player.getRandom().nextDouble() < value(player, ModAttributes.CRIT_CHANCE);
         event.setCriticalHit(crit);
         if (crit) event.setDamageMultiplier((float) value(player, ModAttributes.CRIT_DAMAGE));
     }
@@ -150,7 +150,7 @@ public final class CombatEvents {
         Projectile projectile = event.getProjectile();
         if (projectile.level().isClientSide() || !(projectile.getOwner() instanceof Player player)) return;
         if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
-        boolean forced = CritTracker.consumeForced(player); // « ton coup suivant est un critique » vaut aussi pour un tir
+        boolean forced = CriticalHits.consumeForced(player); // « ton coup suivant est un critique » vaut aussi pour un tir
         if (!forced && player.getRandom().nextDouble() >= value(player, ModAttributes.CRIT_CHANCE)) {
             PENDING_CRITS.remove(projectile); // une flèche perçante qui touche une 2e cible relance son critique
             return;
@@ -166,7 +166,7 @@ public final class CombatEvents {
         Float multiplier = PENDING_CRITS.remove(projectile);
         if (multiplier == null) return;
         event.setAmount(event.getAmount() * multiplier);
-        CritTracker.record(player);
+        CriticalHits.record(player);
         LivingEntity target = event.getEntity();
         target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.0f);
