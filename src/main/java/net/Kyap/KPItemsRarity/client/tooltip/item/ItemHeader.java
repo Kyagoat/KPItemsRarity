@@ -102,8 +102,7 @@ final class ItemHeader implements Card.Header {
 
     /** Aperçu de l'objet sur un petit socle ; il lévite et se retourne toutes les 6 s comme une pièce qu'on fait tourner. */
     private void drawIcon(GuiGraphics g, int x, int y) {
-        g.fill(x - 3, y - 3, x + icon + 3, y + icon + 3, Palette.argb(accent, 0x22));
-        g.fill(x - 2, y + icon + 2, x + icon + 2, y + icon + 3, Palette.argb(accent, 0x70));
+        RpgFrame.pedestal(g, x - 3, y - 3, icon + 6, icon + 6, accent);
         float flip = 1f, bob = 0f;
         if (ClientConfig.animatedIcon()) {
             long ms = Util.getMillis();

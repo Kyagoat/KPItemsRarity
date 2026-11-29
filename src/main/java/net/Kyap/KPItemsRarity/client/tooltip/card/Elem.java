@@ -142,7 +142,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
 
         @Override
         public void draw(GuiGraphics g, Font font, Area area, int y) {
-            g.fill(area.left(), y + 1, area.right(), y + 2, Palette.argb(Palette.TEXT_FAINT, 0x60));
+            RpgFrame.rule(g, area.left(), area.right(), y + 1, Palette.TEXT_FAINT, 1f);
         }
     }
 
@@ -225,8 +225,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         private void drawBox(GuiGraphics g, ItemStack item, int x, int y) {
-            g.fill(x, y, x + BOX, y + BOX, Palette.argb(color, 0x40));
-            RpgFrame.outline(g, x, y, BOX, BOX, Palette.argb(color, 0xB0));
+            RpgFrame.box(g, x, y, BOX, BOX, color, 1f);
             g.pose().pushPose();
             g.pose().translate(x + 1, y + 1, 0);
             g.pose().scale(ICON / 16f, ICON / 16f, 1f);
@@ -280,8 +279,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         @Override
         public void draw(GuiGraphics g, Font font, Area area, int y) {
             int x0 = area.left(), x1 = area.textRight(), y0 = y + 1, y1 = y + height(font, area.wrapWidth()) - BELOW;
-            g.fill(x0, y0, x1, y1, Palette.argb(color, on ? 0x24 : 0x12));
-            RpgFrame.outline(g, x0, y0, x1 - x0, y1 - y0, Palette.argb(color, on ? 0xB0 : 0x50));
+            RpgFrame.box(g, x0, y0, x1 - x0, y1 - y0, color, on ? 1f : 0.5f);
             int textY = y0 + INSIDE_TOP;
             g.drawString(font, name, x0 + PAD, textY, 0xFFFFFF, true);
             g.drawString(font, state, x1 - PAD - font.width(state), textY, 0xFFFFFF, true);

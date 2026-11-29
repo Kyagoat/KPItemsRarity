@@ -60,7 +60,7 @@ public final class SetCard {
     /** Au-dessus des infobulles ; la petite infobulle d'une pièce encore au-dessus. */
     private static final int Z = 450, PIECE_Z = Z + 300;
     private static final long CYCLE_MS = 1000; // une pièce "au choix" par seconde
-    private static final int EMPTY_BG = 0x50000000, DIM_MISSING = 0xA0101420, DIM_OTHER_CHOICE = 0x70101420, DOTS_BG = 0xC0101420;
+    private static final int DIM_MISSING = 0xA0101420, DIM_OTHER_CHOICE = 0x70101420, DOTS_BG = 0xC0101420;
 
     private static final LiveCard SHOWN = new LiveCard();
     @Nullable private static String openSet;
@@ -193,8 +193,8 @@ public final class SetCard {
 
     /** Fond et contour de la case, à la couleur de la panoplie si une de ses pièces est portée. */
     private static void drawSlotFrame(GuiGraphics g, int x, int y, boolean filled, int accent) {
-        g.fill(x, y, x + BOX, y + BOX, filled ? Palette.argb(accent, 0x30) : EMPTY_BG);
-        RpgFrame.outline(g, x, y, BOX, BOX, filled ? Palette.argb(accent, 0xC0) : Palette.argb(Palette.TEXT_FAINT, 0x80));
+        if (filled) RpgFrame.box(g, x, y, BOX, BOX, accent, 1f);
+        else RpgFrame.box(g, x, y, BOX, BOX, Palette.TEXT_FAINT, 0.65f);
     }
 
     /** Voile sur une pièce pas portée (plus léger si une autre pièce au choix l'est), puis les points de choix. */

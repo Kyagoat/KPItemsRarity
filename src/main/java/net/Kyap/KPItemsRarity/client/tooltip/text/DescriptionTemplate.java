@@ -52,8 +52,6 @@ import static java.util.Map.entry;
 final class DescriptionTemplate {
     private DescriptionTemplate() {}
 
-    private static final int TEXT = Palette.TEXT_DIM;
-    private static final int VALUE = Palette.TEXT;
     private static final Pattern VARIABLE = Pattern.compile("\\{([a-z_]+)(?::([^}]*))?}");
     private static final Component UNKNOWN = value("?");
     private static final FoodProperties NO_FOOD = new FoodProperties.Builder().build();
@@ -157,7 +155,7 @@ final class DescriptionTemplate {
 
     /** "Régénération II (0:45), Absorption II (0:05) et Résistance au feu (0:40)", chaque effet de sa couleur. */
     private static Component effectList(List<MobEffectInstance> effects, float durationFactor) {
-        if (effects.isEmpty()) return Component.translatable("desc.kpitemsrarity.no_effect").withStyle(style -> style.withColor(VALUE));
+        if (effects.isEmpty()) return Component.translatable("desc.kpitemsrarity.no_effect").withStyle(style -> style.withColor(Palette.TEXT));
         ClientLevel level = Minecraft.getInstance().level;
         float tickRate = level != null ? level.tickRateManager().tickrate() : 20f;
         MutableComponent out = Component.empty();
@@ -181,20 +179,20 @@ final class DescriptionTemplate {
         if (instance.getAmplifier() > 0) text.append(" ").append(Component.translatable("enchantment.level." + (instance.getAmplifier() + 1)));
         text.withStyle(style -> style.withColor(color));
         if (!effect.isInstantenous() && instance.getDuration() > 20) {
-            text.append(plain(" (")).append(MobEffectUtil.formatDuration(instance, durationFactor, tickRate).copy().withStyle(style -> style.withColor(VALUE))).append(plain(")"));
+            text.append(plain(" (")).append(MobEffectUtil.formatDuration(instance, durationFactor, tickRate).copy().withStyle(style -> style.withColor(Palette.TEXT))).append(plain(")"));
         }
         return text;
     }
 
     private static MutableComponent plain(String text) {
-        return Component.literal(text).withStyle(style -> style.withColor(TEXT));
+        return Component.literal(text).withStyle(style -> style.withColor(Palette.TEXT_DIM));
     }
 
     private static Component value(String text) {
-        return Component.literal(text).withStyle(style -> style.withColor(VALUE));
+        return Component.literal(text).withStyle(style -> style.withColor(Palette.TEXT));
     }
 
     private static Component highlighted(Component text) {
-        return text.copy().withStyle(style -> style.withColor(VALUE));
+        return text.copy().withStyle(style -> style.withColor(Palette.TEXT));
     }
 }

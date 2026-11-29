@@ -160,7 +160,7 @@ public final class CardRenderer {
     /** Le pied : un trait à la couleur du cadre, le texte centré dessous. */
     private static void drawFooter(GuiGraphics g, Font font, Component footer, int accent, Placement p) {
         int y = p.y() + p.height() - p.size().footerH() - 2;
-        g.fill(p.left(), y, p.right(), y + 1, Palette.argb(accent, 0x40));
+        RpgFrame.rule(g, p.left(), p.right(), y, accent, 0.66f);
         g.drawString(font, footer, p.x() + (p.width() - font.width(footer)) / 2, y + 3, 0xFFFFFF, true);
     }
 }

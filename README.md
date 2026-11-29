@@ -227,3 +227,24 @@ dépendance : sans lui, les accessoires n'ont simplement pas d'effet.
 Le lore (`lore.<mod>.<objet>`) des objets de Create, Farmer's Delight, Mowzie's Mobs et quelques autres est dans
 les fichiers de langue de KP Items Rarity. Pour un objet qui n'a que du lore, la ligne utile automatique (effets de
 nourriture, durée de combustion, disque...) est quand même affichée au-dessus.
+
+## Resource packs : fenêtres et couleurs
+
+Les fenêtres RPG (infobulles, carte de panoplie, fiche de personnage) sont faites d'images qu'un resource pack peut
+remplacer, dans `assets/kpitemsrarity/textures/gui/sprites/frame/` :
+
+| Image | Rôle |
+|---|---|
+| `background_fill`, `header`, `header_glow`, `sheen`, `shadow` | fond en dégradé, en-tête, lueur de l'en-tête, reflet, ombre |
+| `outline`, `border` | contour sombre et bordure (9 cases, voir le `.mcmeta`) |
+| `corners`, `corners_inner`, `gem`, `crest`, `crest_gem` | ornements (équerres, losanges des côtés, blasons) |
+| `separator`, `separator_gem`, `rule`, `section_line` | traits |
+| `box`, `pedestal`, `scroll_track`, `scroll_thumb` | encadrés, socle de l'aperçu, barre de défilement |
+
+Les images blanches prennent en jeu la couleur de la rareté ou du palier. Pour un cadre vraiment différent selon la
+rareté, un pack peut ajouter `border_epic.png`, `background_fill_legendary.png`, `header_tier_5.png`… (variantes :
+`common` à `mythic`, `tier_1` à `tier_5`), dessinées telles quelles. Les images par défaut se régénèrent avec
+`python tools/gen_frame_sprites.py`.
+
+Les couleurs (texte, bonus, raretés, paliers) sont dans `assets/kpitemsrarity/theme.json` : un pack n'y met que les
+couleurs qu'il veut changer, par exemple `{ "text": "#3B2A1A", "rarity.epic": "#8A3FD1" }`.
