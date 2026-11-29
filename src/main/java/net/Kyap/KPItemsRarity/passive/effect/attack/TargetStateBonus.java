@@ -2,7 +2,6 @@ package net.Kyap.KPItemsRarity.passive.effect.attack;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.passive.Allies;
-import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +21,7 @@ public final class TargetStateBonus implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (hit.from(passive.source(HitSource.ANY)) && matches(hit.attacker(), hit.target(), passive.str("state", ""))) {
+        if (hit.from(passive.source()) && matches(hit.attacker(), hit.target(), passive.str("state", ""))) {
             hit.multiply(1 + passive.num("bonus", 0));
         }
     }

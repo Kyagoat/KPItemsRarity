@@ -1,7 +1,6 @@
 package net.Kyap.KPItemsRarity.passive.effect.attack;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.effect.common.Contexts;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +14,7 @@ public final class ContextDamage implements PassiveEffect {
 
     @Override
     public void onAttack(Attack hit, PassiveDefinition passive) {
-        if (hit.from(passive.source(HitSource.ANY)) && Contexts.any(hit.attacker(), Contexts.of(passive))) hit.multiply(1 + passive.num("bonus", 0));
+        if (hit.from(passive.source()) && Contexts.any(hit.attacker(), Contexts.of(passive))) hit.multiply(1 + passive.num("bonus", 0));
     }
 
     @Override

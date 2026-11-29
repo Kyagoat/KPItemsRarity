@@ -31,7 +31,7 @@ public class PassiveDefinition {
     /** Les autres effets du passif (Venin : un poison ET de l'armure ignorée). Ils prennent son nom et sa recharge. */
     public List<PassiveDefinition> and = List.of();
 
-    /** Réglage "source" converti au chargement ; null s'il est absent ou faux (l'effet prend alors sa valeur par défaut). */
+    /** Réglage "source" converti au chargement ; null s'il est absent ou faux (tous les coups comptent alors). */
     @Nullable private transient HitSource source;
 
     /** Donne son identifiant au passif et à ses autres effets, et lit leur source. */
@@ -51,9 +51,12 @@ public class PassiveDefinition {
         return element != null && element.isJsonPrimitive() ? HitSource.parse(element.getAsString(), id) : null;
     }
 
-    /** D'où doivent venir les coups auxquels l'effet réagit ; {@code fallback} si les données ne le disent pas. */
-    public HitSource source(HitSource fallback) {
-        return source != null ? source : fallback;
+    /**
+     * D'où doivent venir les coups auxquels l'effet réagit : le réglage "source" du JSON, sinon tous les coups (ANY).
+     * Un passif qui ne veut qu'un genre de coup le dit dans ses données ("source": "melee", "arrow"...).
+     */
+    public HitSource source() {
+        return source != null ? source : HitSource.ANY;
     }
 
     public double num(String key, double fallback) {

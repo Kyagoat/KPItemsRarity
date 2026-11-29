@@ -93,8 +93,8 @@ public interface PassiveEffect {
     // ---------------------------------------------------------------- Ce que reçoit chaque moment
 
     record Attack(Player attacker, LivingEntity target, LivingIncomingDamageEvent event, boolean melee, boolean projectile) {
-        public boolean from(HitSource wanted) {
-            return wanted.matches(event.getSource(), melee, projectile);
+        public boolean from(HitSource hitSourceWanted) {
+            return hitSourceWanted.matches(event.getSource(), melee, projectile);
         }
 
         public void multiply(double factor) {
@@ -107,8 +107,8 @@ public interface PassiveEffect {
     }
 
     record Defense(Player victim, DamageSource source, LivingIncomingDamageEvent event, boolean melee, boolean projectile) {
-        public boolean from(HitSource wanted) {
-            return wanted.matches(source, melee, projectile);
+        public boolean from(HitSource hitSourceWanted) {
+            return hitSourceWanted.matches(source, melee, projectile);
         }
 
         public void multiply(double factor) {
@@ -123,8 +123,8 @@ public interface PassiveEffect {
     record Lethal(Player victim, LivingDamageEvent.Pre event) {}
 
     record Dealt(Player attacker, LivingEntity victim, DamageSource source, float damage) {
-        public boolean from(HitSource wanted) {
-            return wanted.matches(source, source.getDirectEntity() == attacker, source.getDirectEntity() instanceof Projectile);
+        public boolean from(HitSource hitSourceWanted) {
+            return hitSourceWanted.matches(source, source.getDirectEntity() == attacker, source.getDirectEntity() instanceof Projectile);
         }
     }
 

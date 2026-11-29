@@ -1,7 +1,6 @@
 package net.Kyap.KPItemsRarity.passive.effect.dealt;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.registry.ModAttributes;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +19,7 @@ public final class LifeSteal implements PassiveEffect {
     @Override
     public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (attacker == hit.victim() || !hit.from(passive.source(HitSource.ANY))) return false;
+        if (attacker == hit.victim() || !hit.from(passive.source())) return false;
         if (passive.flag("burning_only") && !hit.victim().isOnFire()) return false;
         double ratio = passive.num("ratio", 0);
         if (attacker.getHealth() <= attacker.getMaxHealth() * passive.num("below_health", 0)) ratio = passive.num("low_ratio", ratio);

@@ -1,7 +1,6 @@
 package net.Kyap.KPItemsRarity.passive.effect.defense;
 
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
-import net.Kyap.KPItemsRarity.passive.HitSource;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.minecraft.world.entity.player.Player;
 
@@ -18,7 +17,7 @@ public final class DamageReduction implements PassiveEffect {
 
     @Override
     public boolean onDefend(Defense hit, PassiveDefinition passive) {
-        if (!hit.from(passive.source(HitSource.ANY)) || isWaiting(hit.victim(), passive)) return false;
+        if (!hit.from(passive.source()) || isWaiting(hit.victim(), passive)) return false;
         if (hit.victim().getRandom().nextDouble() >= passive.num("chance", 1)) return false;
         double ratio = passive.num("ratio", 0);
         if (ratio >= 1) {
