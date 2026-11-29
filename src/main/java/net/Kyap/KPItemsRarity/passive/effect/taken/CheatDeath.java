@@ -17,10 +17,10 @@ public final class CheatDeath implements PassiveEffect {
     }
 
     @Override
-    public boolean onLethal(Lethal hit, PassiveDefinition p) {
+    public boolean onLethal(Lethal hit, PassiveDefinition passive) {
         Player victim = hit.victim();
-        if (!PassiveCooldowns.ready(victim, p)) return false;
-        hit.event().setNewDamage(Math.max(0f, victim.getHealth() - (float) p.num("health", 2.0)));
+        if (!PassiveCooldowns.ready(victim, passive)) return false;
+        hit.event().setNewDamage(Math.max(0f, victim.getHealth() - (float) passive.num("health", 2.0)));
         victim.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6f, 1.3f);
         if (victim.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, victim.getX(), victim.getY() + 1.0, victim.getZ(), 30, 0.4, 0.6, 0.4, 0.4);

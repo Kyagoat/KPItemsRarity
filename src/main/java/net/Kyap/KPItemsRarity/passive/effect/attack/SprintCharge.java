@@ -17,18 +17,18 @@ public final class SprintCharge implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
+    public void onAttack(Attack hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (!hit.melee() || isWaiting(attacker, p)) return;
-        hit.multiply(1 + p.num("bonus", 0.5));
+        if (!hit.melee() || isWaiting(attacker, passive)) return;
+        hit.multiply(1 + passive.num("bonus", 0.5));
         float yaw = attacker.getYRot() * Mth.DEG_TO_RAD;
-        hit.target().knockback(p.num("knockback", 1.5), Mth.sin(yaw), -Mth.cos(yaw));
+        hit.target().knockback(passive.num("knockback", 1.5), Mth.sin(yaw), -Mth.cos(yaw));
         SprintTracker.reset(attacker);
     }
 
     /** Pas encore assez couru. */
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        return SprintTracker.seconds(wearer) < p.num("seconds", 2);
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        return SprintTracker.seconds(wearer) < passive.num("seconds", 2);
     }
 }

@@ -16,9 +16,9 @@ public final class FamilyResistance implements PassiveEffect {
     }
 
     @Override
-    public boolean onDefend(Defense hit, PassiveDefinition p) {
+    public boolean onDefend(Defense hit, PassiveDefinition passive) {
         Entity attacker = hit.source().getEntity();
-        if (attacker != null && Families.is(attacker, p.str("tag", ""))) hit.multiply(Math.max(0.0, 1 - p.num("ratio", 0)));
+        if (attacker != null && Families.is(attacker, passive.str("tag", ""))) hit.multiply(Math.max(0.0, 1 - passive.num("ratio", 0)));
         return false;
     }
 }

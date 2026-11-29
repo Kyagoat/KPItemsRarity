@@ -47,8 +47,8 @@ public class PassiveDefinition {
 
     @Nullable
     private HitSource readSource() {
-        JsonElement e = params != null ? params.get("source") : null;
-        return e != null && e.isJsonPrimitive() ? HitSource.parse(e.getAsString(), id) : null;
+        JsonElement element = params != null ? params.get("source") : null;
+        return element != null && element.isJsonPrimitive() ? HitSource.parse(element.getAsString(), id) : null;
     }
 
     /** D'où doivent venir les coups auxquels l'effet réagit ; {@code fallback} si les données ne le disent pas. */
@@ -57,23 +57,23 @@ public class PassiveDefinition {
     }
 
     public double num(String key, double fallback) {
-        JsonElement e = params != null ? params.get(key) : null;
-        return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber() ? e.getAsDouble() : fallback;
+        JsonElement element = params != null ? params.get(key) : null;
+        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber() ? element.getAsDouble() : fallback;
     }
 
     public String str(String key, String fallback) {
-        JsonElement e = params != null ? params.get(key) : null;
-        return e != null && e.isJsonPrimitive() ? e.getAsString() : fallback;
+        JsonElement element = params != null ? params.get(key) : null;
+        return element != null && element.isJsonPrimitive() ? element.getAsString() : fallback;
     }
 
     public boolean flag(String key) {
-        JsonElement e = params != null ? params.get(key) : null;
-        return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean() && e.getAsBoolean();
+        JsonElement element = params != null ? params.get(key) : null;
+        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean() && element.getAsBoolean();
     }
 
     private String key() {
-        ResourceLocation loc = ResourceLocation.tryParse(id);
-        return loc != null ? "passive." + loc.getNamespace() + "." + loc.getPath() : "passive." + id;
+        ResourceLocation location = ResourceLocation.tryParse(id);
+        return location != null ? "passive." + location.getNamespace() + "." + location.getPath() : "passive." + id;
     }
 
     public MutableComponent name() {

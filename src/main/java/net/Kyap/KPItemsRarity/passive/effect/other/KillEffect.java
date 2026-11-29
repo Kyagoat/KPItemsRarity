@@ -24,21 +24,21 @@ public final class KillEffect implements PassiveEffect {
     }
 
     @Override
-    public void onKill(Kill kill, PassiveDefinition p) {
+    public void onKill(Kill kill, PassiveDefinition passive) {
         Player killer = kill.killer();
-        if (!(kill.victim() instanceof Enemy) && !p.flag("any_kill")) return;
-        if (!PassiveCooldowns.ready(killer, p)) return;
-        MobEffectInstance effect = Effects.of(p);
+        if (!(kill.victim() instanceof Enemy) && !passive.flag("any_kill")) return;
+        if (!PassiveCooldowns.ready(killer, passive)) return;
+        MobEffectInstance effect = Effects.of(passive);
         if (effect != null) {
             int amplifier = effect.getAmplifier();
-            int stacks = (int) p.num("max_stacks", 1);
+            int stacks = (int) passive.num("max_stacks", 1);
             MobEffectInstance current = killer.getEffect(effect.getEffect());
             if (stacks > 1 && current != null) amplifier = Math.min(stacks - 1, current.getAmplifier() + 1);
             killer.addEffect(new MobEffectInstance(effect.getEffect(), effect.getDuration(), amplifier, false, false, true), killer);
         }
-        if (p.flag("next_crit")) CritTracker.forceNext(killer);
-        if (p.flag("drop_aggro")) {
-            for (Mob mob : killer.level().getEntitiesOfClass(Mob.class, killer.getBoundingBox().inflate(16), m -> Allies.targets(m, killer))) {
+        if (passive.flag("next_crit")) CritTracker.forceNext(killer);
+        if (passive.flag("drop_aggro")) {
+            for (Mob mob : killer.level().getEntitiesOfClass(Mob.class, killer.getBoundingBox().inflate(16), candidate -> Allies.targets(candidate, killer))) {
                 Allies.forget(mob);
             }
         }

@@ -27,11 +27,11 @@ final class HoldBarRule implements LineRule {
         List<Integer> colors = new ArrayList<>();
         bar.visit((style, content) -> {
             int color = style.getColor() == null ? -1 : style.getColor().getValue();
-            content.codePoints().filter(c -> c == '|').forEach(c -> colors.add(color));
+            content.codePoints().filter(character -> character == '|').forEach(character -> colors.add(color));
             return Optional.empty();
         }, Style.EMPTY);
         if (colors.isEmpty()) return 0;
         int empty = colors.getLast();
-        return (float) colors.stream().filter(c -> c != empty).count() / colors.size();
+        return (float) colors.stream().filter(character -> character != empty).count() / colors.size();
     }
 }

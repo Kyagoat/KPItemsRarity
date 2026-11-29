@@ -24,8 +24,8 @@ public final class CritTracker {
 
     /** Le coup en cours de l'attaquant est-il un critique ? */
     public static boolean critNow(LivingEntity attacker) {
-        Long t = LAST_CRIT.get(attacker);
-        return t != null && t == attacker.level().getGameTime();
+        Long tick = LAST_CRIT.get(attacker);
+        return tick != null && tick == attacker.level().getGameTime();
     }
 
     /** Le prochain coup de mêlée de cet attaquant sera un critique. */

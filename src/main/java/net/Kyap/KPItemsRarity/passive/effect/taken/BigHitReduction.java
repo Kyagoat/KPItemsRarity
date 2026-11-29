@@ -15,10 +15,10 @@ public final class BigHitReduction implements PassiveEffect {
     }
 
     @Override
-    public void onHurt(Hurt hit, PassiveDefinition p) {
+    public void onHurt(Hurt hit, PassiveDefinition passive) {
         Player victim = hit.victim();
         float damage = hit.event().getNewDamage();
-        double limit = victim.getMaxHealth() * p.num("above", 0.25);
-        if (damage > limit) hit.event().setNewDamage((float) (limit + (damage - limit) * Math.max(0.0, 1 - p.num("ratio", 0.5))));
+        double limit = victim.getMaxHealth() * passive.num("above", 0.25);
+        if (damage > limit) hit.event().setNewDamage((float) (limit + (damage - limit) * Math.max(0.0, 1 - passive.num("ratio", 0.5))));
     }
 }

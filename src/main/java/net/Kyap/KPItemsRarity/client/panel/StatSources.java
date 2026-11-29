@@ -47,9 +47,9 @@ final class StatSources {
         if (sources.isEmpty()) {
             return List.of(PanelRows.text(Component.translatable("panel.kpitemsrarity.source.none").withStyle(ChatFormatting.DARK_GRAY)));
         }
-        sources.sort((a, b) -> Integer.compare(Math.abs(b.points()), Math.abs(a.points())));
+        sources.sort((first, second) -> Integer.compare(Math.abs(second.points()), Math.abs(first.points())));
         List<Elem> out = new ArrayList<>();
-        for (Source src : sources.subList(0, Math.min(MAX_SOURCES, sources.size()))) out.add(line(stat, src));
+        for (Source source : sources.subList(0, Math.min(MAX_SOURCES, sources.size()))) out.add(line(stat, source));
         if (sources.size() > MAX_SOURCES) out.add(PanelRows.text(Component.literal("…").withStyle(ChatFormatting.DARK_GRAY)));
         return out;
     }
@@ -80,10 +80,10 @@ final class StatSources {
     }
 
     /** "+3  [icône] Casque en bois", vert pour un bonus, rouge pour un malus. */
-    private static Elem line(StatDefinition stat, Source src) {
-        int color = src.points() < 0 ? MALUS : BONUS;
-        Component value = Component.literal(stat.formatValue(src.points(), true)).withStyle(st -> st.withColor(color));
-        return new Elem.ItemLine(value, src.icons(), src.name().copy().withStyle(ChatFormatting.GRAY), color);
+    private static Elem line(StatDefinition stat, Source source) {
+        int color = source.points() < 0 ? MALUS : BONUS;
+        Component value = Component.literal(stat.formatValue(source.points(), true)).withStyle(style -> style.withColor(color));
+        return new Elem.ItemLine(value, source.icons(), source.name().copy().withStyle(ChatFormatting.GRAY), color);
     }
 
     private static List<ItemStack> one(ItemStack stack) {
@@ -108,9 +108,9 @@ final class StatSources {
         List<ItemStack> out = new ArrayList<>();
         Set<Item> seen = new HashSet<>();
         for (ItemStack stack : worn) {
-            var def = RarityData.itemDef(stack);
-            if (def == null || !def.hasSet() || !seen.add(stack.getItem())) continue;
-            String key = SetBonusEvents.modifierId(def.set, "x").getPath();
+            var definition = RarityData.itemDef(stack);
+            if (definition == null || !definition.hasSet() || !seen.add(stack.getItem())) continue;
+            String key = SetBonusEvents.modifierId(definition.set, "x").getPath();
             if (path.startsWith(key.substring(0, key.length() - 1))) out.add(stack);
         }
         return out;

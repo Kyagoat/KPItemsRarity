@@ -17,10 +17,10 @@ public final class FlatDamage implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!hit.from(p.source(HitSource.MELEE)) || p.flag("sprinting_only") && !hit.attacker().isSprinting()) return;
-        double per = Math.max(1e-6, p.num("per", 10));
-        double add = Math.floor(value(hit.attacker(), p.str("stat", "max_health")) / per) * p.num("amount", 1);
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (!hit.from(passive.source(HitSource.MELEE)) || passive.flag("sprinting_only") && !hit.attacker().isSprinting()) return;
+        double per = Math.max(1e-6, passive.num("per", 10));
+        double add = Math.floor(value(hit.attacker(), passive.str("stat", "max_health")) / per) * passive.num("amount", 1);
         if (add > 0) hit.add(add);
     }
 

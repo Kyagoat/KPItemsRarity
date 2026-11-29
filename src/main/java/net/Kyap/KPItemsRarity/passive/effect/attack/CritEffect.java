@@ -18,9 +18,9 @@ public final class CritEffect implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!hit.from(p.source(HitSource.ANY)) || !CritTracker.critNow(hit.attacker())) return;
-        MobEffectInstance effect = Effects.of(p);
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (!hit.from(passive.source(HitSource.ANY)) || !CritTracker.critNow(hit.attacker())) return;
+        MobEffectInstance effect = Effects.of(passive);
         if (effect != null) hit.target().addEffect(effect, hit.attacker());
     }
 }

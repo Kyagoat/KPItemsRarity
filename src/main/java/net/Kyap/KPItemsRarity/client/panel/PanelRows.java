@@ -72,16 +72,16 @@ final class PanelRows {
             if (holder.isEmpty()) continue; // mod absent : on n'affiche pas
             AttributeInstance instance = entity.getAttribute(holder.get());
             if (instance == null) continue;
-            StatValue v = StatValue.of(stat, instance);
+            StatValue statValue = StatValue.of(stat, instance);
             String category = stat.category.toLowerCase(Locale.ROOT);
-            Shade shade = v.gained() == 0 && v.points() == 0 ? Shade.ZERO : v.gained() < 0 ? Shade.MALUS : Shade.NORMAL;
-            Row row = new StatLine(stat.id, stat.name(), stat.formatValue(v.points(), !v.total() && v.points() != 0), stat.rgb(), shade,
-                    details(entity, stat, instance, v));
-            (v.gained() != 0 ? active : idle).computeIfAbsent(category, k -> new ArrayList<>()).add(row);
+            Shade shade = statValue.gained() == 0 && statValue.points() == 0 ? Shade.ZERO : statValue.gained() < 0 ? Shade.MALUS : Shade.NORMAL;
+            Row row = new StatLine(stat.id, stat.name(), stat.formatValue(statValue.points(), !statValue.total() && statValue.points() != 0), stat.rgb(), shade,
+                    details(entity, stat, instance, statValue));
+            (statValue.gained() != 0 ? active : idle).computeIfAbsent(category, key -> new ArrayList<>()).add(row);
         }
-        if (entity instanceof Player p) active.get("combat").add(0, attackRange(p));
+        if (entity instanceof Player player) active.get("combat").add(0, attackRange(player));
         List<Row> rows = new ArrayList<>();
-        if (entity instanceof Player p) rows.addAll(passives(p));
+        if (entity instanceof Player player) rows.addAll(passives(player));
         rows.addAll(arrange(active, idle, showAll));
         return rows;
     }
@@ -102,15 +102,15 @@ final class PanelRows {
     }
 
     /** Survol d'une stat : son nom, ce qu'elle fait (une ligne courte), sa base, puis QUI la donne. */
-    private static List<Elem> details(LivingEntity entity, StatDefinition stat, AttributeInstance instance, StatValue v) {
+    private static List<Elem> details(LivingEntity entity, StatDefinition stat, AttributeInstance instance, StatValue statValue) {
         List<Elem> details = new ArrayList<>();
-        details.add(text(stat.name().withStyle(st -> st.withColor(stat.rgb()))));
+        details.add(text(stat.name().withStyle(style -> style.withColor(stat.rgb()))));
         String descKey = "stat." + stat.namespace + "." + stat.id + ".desc";
         if (Language.getInstance().has(descKey)) {
             details.add(text(Component.translatable(descKey).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
         }
-        if (v.total()) {
-            details.add(text(Component.translatable("panel.kpitemsrarity.detail.base", stat.formatValue(v.basePoints(), false))
+        if (statValue.total()) {
+            details.add(text(Component.translatable("panel.kpitemsrarity.detail.base", stat.formatValue(statValue.basePoints(), false))
                     .withStyle(ChatFormatting.DARK_GRAY)));
         }
         details.addAll(StatSources.sources(entity, stat, instance));
@@ -178,7 +178,7 @@ final class PanelRows {
         if (range <= 0) range = player.entityInteractionRange();
         String value = String.format(Locale.ROOT, "%.1f", range); // écrite comme la stat Portée ("tenths")
         List<Elem> details = List.of(
-                text(Component.translatable("panel.kpitemsrarity.attack_range").withStyle(s -> s.withColor(RANGE_COLOR))),
+                text(Component.translatable("panel.kpitemsrarity.attack_range").withStyle(style -> style.withColor(RANGE_COLOR))),
                 text(Component.translatable("panel.kpitemsrarity.attack_range.detail", player.getMainHandItem().getHoverName())
                         .withStyle(ChatFormatting.GRAY)));
         return new StatLine("attack_range", Component.translatable("panel.kpitemsrarity.attack_range"), value, RANGE_COLOR, Shade.NORMAL, details);

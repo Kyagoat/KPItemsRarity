@@ -77,10 +77,10 @@ public final class SetLayout {
         this.wearable = wearable;
         int tier = 1, firstTier = -1;
         for (Piece piece : this.pieces) {
-            ItemDefinition def = RarityData.itemDef(piece.stack());
-            if (def == null) continue;
-            tier = Math.max(tier, def.tier);
-            if (firstTier < 0) firstTier = def.tier;
+            ItemDefinition definition = RarityData.itemDef(piece.stack());
+            if (definition == null) continue;
+            tier = Math.max(tier, definition.tier);
+            if (firstTier < 0) firstTier = definition.tier;
         }
         this.tier = tier;
         this.firstTier = firstTier;
@@ -162,8 +162,8 @@ public final class SetLayout {
     /** Le genre de case : type d'armure, case d'accessoire, main gauche ou main droite. */
     private static String slotOf(String id, ItemStack stack) {
         if (stack.getItem() instanceof ArmorItem armor) return armor.getType().getName();
-        ItemDefinition def = RarityData.itemDef(stack);
-        if (def != null && def.slot != null && GearSlots.ACCESSORY_SLOTS.contains(def.slot)) return def.slot;
+        ItemDefinition definition = RarityData.itemDef(stack);
+        if (definition != null && definition.slot != null && GearSlots.ACCESSORY_SLOTS.contains(definition.slot)) return definition.slot;
         if (stack.isEmpty()) return id; // objet d'un mod absent : une case à lui
         return GearSlots.slotGroupFor(stack) == EquipmentSlotGroup.OFFHAND ? "offhand" : "mainhand";
     }
@@ -200,9 +200,9 @@ public final class SetLayout {
         }
         if (item instanceof BowItem || item instanceof CrossbowItem) return 1;
         if (item instanceof ShieldItem || stack.canPerformAction(ItemAbilities.SHIELD_BLOCK)) return 2;
-        ItemDefinition def = RarityData.itemDef(stack);
-        if (def != null && def.slot != null && !def.slot.isBlank()) {
-            return switch (def.slot) {
+        ItemDefinition definition = RarityData.itemDef(stack);
+        if (definition != null && definition.slot != null && !definition.slot.isBlank()) {
+            return switch (definition.slot) {
                 case "amulet" -> 3;
                 case "ring" -> 4;
                 case "relic" -> 5;

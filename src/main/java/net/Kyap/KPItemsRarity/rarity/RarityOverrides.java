@@ -43,12 +43,12 @@ public final class RarityOverrides {
             ModRarity rarity = ModRarity.fromId(rarityId);
             if (rarity == null) return;
             if (id.startsWith("#")) {
-                ResourceLocation loc = ResourceLocation.tryParse(id.substring(1));
-                if (loc != null) tags.add(Map.entry(TagKey.create(Registries.ITEM, loc), rarity));
+                ResourceLocation location = ResourceLocation.tryParse(id.substring(1));
+                if (location != null) tags.add(Map.entry(TagKey.create(Registries.ITEM, location), rarity));
             } else {
-                ResourceLocation loc = ResourceLocation.tryParse(id);
+                ResourceLocation location = ResourceLocation.tryParse(id);
                 // Objet d'un mod absent : simplement ignoré
-                if (loc != null && BuiltInRegistries.ITEM.containsKey(loc)) items.put(BuiltInRegistries.ITEM.get(loc), rarity);
+                if (location != null && BuiltInRegistries.ITEM.containsKey(location)) items.put(BuiltInRegistries.ITEM.get(location), rarity);
             }
         });
         byItem = Map.copyOf(items);

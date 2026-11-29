@@ -29,15 +29,15 @@ public final class LiveCard {
      * appelé que si elle doit être reconstruite. La clé doit savoir se comparer (equals) d'une image à l'autre.
      * @return où la carte a été dessinée
      */
-    public CardRenderer.Placement render(GuiGraphics g, Font font, Object key, Supplier<Card> build, int anchorX, int anchorY, int z) {
-        return render(g, font, key, 0, build, anchorX, anchorY, z);
+    public CardRenderer.Placement render(GuiGraphics graphics, Font font, Object key, Supplier<Card> build, int anchorX, int anchorY, int z) {
+        return render(graphics, font, key, 0, build, anchorX, anchorY, z);
     }
 
     /**
      * Pareil, avec une empreinte de ce qui change sans changer d'objet (le texte d'un autre mod qui s'anime : barre
      * Ponder de Create) : la carte est refaite dès qu'elle change, sans revenir en haut ni relancer les animations.
      */
-    public CardRenderer.Placement render(GuiGraphics g, Font font, Object key, int signature, Supplier<Card> build,
+    public CardRenderer.Placement render(GuiGraphics graphics, Font font, Object key, int signature, Supplier<Card> build,
                                          int anchorX, int anchorY, int z) {
         long now = Util.getMillis();
         boolean sameKey = key.equals(this.key);
@@ -54,7 +54,7 @@ public final class LiveCard {
             card = built;
             builtAt = now;
         }
-        return CardRenderer.render(g, font, card, size, scroll, anchorX, anchorY, z);
+        return CardRenderer.render(graphics, font, card, size, scroll, anchorX, anchorY, z);
     }
 
     /** Depuis quand la clé actuelle est affichée (pour les animations qui attendent un peu : nom qui défile). */

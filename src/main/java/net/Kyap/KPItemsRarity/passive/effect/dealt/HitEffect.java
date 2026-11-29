@@ -21,13 +21,13 @@ public final class HitEffect implements PassiveEffect {
     }
 
     @Override
-    public boolean onDealt(Dealt hit, PassiveDefinition p) {
+    public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
         boolean direct = hit.source().getDirectEntity() == attacker || hit.source().getDirectEntity() instanceof Projectile;
-        if (!direct || attacker == hit.victim() || !hit.victim().isAlive() || !hit.from(p.source(HitSource.ANY))) return false;
-        if (p.flag("crit_only") && !CritTracker.critNow(attacker)) return false;
-        if (attacker.getRandom().nextDouble() >= p.num("chance", 1)) return false;
-        MobEffectInstance effect = Effects.of(p);
+        if (!direct || attacker == hit.victim() || !hit.victim().isAlive() || !hit.from(passive.source(HitSource.ANY))) return false;
+        if (passive.flag("crit_only") && !CritTracker.critNow(attacker)) return false;
+        if (attacker.getRandom().nextDouble() >= passive.num("chance", 1)) return false;
+        MobEffectInstance effect = Effects.of(passive);
         if (effect != null) hit.victim().addEffect(effect, attacker);
         return false;
     }

@@ -48,7 +48,7 @@ public final class RarityCommand {
             new SimpleCommandExceptionType(Component.translatable("commands.kpitemsrarity.unknown_stat"));
 
     private static final SuggestionProvider<CommandSourceStack> STATS = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(RarityData.statsSorted().stream().filter(StatDefinition::isActive).map(s -> s.id), builder);
+            SharedSuggestionProvider.suggest(RarityData.statsSorted().stream().filter(StatDefinition::isActive).map(stat -> stat.id), builder);
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
@@ -70,79 +70,79 @@ public final class RarityCommand {
                 .then(Commands.literal("info").executes(RarityCommand::info)));
     }
 
-    private static ItemStack held(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
+    private static ItemStack held(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
         ItemStack stack = player.getMainHandItem();
         if (RarityData.itemDef(stack) == null) throw NO_STATS.create();
         return stack;
     }
 
-    private static int roll(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
-        ItemRolls.roll(stack, RarityData.itemDef(stack), ctx.getSource().getLevel().getRandom());
-        return info(ctx);
+    private static int roll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
+        ItemRolls.roll(stack, RarityData.itemDef(stack), context.getSource().getLevel().getRandom());
+        return info(context);
     }
 
-    private static int max(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
+    private static int max(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
         ItemRolls.maxOut(stack, RarityData.itemDef(stack));
-        return info(ctx);
+        return info(context);
     }
 
-    private static int upgrade(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
-        if (!ItemRolls.upgradeRarity(stack, ctx.getSource().getLevel().getRandom())) {
-            ctx.getSource().sendFailure(Component.translatable("commands.kpitemsrarity.max_rarity"));
+    private static int upgrade(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
+        if (!ItemRolls.upgradeRarity(stack, context.getSource().getLevel().getRandom())) {
+            context.getSource().sendFailure(Component.translatable("commands.kpitemsrarity.max_rarity"));
             return 0;
         }
-        return info(ctx);
+        return info(context);
     }
 
-    private static int setLine(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
-        String stat = StringArgumentType.getString(ctx, "stat");
+    private static int setLine(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
+        String stat = StringArgumentType.getString(context, "stat");
         if (RarityData.stat(stat) == null) throw UNKNOWN_STAT.create();
-        ItemRolls.ensureRolled(stack, ctx.getSource().getLevel().getRandom());
+        ItemRolls.ensureRolled(stack, context.getSource().getLevel().getRandom());
         ItemStats stats = stack.get(ModDataComponents.STATS);
-        stack.set(ModDataComponents.STATS, stats.withLine(stat, IntegerArgumentType.getInteger(ctx, "value")));
-        return info(ctx);
+        stack.set(ModDataComponents.STATS, stats.withLine(stat, IntegerArgumentType.getInteger(context, "value")));
+        return info(context);
     }
 
-    private static int exo(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
-        String stat = StringArgumentType.getString(ctx, "stat");
+    private static int exo(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
+        String stat = StringArgumentType.getString(context, "stat");
         if (RarityData.stat(stat) == null) throw UNKNOWN_STAT.create();
-        ItemRolls.ensureRolled(stack, ctx.getSource().getLevel().getRandom());
-        int value = IntegerArgumentType.getInteger(ctx, "value");
+        ItemRolls.ensureRolled(stack, context.getSource().getLevel().getRandom());
+        int value = IntegerArgumentType.getInteger(context, "value");
         ItemStats stats = stack.get(ModDataComponents.STATS);
         stack.set(ModDataComponents.STATS, value == 0 ? stats.withExo("", 0) : stats.withExo(stat, value));
-        return info(ctx);
+        return info(context);
     }
 
-    private static int remove(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
+    private static int remove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
         stack.remove(ModDataComponents.RARITY);
         stack.remove(ModDataComponents.STATS);
-        ctx.getSource().sendSuccess(() -> Component.translatable("commands.kpitemsrarity.removed"), false);
+        context.getSource().sendSuccess(() -> Component.translatable("commands.kpitemsrarity.removed"), false);
         return 1;
     }
 
-    private static int info(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ItemStack stack = held(ctx);
-        ItemDefinition def = RarityData.itemDef(stack);
+    private static int info(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ItemStack stack = held(context);
+        ItemDefinition definition = RarityData.itemDef(stack);
         ItemStats stats = stack.get(ModDataComponents.STATS);
         ModRarity rarity = ItemRarity.of(stack);
 
         MutableComponent text = Component.empty()
                 .append(stack.getHoverName()).append(" · ")
                 .append(rarity.displayName().copy().withStyle(rarity.vanilla().getStyleModifier()))
-                .append(" · ").append(Component.translatable("tooltip.kpitemsrarity.tier", def.tier));
+                .append(" · ").append(Component.translatable("tooltip.kpitemsrarity.tier", definition.tier));
         if (stats == null) {
             text.append("\n  ").append(Component.translatable("commands.kpitemsrarity.not_rolled"));
         } else {
             stats.lines().forEach((statId, value) -> {
                 StatDefinition stat = RarityData.stat(statId);
-                RollRange range = ItemRolls.range(def, statId, stats.upgrades());
+                RollRange range = ItemRolls.range(definition, statId, stats.upgrades());
                 text.append("\n  ").append(stat != null ? stat.formatValue(value, !stat.base) + " " : value + " ")
                         .append(stat != null ? stat.name() : Component.literal(statId));
                 if (range != null) text.append(" (" + range.min() + " - " + range.max() + ")");
@@ -155,7 +155,7 @@ public final class RarityCommand {
             text.append("\n  ").append(Component.translatable("commands.kpitemsrarity.quality",
                     Math.round(ItemRarity.quality(stack) * 100)));
         }
-        ctx.getSource().sendSuccess(() -> text, false);
+        context.getSource().sendSuccess(() -> text, false);
         return 1;
     }
 }

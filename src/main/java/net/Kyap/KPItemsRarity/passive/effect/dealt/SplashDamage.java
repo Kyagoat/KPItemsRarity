@@ -37,24 +37,24 @@ public final class SplashDamage implements PassiveEffect {
     }
 
     @Override
-    public boolean onDealt(Dealt hit, PassiveDefinition p) {
+    public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
         boolean direct = hit.source().getDirectEntity() == attacker || hit.source().getDirectEntity() instanceof Projectile;
         if (splashing || !direct || attacker == hit.victim()) return false;
         int count = hits.merge(attacker, 1, Integer::sum);
-        if (count < (int) Math.max(1, p.num("every_nth", 5))) return false;
+        if (count < (int) Math.max(1, passive.num("every_nth", 5))) return false;
         hits.put(attacker, 0);
         LivingEntity center = hit.victim();
-        double radius = Math.min(8, p.num("radius", 3));
+        double radius = Math.min(8, passive.num("radius", 3));
         List<LivingEntity> targets = center.level().getEntitiesOfClass(LivingEntity.class, center.getBoundingBox().inflate(radius),
-                e -> e != center && e != attacker && e.isAlive() && e instanceof Enemy);
-        targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(center)));
-        float damage = (float) (hit.damage() * p.num("ratio", 0.5));
+                nearby -> nearby != center && nearby != attacker && nearby.isAlive() && nearby instanceof Enemy);
+        targets.sort(Comparator.comparingDouble(target -> target.distanceToSqr(center)));
+        float damage = (float) (hit.damage() * passive.num("ratio", 0.5));
         DamageSource breath = new DamageSource(attacker.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(DamageTypes.DRAGON_BREATH), null, attacker);
         splashing = true;
         try {
-            int max = (int) p.num("max_targets", 6);
+            int max = (int) passive.num("max_targets", 6);
             for (int i = 0; i < Math.min(max, targets.size()); i++) targets.get(i).hurt(breath, damage);
         } finally {
             splashing = false;

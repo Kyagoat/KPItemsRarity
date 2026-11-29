@@ -56,7 +56,7 @@ public final class Passives {
         Player attacker = event.getEntity();
         if (attacker.level().isClientSide()) return;
         PassiveEffect.Swing swing = new PassiveEffect.Swing(attacker, event.getTarget());
-        ActivePassives.of(attacker).forEachByEffect((effect, p) -> effect.onSwing(swing, p));
+        ActivePassives.of(attacker).forEachByEffect((effect, passive) -> effect.onSwing(swing, passive));
     }
 
     /** Le joueur frappe (avant armure). Le souffle d'un passif ne relance pas les passifs. */
@@ -68,7 +68,7 @@ public final class Passives {
         boolean projectile = source.getDirectEntity() instanceof Projectile;
         boolean melee = source.getDirectEntity() == attacker;
         PassiveEffect.Attack hit = new PassiveEffect.Attack(attacker, event.getEntity(), event, melee, projectile);
-        ActivePassives.of(attacker).forEachInOrder((effect, p) -> effect.onAttack(hit, p));
+        ActivePassives.of(attacker).forEachInOrder((effect, passive) -> effect.onAttack(hit, passive));
         if (!event.isCanceled()) allyAuras(hit);
     }
 
@@ -79,9 +79,9 @@ public final class Passives {
             if (ally == attacker || !ally.isAlive()) continue;
             double distanceSqr = ally.distanceToSqr(attacker);
             if (distanceSqr > AURA_MAX * AURA_MAX) continue;
-            ActivePassives.of(ally).forEachByEffect((effect, p) -> {
-                double radius = Math.min(AURA_MAX, p.num("radius", 8));
-                if (distanceSqr <= radius * radius) effect.onAllyAttack(hit, p);
+            ActivePassives.of(ally).forEachByEffect((effect, passive) -> {
+                double radius = Math.min(AURA_MAX, passive.num("radius", 8));
+                if (distanceSqr <= radius * radius) effect.onAllyAttack(hit, passive);
             });
         }
     }
@@ -108,7 +108,7 @@ public final class Passives {
         boolean projectile = source.getDirectEntity() instanceof Projectile;
         boolean melee = source.getEntity() != null && source.getDirectEntity() == source.getEntity() && !source.is(DamageTypeTags.IS_EXPLOSION);
         PassiveEffect.Defense hit = new PassiveEffect.Defense(victim, source, event, melee, projectile);
-        ActivePassives.of(victim).anyByEffect((effect, p) -> effect.onDefend(hit, p));
+        ActivePassives.of(victim).anyByEffect((effect, passive) -> effect.onDefend(hit, passive));
         if (!event.isCanceled() && source.getEntity() instanceof Mob attacker) taunt(victim, attacker);
     }
 
@@ -123,9 +123,9 @@ public final class Passives {
             if (ally == victim || !ally.isAlive() || ally.isSpectator()) continue;
             double distanceSqr = ally.distanceToSqr(victim);
             if (distanceSqr > AURA_MAX * AURA_MAX || distanceSqr >= bestSqr) continue;
-            for (PassiveDefinition p : ActivePassives.list(ally)) {
-                double radius = p.num("radius", 8);
-                if (Taunt.ID.equals(p.effect) && distanceSqr <= radius * radius) {
+            for (PassiveDefinition passive : ActivePassives.list(ally)) {
+                double radius = passive.num("radius", 8);
+                if (Taunt.ID.equals(passive.effect) && distanceSqr <= radius * radius) {
                     best = ally;
                     bestSqr = distanceSqr;
                     break;
@@ -140,7 +140,7 @@ public final class Passives {
     public static void onKill(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof Player killer) || killer.level().isClientSide() || killer == event.getEntity()) return;
         PassiveEffect.Kill kill = new PassiveEffect.Kill(killer, event.getEntity(), event.getSource());
-        ActivePassives.of(killer).forEachByEffect((effect, p) -> effect.onKill(kill, p));
+        ActivePassives.of(killer).forEachByEffect((effect, passive) -> effect.onKill(kill, passive));
     }
 
     /** Le joueur va perdre des PV (armure comptée) : réduction des gros coups. Avant le test du coup mortel. */
@@ -149,7 +149,7 @@ public final class Passives {
         if (!(event.getEntity() instanceof Player victim) || victim.level().isClientSide() || event.getNewDamage() <= 0) return;
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         PassiveEffect.Hurt hit = new PassiveEffect.Hurt(victim, event);
-        ActivePassives.of(victim).forEachByEffect((effect, p) -> effect.onHurt(hit, p));
+        ActivePassives.of(victim).forEachByEffect((effect, passive) -> effect.onHurt(hit, passive));
     }
 
     /** Le coup tuerait le joueur. */
@@ -158,7 +158,7 @@ public final class Passives {
         if (!(event.getEntity() instanceof Player victim) || victim.level().isClientSide()) return;
         if (event.getNewDamage() < victim.getHealth()) return;
         PassiveEffect.Lethal hit = new PassiveEffect.Lethal(victim, event);
-        ActivePassives.of(victim).anyByEffect((effect, p) -> effect.onLethal(hit, p));
+        ActivePassives.of(victim).anyByEffect((effect, passive) -> effect.onLethal(hit, passive));
     }
 
     /** Dégâts appliqués : côté attaquant (vol de vie, ricochet) puis côté victime (renvoi). */
@@ -169,11 +169,11 @@ public final class Passives {
         DamageSource source = event.getSource();
         if (source.getEntity() instanceof Player attacker && !SplashDamage.splashing()) {
             PassiveEffect.Dealt hit = new PassiveEffect.Dealt(attacker, victim, source, event.getNewDamage());
-            ActivePassives.of(attacker).anyByEffect((effect, p) -> effect.onDealt(hit, p));
+            ActivePassives.of(attacker).anyByEffect((effect, passive) -> effect.onDealt(hit, passive));
         }
         if (victim instanceof Player player) {
             PassiveEffect.Taken hit = new PassiveEffect.Taken(player, source, event.getNewDamage());
-            ActivePassives.of(player).forEachByEffect((effect, p) -> effect.onTaken(hit, p));
+            ActivePassives.of(player).forEachByEffect((effect, passive) -> effect.onTaken(hit, passive));
         }
     }
 
@@ -185,7 +185,7 @@ public final class Passives {
         PassiveEffect.Heal heal = new PassiveEffect.Heal(player, event);
         passiveHealing = true;
         try {
-            passives.forEachByEffect((effect, p) -> effect.onHeal(heal, p));
+            passives.forEachByEffect((effect, passive) -> effect.onHeal(heal, passive));
         } finally {
             passiveHealing = false;
         }
@@ -195,7 +195,7 @@ public final class Passives {
     public static void onFall(LivingFallEvent event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide() || player.isShiftKeyDown()) return;
         PassiveEffect.Fall fall = new PassiveEffect.Fall(player, event);
-        ActivePassives.of(player).anyByEffect((effect, p) -> effect.onFall(fall, p));
+        ActivePassives.of(player).anyByEffect((effect, passive) -> effect.onFall(fall, passive));
     }
 
     // ---------------------------------------------------------------- Hors combat : potions, tirs, sauts
@@ -213,7 +213,7 @@ public final class Passives {
                 : null;
         if (giver == null) return;
         PassiveEffect.EffectGiven given = new PassiveEffect.EffectGiven(giver, target, event.getEffectInstance());
-        ActivePassives.of(giver).forEachByEffect((effect, p) -> effect.onEffectGiven(given, p));
+        ActivePassives.of(giver).forEachByEffect((effect, passive) -> effect.onEffectGiven(given, passive));
     }
 
     /** Une flèche tirée par un joueur (pas une flèche rechargée avec le monde, ni une flèche ajoutée par un passif). */
@@ -222,20 +222,20 @@ public final class Passives {
         if (event.loadedFromDisk() || event.getLevel().isClientSide() || PassiveArrows.spawning()) return;
         if (!(event.getEntity() instanceof AbstractArrow arrow) || !(arrow.getOwner() instanceof Player shooter)) return;
         PassiveEffect.Shot shot = new PassiveEffect.Shot(shooter, arrow);
-        ActivePassives.of(shooter).forEachByEffect((effect, p) -> effect.onShoot(shot, p));
+        ActivePassives.of(shooter).forEachByEffect((effect, passive) -> effect.onShoot(shot, passive));
     }
 
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event) {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
         PassiveEffect.Jump jump = new PassiveEffect.Jump(player);
-        ActivePassives.of(player).forEachByEffect((effect, p) -> effect.onJump(jump, p));
+        ActivePassives.of(player).forEachByEffect((effect, passive) -> effect.onJump(jump, passive));
     }
 
 
     /** Appelé par SetBonusEvents.refresh : les points de stat que les passifs portés ajoutent. */
     public static void onRefresh(Player player, BiConsumer<String, Double> addStat) {
         PassiveEffect.Refresh refresh = new PassiveEffect.Refresh(player, addStat);
-        ActivePassives.of(player).forEachByEffect((effect, p) -> effect.onRefresh(refresh, p));
+        ActivePassives.of(player).forEachByEffect((effect, passive) -> effect.onRefresh(refresh, passive));
     }
 }

@@ -55,13 +55,13 @@ public final class SetBonusEvents {
     }
 
     private static boolean isSetPiece(ItemStack stack) {
-        var def = RarityData.itemDef(stack);
-        return def != null && def.hasSet();
+        var definition = RarityData.itemDef(stack);
+        return definition != null && definition.hasSet();
     }
 
     private static boolean hasConditions(ItemStack stack) {
-        var def = RarityData.itemDef(stack);
-        return def != null && def.hasConditions();
+        var definition = RarityData.itemDef(stack);
+        return definition != null && definition.hasConditions();
     }
 
     @SubscribeEvent
@@ -127,8 +127,8 @@ public final class SetBonusEvents {
             if (GearSlots.isAccessory(stack)) worn.put("curio" + i++, stack);
         }
         worn.forEach((key, stack) -> {
-            var def = RarityData.itemDef(stack);
-            if (def == null || Conditions.met(entity, def)) return;
+            var definition = RarityData.itemDef(stack);
+            if (definition == null || Conditions.met(entity, definition)) return;
             var stats = ItemRolls.stats(stack);
             if (stats == null) return;
             stats.pointsWithExo().forEach((statId, value) -> {

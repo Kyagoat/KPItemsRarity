@@ -65,8 +65,8 @@ public class ItemDefinition {
     public RollRange range(String stat) {
         int[] r = stats.get(stat);
         if (r == null || r.length == 0) return null;
-        int a = r[0], b = r.length > 1 ? r[1] : r[0];
-        return new RollRange(Math.min(a, b), Math.max(a, b));
+        int alpha = r[0], b = r.length > 1 ? r[1] : r[0];
+        return new RollRange(Math.min(alpha, b), Math.max(alpha, b));
     }
 
     public boolean hasSet() {

@@ -44,17 +44,17 @@ final class Wrapped {
     }
 
     private List<FormattedCharSequence> split(Font font, int width, int reserve) {
-        String s = text.getString();
-        if (s.isEmpty()) return List.of(FormattedCharSequence.EMPTY);
+        String plain = text.getString();
+        if (plain.isEmpty()) return List.of(FormattedCharSequence.EMPTY);
         if (reserve <= 0) return font.split(text, width);
         Style style = firstStyle(text);
-        int cut = font.getSplitter().plainIndexAtWidth(s, Math.max(minWidth, width - reserve), style);
-        if (cut >= s.length()) return List.of(Component.literal(s).withStyle(style).getVisualOrderText());
-        int space = s.lastIndexOf(' ', cut);
+        int cut = font.getSplitter().plainIndexAtWidth(plain, Math.max(minWidth, width - reserve), style);
+        if (cut >= plain.length()) return List.of(Component.literal(plain).withStyle(style).getVisualOrderText());
+        int space = plain.lastIndexOf(' ', cut);
         if (space > 0) cut = space;
         List<FormattedCharSequence> out = new ArrayList<>();
-        out.add(Component.literal(s.substring(0, cut).stripTrailing()).withStyle(style).getVisualOrderText());
-        out.addAll(font.split(Component.literal(s.substring(cut).stripLeading()).withStyle(style), width));
+        out.add(Component.literal(plain.substring(0, cut).stripTrailing()).withStyle(style).getVisualOrderText());
+        out.addAll(font.split(Component.literal(plain.substring(cut).stripLeading()).withStyle(style), width));
         return out;
     }
 

@@ -15,15 +15,15 @@ public final class Ignite implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (hit.melee() && p.str("when", "attack").equals("attack")) hit.target().igniteForSeconds((float) p.num("seconds", 3));
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (hit.melee() && passive.str("when", "attack").equals("attack")) hit.target().igniteForSeconds((float) passive.num("seconds", 3));
     }
 
     @Override
-    public void onTaken(Taken hit, PassiveDefinition p) {
-        if (!p.str("when", "attack").equals("defend")) return;
+    public void onTaken(Taken hit, PassiveDefinition passive) {
+        if (!passive.str("when", "attack").equals("defend")) return;
         if (hit.source().getEntity() instanceof LivingEntity attacker && hit.source().getDirectEntity() == attacker && attacker != hit.victim()) {
-            attacker.igniteForSeconds((float) p.num("seconds", 3));
+            attacker.igniteForSeconds((float) passive.num("seconds", 3));
         }
     }
 }

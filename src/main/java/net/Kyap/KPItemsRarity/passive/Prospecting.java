@@ -28,8 +28,8 @@ public final class Prospecting {
     public static double of(Player player) {
         var attribute = player.getAttribute(ModAttributes.PROSPECTING);
         double total = attribute != null ? attribute.getValue() : 0;
-        for (PassiveDefinition p : ActivePassives.list(player)) {
-            if (ContextProspection.ID.equals(p.effect)) total += ContextProspection.amount(player, p);
+        for (PassiveDefinition passive : ActivePassives.list(player)) {
+            if (ContextProspection.ID.equals(passive.effect)) total += ContextProspection.amount(player, passive);
         }
         return Math.max(0, total);
     }

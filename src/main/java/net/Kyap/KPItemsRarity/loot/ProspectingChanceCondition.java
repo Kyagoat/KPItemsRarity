@@ -32,15 +32,15 @@ public record ProspectingChanceCondition(float chance, float looting) implements
 
     @Override
     public boolean test(LootContext context) {
-        double p = chance;
+        double finalChance = chance;
         Entity killer = context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
         if (killer instanceof Player player) {
             if (looting > 0) {
                 var lookup = context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-                p += looting * EnchantmentHelper.getEnchantmentLevel(lookup.getOrThrow(Enchantments.LOOTING), player);
+                finalChance += looting * EnchantmentHelper.getEnchantmentLevel(lookup.getOrThrow(Enchantments.LOOTING), player);
             }
-            p *= 1 + Prospecting.of(player);
+            finalChance *= 1 + Prospecting.of(player);
         }
-        return context.getRandom().nextFloat() < p;
+        return context.getRandom().nextFloat() < finalChance;
     }
 }

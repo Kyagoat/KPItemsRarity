@@ -19,14 +19,14 @@ public final class Ricochet implements PassiveEffect {
     }
 
     @Override
-    public boolean onDealt(Dealt hit, PassiveDefinition p) {
+    public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         LivingEntity victim = hit.victim();
         if (ricocheting || victim.getHealth() > 0 || !(hit.source().getDirectEntity() instanceof Projectile)) return false;
-        LivingEntity next = nearestEnemy(hit, p.num("radius", 8));
+        LivingEntity next = nearestEnemy(hit, passive.num("radius", 8));
         if (next == null) return true;
         ricocheting = true;
         try {
-            next.hurt(hit.source(), (float) (hit.damage() * p.num("ratio", 0.5)));
+            next.hurt(hit.source(), (float) (hit.damage() * passive.num("ratio", 0.5)));
         } finally {
             ricocheting = false;
         }
@@ -40,12 +40,12 @@ public final class Ricochet implements PassiveEffect {
         LivingEntity victim = hit.victim();
         LivingEntity next = null;
         double best = Double.MAX_VALUE;
-        for (LivingEntity m : victim.level().getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(radius),
-                e -> e != victim && e != hit.attacker() && e.isAlive() && e instanceof Enemy)) {
-            double d = m.distanceToSqr(victim);
-            if (d < best) {
-                best = d;
-                next = m;
+        for (LivingEntity nearby : victim.level().getEntitiesOfClass(LivingEntity.class, victim.getBoundingBox().inflate(radius),
+                candidate -> candidate != victim && candidate != hit.attacker() && candidate.isAlive() && candidate instanceof Enemy)) {
+            double distance = nearby.distanceToSqr(victim);
+            if (distance < best) {
+                best = distance;
+                next = nearby;
             }
         }
         return next;

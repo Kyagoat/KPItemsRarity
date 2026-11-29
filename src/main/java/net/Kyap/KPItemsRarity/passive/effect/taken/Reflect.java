@@ -16,13 +16,13 @@ public final class Reflect implements PassiveEffect {
     }
 
     @Override
-    public void onTaken(Taken hit, PassiveDefinition p) {
+    public void onTaken(Taken hit, PassiveDefinition passive) {
         Player player = hit.victim();
         DamageSource source = hit.source();
         if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker
                 || attacker == player || source.is(DamageTypes.THORNS)) return;
-        double pts = p.str("stat", "armor").equals("armor") ? player.getArmorValue() : PassiveStats.points(player, p.str("stat", ""));
-        float back = (float) (hit.damage() * p.num("per_point", 0.01) * pts);
+        double pts = passive.str("stat", "armor").equals("armor") ? player.getArmorValue() : PassiveStats.points(player, passive.str("stat", ""));
+        float back = (float) (hit.damage() * passive.num("per_point", 0.01) * pts);
         if (back > 0) attacker.hurt(player.damageSources().thorns(player), back);
     }
 }

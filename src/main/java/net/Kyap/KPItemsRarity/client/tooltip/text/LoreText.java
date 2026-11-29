@@ -34,8 +34,8 @@ public final class LoreText {
     }
 
     @Nullable
-    public static Component item(ItemStack stack, @Nullable ItemDefinition def) {
-        return resolve(def != null ? def.lore : null, itemKey(stack));
+    public static Component item(ItemStack stack, @Nullable ItemDefinition definition) {
+        return resolve(definition != null ? definition.lore : null, itemKey(stack));
     }
 
     @Nullable
@@ -52,6 +52,6 @@ public final class LoreText {
         } else if (lang.has(defaultKey)) {
             text = Component.translatable(defaultKey);
         }
-        return text == null ? null : text.copy().withStyle(s -> s.withItalic(true).withColor(Palette.TEXT_DIM));
+        return text == null ? null : text.copy().withStyle(style -> style.withItalic(true).withColor(Palette.TEXT_DIM));
     }
 }

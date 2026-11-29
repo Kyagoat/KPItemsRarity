@@ -16,11 +16,11 @@ final class GaugeRule implements LineRule {
 
     @Override
     public boolean take(Component line, String text, ForeignTooltips.Found found) {
-        Matcher m = GAUGE.matcher(text);
-        if (!m.matches()) return false;
-        String blocks = m.group(1);
-        int filled = (int) blocks.chars().filter(c -> c == FULL).count();
-        found.gauge(filled, blocks.length(), m.group(2).trim());
+        Matcher matcher = GAUGE.matcher(text);
+        if (!matcher.matches()) return false;
+        String blocks = matcher.group(1);
+        int filled = (int) blocks.chars().filter(character -> character == FULL).count();
+        found.gauge(filled, blocks.length(), matcher.group(2).trim());
         return true;
     }
 }

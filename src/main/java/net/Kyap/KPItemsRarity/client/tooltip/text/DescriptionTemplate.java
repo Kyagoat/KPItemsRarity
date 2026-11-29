@@ -146,7 +146,7 @@ final class DescriptionTemplate {
     private static int parseOr(String text, int fallback) {
         try {
             return Integer.parseInt(text.trim());
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException exception) {
             return fallback;
         }
     }

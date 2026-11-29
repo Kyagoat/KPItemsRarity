@@ -12,12 +12,12 @@ public final class ShareHealing implements PassiveEffect {
     }
 
     @Override
-    public void onHeal(Heal heal, PassiveDefinition p) {
+    public void onHeal(Heal heal, PassiveDefinition passive) {
         if (heal.event().getAmount() <= 0) return;
         Player player = heal.player();
-        float part = (float) (heal.event().getAmount() * p.num("ratio", 0.3));
-        for (Player other : player.level().getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(p.num("radius", 6)),
-                o -> o != player && o.isAlive())) {
+        float part = (float) (heal.event().getAmount() * passive.num("ratio", 0.3));
+        for (Player other : player.level().getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(passive.num("radius", 6)),
+                other -> other != player && other.isAlive())) {
             other.heal(part);
         }
     }

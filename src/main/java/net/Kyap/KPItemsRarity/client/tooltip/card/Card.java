@@ -34,7 +34,7 @@ public record Card(Header header, List<Elem> body, @Nullable Component footer, F
             }
 
             @Override
-            public void draw(GuiGraphics g, Font font, int left, int right, int top) {}
+            public void draw(GuiGraphics graphics, Font font, int left, int right, int top) {}
         };
 
         /** Largeur que l'en-tête demande à la fenêtre. */
@@ -47,6 +47,6 @@ public record Card(Header header, List<Elem> body, @Nullable Component footer, F
          * @param right bord droit du contenu
          * @param top   haut de la fenêtre
          */
-        void draw(GuiGraphics g, Font font, int left, int right, int top);
+        void draw(GuiGraphics graphics, Font font, int left, int right, int top);
     }
 }

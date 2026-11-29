@@ -20,10 +20,10 @@ public final class JumpLaunch implements PassiveEffect {
     }
 
     @Override
-    public void onJump(Jump jump, PassiveDefinition p) {
+    public void onJump(Jump jump, PassiveDefinition passive) {
         Player player = jump.player();
-        if (!player.isCrouching() || !PassiveCooldowns.ready(player, p)) return;
-        player.setDeltaMovement(player.getDeltaMovement().x, velocityFor(p.num("height", 6)), player.getDeltaMovement().z);
+        if (!player.isCrouching() || !PassiveCooldowns.ready(player, passive)) return;
+        player.setDeltaMovement(player.getDeltaMovement().x, velocityFor(passive.num("height", 6)), player.getDeltaMovement().z);
         player.hurtMarked = true; // envoie le nouvel élan au client
         player.fallDistance = 0;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST, SoundSource.PLAYERS, 0.8f, 1.2f);
@@ -34,22 +34,22 @@ public final class JumpLaunch implements PassiveEffect {
 
     /** Élan vertical pour monter de "height" blocs (gravité 0,08 par tick, frottement 2 %), cherché pas à pas. */
     static double velocityFor(double height) {
-        double v = 0.42;
-        while (v < 4 && peak(v) < height) v += 0.01;
-        return v;
+        double value = 0.42;
+        while (value < 4 && peak(value) < height) value += 0.01;
+        return value;
     }
 
-    private static double peak(double v) {
+    private static double peak(double value) {
         double y = 0;
-        while (v > 0) {
-            y += v;
-            v = (v - 0.08) * 0.98;
+        while (value > 0) {
+            y += value;
+            value = (value - 0.08) * 0.98;
         }
         return y;
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
         return !wearer.isCrouching();
     }
 }

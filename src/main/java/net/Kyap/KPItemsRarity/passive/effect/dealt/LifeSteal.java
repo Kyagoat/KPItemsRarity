@@ -18,12 +18,12 @@ public final class LifeSteal implements PassiveEffect {
     }
 
     @Override
-    public boolean onDealt(Dealt hit, PassiveDefinition p) {
+    public boolean onDealt(Dealt hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (attacker == hit.victim() || !hit.from(p.source(HitSource.ANY))) return false;
-        if (p.flag("burning_only") && !hit.victim().isOnFire()) return false;
-        double ratio = p.num("ratio", 0);
-        if (attacker.getHealth() <= attacker.getMaxHealth() * p.num("below_health", 0)) ratio = p.num("low_ratio", ratio);
+        if (attacker == hit.victim() || !hit.from(passive.source(HitSource.ANY))) return false;
+        if (passive.flag("burning_only") && !hit.victim().isOnFire()) return false;
+        double ratio = passive.num("ratio", 0);
+        if (attacker.getHealth() <= attacker.getMaxHealth() * passive.num("below_health", 0)) ratio = passive.num("low_ratio", ratio);
         double healing = attacker.getAttributeValue(ModAttributes.HEALING_RECEIVED); // 1 = 100 %
         float amount = (float) (hit.damage() * ratio * healing);
         if (amount > 0) attacker.setHealth(Math.min(attacker.getMaxHealth(), attacker.getHealth() + amount));
@@ -32,8 +32,8 @@ public final class LifeSteal implements PassiveEffect {
 
     /** Sans ratio de base, il n'agit que sous below_health : en attente au-dessus. */
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        double threshold = p.num("below_health", 0);
-        return p.num("ratio", 0) <= 0 && threshold > 0 && wearer.getHealth() > wearer.getMaxHealth() * threshold;
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        double threshold = passive.num("below_health", 0);
+        return passive.num("ratio", 0) <= 0 && threshold > 0 && wearer.getHealth() > wearer.getMaxHealth() * threshold;
     }
 }

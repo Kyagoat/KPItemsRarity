@@ -14,12 +14,12 @@ public final class ContextDamage implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (hit.from(p.source(HitSource.ANY)) && Contexts.any(hit.attacker(), Contexts.of(p))) hit.multiply(1 + p.num("bonus", 0));
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (hit.from(passive.source(HitSource.ANY)) && Contexts.any(hit.attacker(), Contexts.of(passive))) hit.multiply(1 + passive.num("bonus", 0));
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        return !Contexts.any(wearer, Contexts.of(p));
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        return !Contexts.any(wearer, Contexts.of(passive));
     }
 }

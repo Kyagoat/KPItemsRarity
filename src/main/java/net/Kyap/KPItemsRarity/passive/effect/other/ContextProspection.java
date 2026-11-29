@@ -18,12 +18,12 @@ public final class ContextProspection implements PassiveEffect {
     }
 
     /** La Prospection que ce passif donne en ce moment, en fraction (0,3 = +30 %). */
-    public static double amount(Player player, PassiveDefinition p) {
-        return Contexts.any(player, Contexts.of(p)) ? p.num("amount", 0) / 100.0 : 0;
+    public static double amount(Player player, PassiveDefinition passive) {
+        return Contexts.any(player, Contexts.of(passive)) ? passive.num("amount", 0) / 100.0 : 0;
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        return !Contexts.any(wearer, Contexts.of(p));
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        return !Contexts.any(wearer, Contexts.of(passive));
     }
 }

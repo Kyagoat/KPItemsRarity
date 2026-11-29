@@ -27,18 +27,18 @@ public final class Volley implements PassiveEffect {
     }
 
     @Override
-    public void onShoot(Shot shot, PassiveDefinition p) {
-        boolean crossbowOnly = !p.params.has("crossbow_only") || p.flag("crossbow_only");
+    public void onShoot(Shot shot, PassiveDefinition passive) {
+        boolean crossbowOnly = !passive.params.has("crossbow_only") || passive.flag("crossbow_only");
         if (crossbowOnly && !shot.arrow().shotFromCrossbow()) return;
         Player shooter = shot.shooter();
         long now = shooter.level().getGameTime();
-        Count count = counts.computeIfAbsent(shooter, k -> new Count());
+        Count count = counts.computeIfAbsent(shooter, key -> new Count());
         if (count.lastShotTick == now) return;
         count.lastShotTick = now;
-        if (++count.shots < (int) p.num("every_nth", 3)) return;
+        if (++count.shots < (int) passive.num("every_nth", 3)) return;
         count.shots = 0;
-        int extra = (int) p.num("extra", 2);
-        float spread = (float) p.num("spread", 10);
+        int extra = (int) passive.num("extra", 2);
+        float spread = (float) passive.num("spread", 10);
         for (int i = 0; i < extra; i++) {
             int side = i % 2 == 0 ? 1 : -1;
             PassiveArrows.fireCopy(shooter, shot.arrow(), side * spread * (i / 2 + 1));

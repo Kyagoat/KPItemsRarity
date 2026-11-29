@@ -16,19 +16,19 @@ public final class FallBounce implements PassiveEffect {
     }
 
     @Override
-    public boolean onFall(Fall fall, PassiveDefinition p) {
-        return bounce(fall, p);
+    public boolean onFall(Fall fall, PassiveDefinition passive) {
+        return bounce(fall, passive);
     }
 
     /** Rebondit si la chute dépasse min_fall (6 par défaut). true = rebond fait. */
-    static boolean bounce(Fall fall, PassiveDefinition p) {
+    static boolean bounce(Fall fall, PassiveDefinition passive) {
         LivingFallEvent event = fall.event();
-        if (event.getDistance() < p.num("min_fall", 6)) return false;
+        if (event.getDistance() < passive.num("min_fall", 6)) return false;
         Player player = fall.player();
         event.setDamageMultiplier(0);
-        double up = Math.min(1.2, Math.sqrt(event.getDistance()) * p.num("strength", 0.18));
-        Vec3 v = player.getDeltaMovement();
-        player.setDeltaMovement(v.x, up, v.z);
+        double up = Math.min(1.2, Math.sqrt(event.getDistance()) * passive.num("strength", 0.18));
+        Vec3 motion = player.getDeltaMovement();
+        player.setDeltaMovement(motion.x, up, motion.z);
         player.hurtMarked = true;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0f, 1.0f);
         return true;

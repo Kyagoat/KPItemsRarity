@@ -108,7 +108,7 @@ public final class Palette {
                         if (tier < 1 || tier > MAX_TIER) return false;
                         TIER[tier] = rgb;
                         return true;
-                    } catch (NumberFormatException e) {
+                    } catch (NumberFormatException exception) {
                         return false;
                     }
                 }
@@ -139,9 +139,9 @@ public final class Palette {
     }
 
     /** Mélange de a vers b : t = 0 donne a, t = 1 donne b. */
-    public static int mix(int a, int b, float t) {
-        int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
-        int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
-        return ((int) (ar + (br - ar) * t) << 16) | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
+    public static int mix(int alpha, int blue, float progress) {
+        int ar = (alpha >> 16) & 0xFF, ag = (alpha >> 8) & 0xFF, ab = alpha & 0xFF;
+        int br = (blue >> 16) & 0xFF, bg = (blue >> 8) & 0xFF, bb = blue & 0xFF;
+        return ((int) (ar + (br - ar) * progress) << 16) | ((int) (ag + (bg - ag) * progress) << 8) | (int) (ab + (bb - ab) * progress);
     }
 }

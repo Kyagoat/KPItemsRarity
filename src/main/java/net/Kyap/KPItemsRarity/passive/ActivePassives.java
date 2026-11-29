@@ -42,8 +42,8 @@ public final class ActivePassives {
         List<ItemStack> worn = new ArrayList<>(GearSlots.wornGear(entity));
         worn.addAll(GearSlots.wornAccessories(entity));
         for (ItemStack stack : worn) {
-            ItemDefinition def = RarityData.itemDef(stack);
-            if (def != null && Conditions.met(entity, def)) ids.addAll(def.passives);
+            ItemDefinition definition = RarityData.itemDef(stack);
+            if (definition != null && Conditions.met(entity, definition)) ids.addAll(definition.passives);
         }
         EquippedStats.countSetPieces(entity).forEach((setId, count) -> {
             SetDefinition set = RarityData.set(setId);
@@ -51,10 +51,10 @@ public final class ActivePassives {
         });
         List<PassiveDefinition> out = new ArrayList<>();
         for (String id : ids) {
-            PassiveDefinition p = RarityData.passive(id);
-            if (p == null) continue;
-            out.add(p);
-            out.addAll(p.and);
+            PassiveDefinition passive = RarityData.passive(id);
+            if (passive == null) continue;
+            out.add(passive);
+            out.addAll(passive.and);
         }
         return out;
     }
@@ -65,16 +65,16 @@ public final class ActivePassives {
 
     /** Chaque passif dans l'ordre où il est porté. */
     void forEachInOrder(BiConsumer<PassiveEffect, PassiveDefinition> action) {
-        for (PassiveDefinition p : passives) {
-            PassiveEffect effect = PassiveEffects.get(p.effect);
-            if (effect != null) action.accept(effect, p);
+        for (PassiveDefinition passive : passives) {
+            PassiveEffect effect = PassiveEffects.get(passive.effect);
+            if (effect != null) action.accept(effect, passive);
         }
     }
 
     /** Effet par effet (ordre de PassiveEffects), puis dans l'ordre où les passifs sont portés. */
     void forEachByEffect(BiConsumer<PassiveEffect, PassiveDefinition> action) {
-        anyByEffect((effect, p) -> {
-            action.accept(effect, p);
+        anyByEffect((effect, passive) -> {
+            action.accept(effect, passive);
             return false;
         });
     }
@@ -83,8 +83,8 @@ public final class ActivePassives {
     boolean anyByEffect(BiPredicate<PassiveEffect, PassiveDefinition> action) {
         if (passives.isEmpty()) return false;
         for (PassiveEffect effect : PassiveEffects.inOrder()) {
-            for (PassiveDefinition p : passives) {
-                if (effect.id().equals(p.effect) && action.test(effect, p)) return true;
+            for (PassiveDefinition passive : passives) {
+                if (effect.id().equals(passive.effect) && action.test(effect, passive)) return true;
             }
         }
         return false;

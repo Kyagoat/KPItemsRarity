@@ -52,7 +52,7 @@ final class ItemHeader implements Card.Header {
     /** Taille de l'aperçu de l'objet (la même pour tous les objets). */
     private final int icon = ClientConfig.iconSize();
 
-    ItemHeader(ItemStack stack, @Nullable ItemDefinition def, @Nullable ItemStats stats, ModRarity rarity, long shownSince) {
+    ItemHeader(ItemStack stack, @Nullable ItemDefinition definition, @Nullable ItemStats stats, ModRarity rarity, long shownSince) {
         this.stack = stack;
         this.shownSince = shownSince;
         this.accent = Palette.rarity(rarity);
@@ -60,16 +60,16 @@ final class ItemHeader implements Card.Header {
                 .withColor(TextColor.fromRgb(Palette.mix(accent, 0xFFFFFF, 0.25f))));
         this.rarityLabel = rarityLabel(rarity, accent, stats != null ? stats.upgrades() : 0);
         MutableComponent sub = ItemTypes.typeName(stack).copy();
-        if (def != null) sub.append(" · ").append(Component.translatable("tooltip.kpitemsrarity.tier", def.tier));
+        if (definition != null) sub.append(" · ").append(Component.translatable("tooltip.kpitemsrarity.tier", definition.tier));
         this.subtitle = sub;
-        this.base = BaseValue.of(stack, def, stats);
+        this.base = BaseValue.of(stack, definition, stats);
     }
 
     /** "✦✦ Épique" : la rareté, avec une étoile par cran gagné à la forge. */
     private static Component rarityLabel(ModRarity rarity, int accent, int upgrades) {
         MutableComponent label = Component.empty();
-        if (upgrades > 0) label.append(Component.literal("✦".repeat(upgrades) + " ").withStyle(s -> s.withColor(Palette.OVERMAX)));
-        label.append(rarity.displayName().copy().withStyle(s -> s.withColor(accent)));
+        if (upgrades > 0) label.append(Component.literal("✦".repeat(upgrades) + " ").withStyle(style -> style.withColor(Palette.OVERMAX)));
+        label.append(rarity.displayName().copy().withStyle(style -> style.withColor(accent)));
         return label;
     }
 
@@ -89,36 +89,36 @@ final class ItemHeader implements Card.Header {
     }
 
     @Override
-    public void draw(GuiGraphics g, Font font, int left, int right, int top) {
+    public void draw(GuiGraphics graphics, Font font, int left, int right, int top) {
         int y = top + PAD;
-        ScrollingName.draw(g, font, name, left, y, right - left - font.width(rarityLabel) - 6, Util.getMillis() - shownSince);
-        g.drawString(font, rarityLabel, right - font.width(rarityLabel), y - 2, 0xFFFFFF, true);
+        ScrollingName.draw(graphics, font, name, left, y, right - left - font.width(rarityLabel) - 6, Util.getMillis() - shownSince);
+        graphics.drawString(font, rarityLabel, right - font.width(rarityLabel), y - 2, 0xFFFFFF, true);
         y += NAME_H;
-        g.drawString(font, subtitle, left, y, Palette.TEXT_DIM, true);
+        graphics.drawString(font, subtitle, left, y, Palette.TEXT_DIM, true);
         y += SUBTITLE_H;
-        if (base != null) base.draw(g, font, left, y + 3);
-        drawIcon(g, right - icon, top + ICON_TOP);
+        if (base != null) base.draw(graphics, font, left, y + 3);
+        drawIcon(graphics, right - icon, top + ICON_TOP);
     }
 
     /** Aperçu de l'objet sur un petit socle ; il lévite et se retourne toutes les 6 s comme une pièce qu'on fait tourner. */
-    private void drawIcon(GuiGraphics g, int x, int y) {
-        RpgFrame.pedestal(g, x - 3, y - 3, icon + 6, icon + 6, accent);
+    private void drawIcon(GuiGraphics graphics, int x, int y) {
+        RpgFrame.pedestal(graphics, x - 3, y - 3, icon + 6, icon + 6, accent);
         float flip = 1f, bob = 0f;
         if (ClientConfig.animatedIcon()) {
             long ms = Util.getMillis();
             bob = (float) Math.sin(ms / 650.0);
-            float t = (ms % 6000L) / 900f;
-            if (t < 1f) {
-                float u = t * t * (3f - 2f * t);
-                flip = Math.max(0.06f, Math.abs((float) Math.cos(u * Math.PI * 2)));
+            float progress = (ms % 6000L) / 900f;
+            if (progress < 1f) {
+                float eased = progress * progress * (3f - 2f * progress);
+                flip = Math.max(0.06f, Math.abs((float) Math.cos(eased * Math.PI * 2)));
             }
         }
         float scale = icon / 16f;
-        g.pose().pushPose();
-        g.pose().translate(x + icon / 2f, y + icon / 2f + bob, 0);
-        g.pose().scale(scale * flip, scale, 1.0f);
-        g.renderFakeItem(stack, -8, -8);
-        g.pose().popPose();
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + icon / 2f, y + icon / 2f + bob, 0);
+        graphics.pose().scale(scale * flip, scale, 1.0f);
+        graphics.renderFakeItem(stack, -8, -8);
+        graphics.pose().popPose();
     }
 
     // ---------------------------------------------------------------- Valeur de base
@@ -131,13 +131,13 @@ final class ItemHeader implements Card.Header {
 
         /** La valeur de base de l'objet (armure ou dégâts), ou null s'il n'en a pas. */
         @Nullable
-        static BaseValue of(ItemStack stack, @Nullable ItemDefinition def, @Nullable ItemStats stats) {
+        static BaseValue of(ItemStack stack, @Nullable ItemDefinition definition, @Nullable ItemStats stats) {
             ItemAttributeModifiers mods = stack.getAttributeModifiers();
             if (stack.getItem() instanceof ArmorItem) {
                 double armor = sum(mods, Attributes.ARMOR);
                 if (armor > 0) return new BaseValue(Component.empty(), Texts.number(armor), "", true, true); // l'icône d'armure suffit
             }
-            BaseValue damage = modDamage(def, stats, attackSpeed(mods));
+            BaseValue damage = modDamage(definition, stats, attackSpeed(mods));
             if (damage != null) return damage;
             double vanilla = sum(mods, Attributes.ATTACK_DAMAGE);
             return vanilla > 0 ? new BaseValue(attackSpeed(mods), Texts.number(1.0 + vanilla), "", false, true) : null;
@@ -145,18 +145,18 @@ final class ItemHeader implements Card.Header {
 
         /** La ligne de base "Dégâts" du mod : le jet et sa fourchette, ou la fourchette seule d'un objet pas encore tiré. */
         @Nullable
-        private static BaseValue modDamage(@Nullable ItemDefinition def, @Nullable ItemStats stats, Component speed) {
-            if (def == null) return null;
-            for (String statId : def.stats.keySet()) {
-                StatDefinition sd = RarityData.stat(statId);
-                if (sd == null || !sd.base) continue;
+        private static BaseValue modDamage(@Nullable ItemDefinition definition, @Nullable ItemStats stats, Component speed) {
+            if (definition == null) return null;
+            for (String statId : definition.stats.keySet()) {
+                StatDefinition statDefinition = RarityData.stat(statId);
+                if (statDefinition == null || !statDefinition.base) continue;
                 if (stats != null) {
                     if (!stats.lines().containsKey(statId)) continue;
-                    RollRange r = ItemRolls.range(def, statId, stats.upgrades());
-                    return new BaseValue(speed, String.valueOf(stats.get(statId)), r != null ? "(" + r.format(sd) + ")" : "", false, true);
+                    RollRange range = ItemRolls.range(definition, statId, stats.upgrades());
+                    return new BaseValue(speed, String.valueOf(stats.get(statId)), range != null ? "(" + range.format(statDefinition) + ")" : "", false, true);
                 }
-                RollRange r = def.range(statId);
-                if (r != null) return new BaseValue(speed, r.format(sd), "", false, false);
+                RollRange range = definition.range(statId);
+                if (range != null) return new BaseValue(speed, range.format(statDefinition), "", false, false);
             }
             return null;
         }
@@ -170,9 +170,9 @@ final class ItemHeader implements Card.Header {
         /** Somme des bonus fixes de cet attribut sur l'objet. */
         static double sum(ItemAttributeModifiers mods, Holder<Attribute> attribute) {
             double total = 0;
-            for (ItemAttributeModifiers.Entry e : mods.modifiers()) {
-                if (e.attribute().equals(attribute) && e.modifier().operation() == AttributeModifier.Operation.ADD_VALUE) {
-                    total += e.modifier().amount();
+            for (ItemAttributeModifiers.Entry entry : mods.modifiers()) {
+                if (entry.attribute().equals(attribute) && entry.modifier().operation() == AttributeModifier.Operation.ADD_VALUE) {
+                    total += entry.modifier().amount();
                 }
             }
             return total;
@@ -187,17 +187,17 @@ final class ItemHeader implements Card.Header {
             return label.getString().isEmpty() ? 14 : 23;
         }
 
-        void draw(GuiGraphics g, Font font, int x, int y) {
-            if (armor) g.blitSprite(ResourceLocation.withDefaultNamespace("hud/armor_full"), x, y + 2, 9, 9);
-            else g.drawString(font, "⚔", x, y + 2, Palette.TEXT_SOFT, true);
+        void draw(GuiGraphics graphics, Font font, int x, int y) {
+            if (armor) graphics.blitSprite(ResourceLocation.withDefaultNamespace("hud/armor_full"), x, y + 2, 9, 9);
+            else graphics.drawString(font, "⚔", x, y + 2, Palette.TEXT_SOFT, true);
             int vx = x + 12;
-            g.pose().pushPose();
-            g.pose().translate(vx, y, 0);
-            g.pose().scale(1.5f, 1.5f, 1.0f);
-            g.drawString(font, value, 0, 0, rolled ? Palette.TEXT : Palette.TEXT_DIM, true);
-            g.pose().popPose();
-            if (!range.isEmpty()) g.drawString(font, range, vx + (int) (font.width(value) * 1.5f) + 4, y + 4, Palette.TEXT_FAINT, true);
-            if (!label.getString().isEmpty()) g.drawString(font, label, vx, y + 14, Palette.TEXT_DIM, true);
+            graphics.pose().pushPose();
+            graphics.pose().translate(vx, y, 0);
+            graphics.pose().scale(1.5f, 1.5f, 1.0f);
+            graphics.drawString(font, value, 0, 0, rolled ? Palette.TEXT : Palette.TEXT_DIM, true);
+            graphics.pose().popPose();
+            if (!range.isEmpty()) graphics.drawString(font, range, vx + (int) (font.width(value) * 1.5f) + 4, y + 4, Palette.TEXT_FAINT, true);
+            if (!label.getString().isEmpty()) graphics.drawString(font, label, vx, y + 14, Palette.TEXT_DIM, true);
         }
     }
 
@@ -216,25 +216,25 @@ final class ItemHeader implements Card.Header {
         private static final float SPEED = 0.03f; // pixels par milliseconde
 
         /** @param hoveredMs depuis combien de temps l'objet est survolé */
-        static void draw(GuiGraphics g, Font font, Component name, int x, int y, int maxW, long hoveredMs) {
+        static void draw(GuiGraphics graphics, Font font, Component name, int x, int y, int maxW, long hoveredMs) {
             int full = font.width(name);
             long scrollingMs = hoveredMs - WAIT_MS;
             if (full <= maxW || scrollingMs < 0) {
-                g.drawString(font, RpgFrame.fit(font, name, maxW), x, y, 0xFFFFFF, true);
+                graphics.drawString(font, RpgFrame.fit(font, name, maxW), x, y, 0xFFFFFF, true);
                 return;
             }
-            g.enableScissor(x, y - 1, x + maxW, y + 10);
-            g.drawString(font, name, x - Math.round(shift(full - maxW, scrollingMs)), y, 0xFFFFFF, true);
-            g.disableScissor();
+            graphics.enableScissor(x, y - 1, x + maxW, y + 10);
+            graphics.drawString(font, name, x - Math.round(shift(full - maxW, scrollingMs)), y, 0xFFFFFF, true);
+            graphics.disableScissor();
         }
 
         /** Décalage du texte : aller, pause au bout, retour, pause au début. */
         private static float shift(int overflow, long elapsed) {
             long travel = (long) (overflow / SPEED);
-            long t = elapsed % (2 * (travel + PAUSE_MS));
-            if (t < travel) return t * SPEED;
-            if (t < travel + PAUSE_MS) return overflow;
-            if (t < 2 * travel + PAUSE_MS) return overflow - (t - travel - PAUSE_MS) * SPEED;
+            long moment = elapsed % (2 * (travel + PAUSE_MS));
+            if (moment < travel) return moment * SPEED;
+            if (moment < travel + PAUSE_MS) return overflow;
+            if (moment < 2 * travel + PAUSE_MS) return overflow - (moment - travel - PAUSE_MS) * SPEED;
             return 0;
         }
     }

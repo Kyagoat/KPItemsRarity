@@ -12,12 +12,12 @@ public final class StrengthInWater implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!isWaiting(hit.attacker(), p)) hit.multiply(1 + p.num("bonus", 0.15));
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (!isWaiting(hit.attacker(), passive)) hit.multiply(1 + passive.num("bonus", 0.15));
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
         return !wearer.isInWater();
     }
 }

@@ -70,19 +70,19 @@ public final class CardRenderer {
      * Place la carte à côté de (anchorX, anchorY) et la dessine à la profondeur {@code z}.
      * @return où elle a été dessinée (pour les survols de l'appelant)
      */
-    public static Placement render(GuiGraphics g, Font font, Card card, Size size, CardScroll scroll, int anchorX, int anchorY, int z) {
-        Placement p = place(size, scroll, anchorX, anchorY, g.guiWidth(), g.guiHeight());
-        g.pose().pushPose();
-        g.pose().translate(0, 0, z);
-        RpgFrame.draw(g, p.x(), p.y(), size.width(), p.height(), size.headerH(), card.style());
-        card.header().draw(g, font, p.left(), p.right(), p.y());
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 200); // au-dessus des objets dessinés dans l'en-tête
-        if (size.bodyH() > 0) drawBody(g, font, card, p);
-        if (card.footer() != null) drawFooter(g, font, card.footer(), card.style().accent(), p);
-        g.pose().popPose();
-        g.pose().popPose();
-        return p;
+    public static Placement render(GuiGraphics graphics, Font font, Card card, Size size, CardScroll scroll, int anchorX, int anchorY, int z) {
+        Placement placement = place(size, scroll, anchorX, anchorY, graphics.guiWidth(), graphics.guiHeight());
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, z);
+        RpgFrame.draw(graphics, placement.x(), placement.y(), size.width(), placement.height(), size.headerH(), card.style());
+        card.header().draw(graphics, font, placement.left(), placement.right(), placement.y());
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 200); // au-dessus des objets dessinés dans l'en-tête
+        if (size.bodyH() > 0) drawBody(graphics, font, card, placement);
+        if (card.footer() != null) drawFooter(graphics, font, card.footer(), card.style().accent(), placement);
+        graphics.pose().popPose();
+        graphics.pose().popPose();
+        return placement;
     }
 
     // ---------------------------------------------------------------- Placement et mesure
@@ -108,7 +108,7 @@ public final class CardRenderer {
      */
     private static int width(Card card, Font font) {
         int bodyW = 0;
-        for (Elem e : card.body()) bodyW = Math.max(bodyW, e.width(font));
+        for (Elem element : card.body()) bodyW = Math.max(bodyW, element.width(font));
         // Le corps garde la place de la barre de défilement : qu'il défile ou non (ça dépend de l'écran), rien n'est coupé.
         int contentW = Math.max(card.header().width(font), bodyW > 0 ? bodyW + GUTTER : 0);
         if (card.footer() != null) contentW = Math.max(contentW, font.width(card.footer()));
@@ -117,10 +117,10 @@ public final class CardRenderer {
 
         int fixedH = card.header().height() + BODY_GAP + BODY_BOTTOM + (card.footer() != null ? FOOTER_H : 0) + BOTTOM;
         int shortest = bodyHeight(card.body(), font, wrapWidth(maxW));
-        for (int w = width; w <= maxW; w += WIDEN_STEP) {
-            width = w;
-            int bodyH = bodyHeight(card.body(), font, wrapWidth(w));
-            if (bodyH <= shortest || fixedH + bodyH <= w * TALL_RATIO) break;
+        for (int candidate = width; candidate <= maxW; candidate += WIDEN_STEP) {
+            width = candidate;
+            int bodyH = bodyHeight(card.body(), font, wrapWidth(candidate));
+            if (bodyH <= shortest || fixedH + bodyH <= candidate * TALL_RATIO) break;
         }
         return width;
     }
@@ -130,37 +130,37 @@ public final class CardRenderer {
     }
 
     private static int bodyHeight(List<Elem> body, Font font, int wrapWidth) {
-        int h = 0;
-        for (Elem e : body) h += e.height(font, wrapWidth);
-        return h;
+        int height = 0;
+        for (Elem element : body) height += element.height(font, wrapWidth);
+        return height;
     }
 
     // ---------------------------------------------------------------- Dessin
 
     /** Le corps, découpé à sa partie visible quand il défile, avec la barre et les flèches. */
-    private static void drawBody(GuiGraphics g, Font font, Card card, Placement p) {
-        CardScroll.Viewport viewport = p.viewport();
-        int top = p.bodyTop();
-        if (viewport.scrolling()) g.enableScissor(p.x() + 1, top - 1, p.x() + p.width() - 1, top + viewport.view() + 1);
-        Elem.Area area = p.bodyArea();
+    private static void drawBody(GuiGraphics graphics, Font font, Card card, Placement placement) {
+        CardScroll.Viewport viewport = placement.viewport();
+        int top = placement.bodyTop();
+        if (viewport.scrolling()) graphics.enableScissor(placement.x() + 1, top - 1, placement.x() + placement.width() - 1, top + viewport.view() + 1);
+        Elem.Area area = placement.bodyArea();
         int y = top - viewport.offset();
         int viewBottom = top + viewport.view();
-        for (Elem e : card.body()) {
-            int h = e.height(font, area.wrapWidth());
-            if (y + h > top && y < viewBottom) e.draw(g, font, area, y); // hors de la partie visible : rien à dessiner
-            y += h;
+        for (Elem element : card.body()) {
+            int height = element.height(font, area.wrapWidth());
+            if (y + height > top && y < viewBottom) element.draw(graphics, font, area, y); // hors de la partie visible : rien à dessiner
+            y += height;
         }
         if (viewport.scrolling()) {
-            g.disableScissor();
-            RpgFrame.scrollChrome(g, font, p.x(), p.width(), p.right(), top, viewport.view(), p.size().bodyH(),
+            graphics.disableScissor();
+            RpgFrame.scrollChrome(graphics, font, placement.x(), placement.width(), placement.right(), top, viewport.view(), placement.size().bodyH(),
                     viewport.offset(), viewport.max(), card.style().accent());
         }
     }
 
     /** Le pied : un trait à la couleur du cadre, le texte centré dessous. */
-    private static void drawFooter(GuiGraphics g, Font font, Component footer, int accent, Placement p) {
-        int y = p.y() + p.height() - p.size().footerH() - 2;
-        RpgFrame.rule(g, p.left(), p.right(), y, accent, 0.66f);
-        g.drawString(font, footer, p.x() + (p.width() - font.width(footer)) / 2, y + 3, 0xFFFFFF, true);
+    private static void drawFooter(GuiGraphics graphics, Font font, Component footer, int accent, Placement placement) {
+        int y = placement.y() + placement.height() - placement.size().footerH() - 2;
+        RpgFrame.rule(graphics, placement.left(), placement.right(), y, accent, 0.66f);
+        graphics.drawString(font, footer, placement.x() + (placement.width() - font.width(footer)) / 2, y + 3, 0xFFFFFF, true);
     }
 }

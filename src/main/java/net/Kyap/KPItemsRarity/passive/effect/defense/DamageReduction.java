@@ -17,10 +17,10 @@ public final class DamageReduction implements PassiveEffect {
     }
 
     @Override
-    public boolean onDefend(Defense hit, PassiveDefinition p) {
-        if (!hit.from(p.source(HitSource.ANY)) || isWaiting(hit.victim(), p)) return false;
-        if (hit.victim().getRandom().nextDouble() >= p.num("chance", 1)) return false;
-        double ratio = p.num("ratio", 0);
+    public boolean onDefend(Defense hit, PassiveDefinition passive) {
+        if (!hit.from(passive.source(HitSource.ANY)) || isWaiting(hit.victim(), passive)) return false;
+        if (hit.victim().getRandom().nextDouble() >= passive.num("chance", 1)) return false;
+        double ratio = passive.num("ratio", 0);
         if (ratio >= 1) {
             hit.event().setCanceled(true);
             return true;
@@ -30,7 +30,7 @@ public final class DamageReduction implements PassiveEffect {
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        return p.flag("crouch_only") && !wearer.isCrouching();
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        return passive.flag("crouch_only") && !wearer.isCrouching();
     }
 }

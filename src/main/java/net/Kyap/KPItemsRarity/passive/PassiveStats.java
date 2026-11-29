@@ -16,8 +16,8 @@ public final class PassiveStats {
 
     /** Valeur d'une stat en fraction : 12 points de Force (%) -> 0,12. */
     public static double fraction(LivingEntity entity, String statId) {
-        StatDefinition sd = RarityData.stat(statId);
-        double scale = sd != null ? Math.abs(sd.scale) : 0.01;
+        StatDefinition statDefinition = RarityData.stat(statId);
+        double scale = statDefinition != null ? Math.abs(statDefinition.scale) : 0.01;
         return points(entity, statId) * scale;
     }
 }

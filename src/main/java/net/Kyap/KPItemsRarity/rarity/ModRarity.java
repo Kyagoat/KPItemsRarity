@@ -23,7 +23,7 @@ public enum ModRarity implements StringRepresentable {
     MYTHIC("mythic", 0xFF3333, 10);
 
     public static final Codec<ModRarity> CODEC = StringRepresentable.fromEnum(ModRarity::values);
-    public static final StreamCodec<ByteBuf, ModRarity> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[i], ModRarity::ordinal);
+    public static final StreamCodec<ByteBuf, ModRarity> STREAM_CODEC = ByteBufCodecs.idMapper(index -> values()[index], ModRarity::ordinal);
 
     private final String id;
     private final int particleColor;
@@ -99,7 +99,7 @@ public enum ModRarity implements StringRepresentable {
     }
 
     /** La plus haute des deux. */
-    public static ModRarity max(ModRarity a, ModRarity b) {
-        return a.ordinal() >= b.ordinal() ? a : b;
+    public static ModRarity max(ModRarity first, ModRarity second) {
+        return first.ordinal() >= second.ordinal() ? first : second;
     }
 }

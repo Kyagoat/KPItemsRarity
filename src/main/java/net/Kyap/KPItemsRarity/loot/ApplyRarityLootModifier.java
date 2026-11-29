@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class ApplyRarityLootModifier extends LootModifier {
     public static final MapCodec<ApplyRarityLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst)
-            .and(Codec.STRING.listOf().optionalFieldOf("table_prefixes", List.of()).forGetter(m -> m.tablePrefixes))
+            .and(Codec.STRING.listOf().optionalFieldOf("table_prefixes", List.of()).forGetter(modifier -> modifier.tablePrefixes))
             .apply(inst, ApplyRarityLootModifier::new));
 
     private final List<String> tablePrefixes;

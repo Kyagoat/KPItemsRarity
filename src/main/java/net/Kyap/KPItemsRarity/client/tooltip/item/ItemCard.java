@@ -47,7 +47,7 @@ final class ItemCard {
     private static final int WELL = 0x6FD8E8;
 
     private final ItemStack stack;
-    @Nullable private final ItemDefinition def;
+    @Nullable private final ItemDefinition definition;
     @Nullable private final ItemStats stats;
     /** Équipement du mod (il a une définition ou des jets) ; sinon un objet simple, qui a une description. */
     private final boolean gear;
@@ -57,9 +57,9 @@ final class ItemCard {
     private ItemCard(ItemStack stack, Font font) {
         this.stack = stack;
         this.font = font;
-        this.def = RarityData.itemDef(stack);
+        this.definition = RarityData.itemDef(stack);
         this.stats = stack.get(ModDataComponents.STATS);
-        this.gear = def != null || stats != null;
+        this.gear = definition != null || stats != null;
     }
 
     /**
@@ -77,7 +77,7 @@ final class ItemCard {
         // La description redit déjà les lignes vanilla (effets d'une potion...) : on ne les répète pas.
         boolean vanillaRepeated = description != null && description.coversVanillaLines();
 
-        StatRows.add(body, stack, def, stats, font);
+        StatRows.add(body, stack, definition, stats, font);
         addFood();
         if (!vanillaRepeated) body.addAll(foreign.statLines());
         addGauges(foreign.gauges());
@@ -86,8 +86,8 @@ final class ItemCard {
         addWell();
         addEnchantments(enchantments);
         addSet();
-        PassiveRows.addConditions(body, def);
-        PassiveRows.addPassives(body, def);
+        PassiveRows.addConditions(body, definition);
+        PassiveRows.addPassives(body, definition);
         List<Component> foreignTexts = vanillaRepeated ? List.of() : foreign.texts();
         List<String> keys = foreign.keys();
         List<Component> createSummary = CreateCompat.description(stack);
@@ -102,7 +102,7 @@ final class ItemCard {
         addBottomText(foreignTexts, description, foreignKeys(keys, foreign.hold()));
 
         ModRarity rarity = ItemRarity.of(stack);
-        return new Card(new ItemHeader(stack, def, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
+        return new Card(new ItemHeader(stack, definition, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
     }
 
     @Nullable
@@ -164,10 +164,10 @@ final class ItemCard {
 
     /** "Panoplie X ◆◆◇◇◇                    [Alt]" : la touche ouvre la carte de la panoplie, au bout de sa ligne. */
     private void addSet() {
-        if (def == null || !def.hasSet()) return;
-        SetDefinition set = RarityData.set(def.set);
+        if (definition == null || !definition.hasSet()) return;
+        SetDefinition set = RarityData.set(definition.set);
         if (set == null) return;
-        int tier = SetLayout.of(def.set).tier();
+        int tier = SetLayout.of(definition.set).tier();
         Component left = set.name().withStyle(style -> style.withColor(Palette.tier(tier))).append(" ").append(Texts.tierPips(tier));
         Component key = Component.translatable("tooltip.kpitemsrarity.rpg.set_hint", Texts.shortKey(ShareKey.SET_DETAILS.getTranslatedKeyMessage()))
                 .withStyle(style -> style.withColor(Palette.KEY));
@@ -220,7 +220,7 @@ final class ItemCard {
     private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description description, @Nullable Elem.Keys keys) {
         List<Component> texts = new ArrayList<>(foreignTexts);
         if (gear) {
-            Component lore = LoreText.item(stack, def);
+            Component lore = LoreText.item(stack, definition);
             if (lore != null) texts.add(lore);
         } else if (description != null && !(description.automatic() && !texts.isEmpty())) {
             texts.addAll(description.lines());

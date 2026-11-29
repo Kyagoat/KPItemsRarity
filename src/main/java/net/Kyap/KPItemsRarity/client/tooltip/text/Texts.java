@@ -14,8 +14,8 @@ public final class Texts {
     private static final Pattern KEY_SIDE = Pattern.compile("(?i)\\b(left|right|gauche|droite?)\\b");
 
     /** "3" pour 3.0, "1.5" sinon (une décimale au plus). */
-    public static String number(double v) {
-        return Math.abs(v - Math.rint(v)) < 0.05 ? String.valueOf((long) Math.rint(v)) : String.format(Locale.ROOT, "%.1f", v);
+    public static String number(double value) {
+        return Math.abs(value - Math.rint(value)) < 0.05 ? String.valueOf((long) Math.rint(value)) : String.format(Locale.ROOT, "%.1f", value);
     }
 
     /** "Left Alt" -> "Alt", "Alt gauche" -> "Alt" : plus court dans une fenêtre. */

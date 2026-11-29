@@ -16,15 +16,15 @@ public final class Repel implements PassiveEffect {
     }
 
     @Override
-    public boolean onDefend(Defense hit, PassiveDefinition p) {
+    public boolean onDefend(Defense hit, PassiveDefinition passive) {
         Player victim = hit.victim();
         if (!hit.melee() || !(hit.source().getEntity() instanceof LivingEntity attacker) || attacker == victim) return false;
-        attacker.knockback(p.num("strength", 0.8), victim.getX() - attacker.getX(), victim.getZ() - attacker.getZ());
+        attacker.knockback(passive.num("strength", 0.8), victim.getX() - attacker.getX(), victim.getZ() - attacker.getZ());
         return true; // une seule repousse par coup
     }
 
     @Override
-    public boolean onFall(Fall fall, PassiveDefinition p) {
-        return p.num("min_fall", -1) >= 0 && FallBounce.bounce(fall, p);
+    public boolean onFall(Fall fall, PassiveDefinition passive) {
+        return passive.num("min_fall", -1) >= 0 && FallBounce.bounce(fall, passive);
     }
 }

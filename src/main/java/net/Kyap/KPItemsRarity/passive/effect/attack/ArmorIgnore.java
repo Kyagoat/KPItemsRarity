@@ -38,19 +38,19 @@ public final class ArmorIgnore implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
+    public void onAttack(Attack hit, PassiveDefinition passive) {
         if (!hit.melee() && !hit.projectile()) return;
-        if (!holdsWeapon(hit.attacker(), p.str("weapon", ""))) return;
+        if (!holdsWeapon(hit.attacker(), passive.str("weapon", ""))) return;
         boolean crit = CritTracker.critNow(hit.attacker());
         double ignore = 0;
-        if (!p.flag("crit_only") || crit) {
-            ignore += p.num("flat", 0);
-            double per = p.num("per", 0);
-            if (per > 0) ignore += Math.floor(PassiveStats.points(hit.attacker(), p.str("stat", "strength")) / per);
+        if (!passive.flag("crit_only") || crit) {
+            ignore += passive.num("flat", 0);
+            double per = passive.num("per", 0);
+            if (per > 0) ignore += Math.floor(PassiveStats.points(hit.attacker(), passive.str("stat", "strength")) / per);
         }
-        int nth = (int) p.num("every_nth", 0);
+        int nth = (int) passive.num("every_nth", 0);
         if (nth > 0 && nthHit(hit.attacker(), hit.target(), nth)) ignore = ALL_ARMOR;
-        if (p.flag("falling") && hit.melee() && hit.attacker().fallDistance > FALL_SMASH) ignore = ALL_ARMOR;
+        if (passive.flag("falling") && hit.melee() && hit.attacker().fallDistance > FALL_SMASH) ignore = ALL_ARMOR;
         if (ignore > 0) ignoreArmor(hit, ignore);
     }
 
@@ -62,7 +62,7 @@ public final class ArmorIgnore implements PassiveEffect {
 
     /** Compte les coups d'affilée sur la cible ; true au n-ième (et le compte repart). */
     private boolean nthHit(LivingEntity attacker, LivingEntity target, int nth) {
-        Streak streak = streaks.computeIfAbsent(attacker, k -> new Streak());
+        Streak streak = streaks.computeIfAbsent(attacker, key -> new Streak());
         if (streak.targetId != target.getId()) {
             streak.targetId = target.getId();
             streak.hits = 0;

@@ -16,9 +16,9 @@ public final class StatConversion implements PassiveEffect {
     }
 
     @Override
-    public void onRefresh(Refresh refresh, PassiveDefinition p) {
-        double per = Math.max(1e-6, p.num("per", 10));
-        double steps = Math.floor(PassiveStats.points(refresh.player(), p.str("from", "agility")) / per);
-        if (steps > 0) refresh.addStat().accept(p.str("to", "range"), steps * p.num("amount", 1));
+    public void onRefresh(Refresh refresh, PassiveDefinition passive) {
+        double per = Math.max(1e-6, passive.num("per", 10));
+        double steps = Math.floor(PassiveStats.points(refresh.player(), passive.str("from", "agility")) / per);
+        if (steps > 0) refresh.addStat().accept(passive.str("to", "range"), steps * passive.num("amount", 1));
     }
 }

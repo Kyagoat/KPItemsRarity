@@ -28,9 +28,9 @@ public final class Conditions {
             "max_healing", entity -> entity.getAttributeValue(ModAttributes.HEALING_RECEIVED) * 100.0);
 
     /** Le porteur remplit-il toutes les conditions de l'objet ? (Vrai pour un objet sans condition.) */
-    public static boolean met(LivingEntity entity, @Nullable ItemDefinition def) {
-        if (def == null) return true;
-        for (Map.Entry<String, Double> condition : def.conditions.entrySet()) {
+    public static boolean met(LivingEntity entity, @Nullable ItemDefinition definition) {
+        if (definition == null) return true;
+        for (Map.Entry<String, Double> condition : definition.conditions.entrySet()) {
             if (!met(entity, condition.getKey(), condition.getValue())) return false;
         }
         return true;

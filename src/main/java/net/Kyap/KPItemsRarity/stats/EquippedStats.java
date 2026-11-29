@@ -24,15 +24,15 @@ public final class EquippedStats {
     public static Map<String, Integer> countSetPieces(LivingEntity entity) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (ItemStack stack : GearSlots.wornGear(entity)) {
-            ItemDefinition def = RarityData.itemDef(stack);
-            if (def != null && def.hasSet() && Conditions.met(entity, def)) counts.merge(def.set, 1, Integer::sum);
+            ItemDefinition definition = RarityData.itemDef(stack);
+            if (definition != null && definition.hasSet() && Conditions.met(entity, definition)) counts.merge(definition.set, 1, Integer::sum);
         }
         // Parures : un même objet ne compte qu'une fois (deux anneaux identiques = une pièce).
         Set<Item> seen = new HashSet<>();
         for (ItemStack stack : GearSlots.wornAccessories(entity)) {
-            ItemDefinition def = RarityData.itemDef(stack);
-            if (def == null || !def.hasSet() || !Conditions.met(entity, def) || !seen.add(stack.getItem())) continue;
-            counts.merge(def.set, 1, Integer::sum);
+            ItemDefinition definition = RarityData.itemDef(stack);
+            if (definition == null || !definition.hasSet() || !Conditions.met(entity, definition) || !seen.add(stack.getItem())) continue;
+            counts.merge(definition.set, 1, Integer::sum);
         }
         return counts;
     }

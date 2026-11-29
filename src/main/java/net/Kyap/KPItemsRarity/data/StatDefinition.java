@@ -76,7 +76,7 @@ public class StatDefinition {
     private static int parseRgb(String hex) {
         try {
             return Integer.parseInt(hex.replace("#", ""), 16) & 0xFFFFFF;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException exception) {
             return 0xFFFFFF;
         }
     }

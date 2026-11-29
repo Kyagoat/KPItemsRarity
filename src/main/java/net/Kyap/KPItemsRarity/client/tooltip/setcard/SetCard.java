@@ -94,8 +94,8 @@ public final class SetCard {
 
     @Nullable
     private static String setOf(ItemStack stack) {
-        ItemDefinition def = RarityData.itemDef(stack);
-        return def != null && def.hasSet() && RarityData.set(def.set) != null ? def.set : null;
+        ItemDefinition definition = RarityData.itemDef(stack);
+        return definition != null && definition.hasSet() && RarityData.set(definition.set) != null ? definition.set : null;
     }
 
     // ---------------------------------------------------------------- Événements
@@ -108,10 +108,10 @@ public final class SetCard {
             openSet = null;
             return;
         }
-        GuiGraphics g = event.getGuiGraphics();
+        GuiGraphics graphics = event.getGuiGraphics();
         String setId = openSet;
-        SHOWN.render(g, Minecraft.getInstance().font, setId, () -> card(setId, set), anchorX, anchorY, Z);
-        if (content != null) hoverPiece(g, event.getMouseX(), event.getMouseY(), content.worn);
+        SHOWN.render(graphics, Minecraft.getInstance().font, setId, () -> card(setId, set), anchorX, anchorY, Z);
+        if (content != null) hoverPiece(graphics, event.getMouseX(), event.getMouseY(), content.worn);
     }
 
     private static Card card(String setId, SetDefinition set) {
@@ -153,14 +153,14 @@ public final class SetCard {
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, int left, int right, int top) {
+        public void draw(GuiGraphics graphics, Font font, int left, int right, int top) {
             int y = top + PAD;
-            g.drawString(font, content.title, left, y, 0xFFFFFF, true);
-            g.drawString(font, content.count, right - font.width(content.count), y, content.wornCount > 0 ? Palette.POSITIVE : Palette.TEXT_DIM, true);
-            g.drawString(font, content.subtitle, left, y + 11, Palette.TEXT_DIM, true);
+            graphics.drawString(font, content.title, left, y, 0xFFFFFF, true);
+            graphics.drawString(font, content.count, right - font.width(content.count), y, content.wornCount > 0 ? Palette.POSITIVE : Palette.TEXT_DIM, true);
+            graphics.drawString(font, content.subtitle, left, y + 11, Palette.TEXT_DIM, true);
             Component pips = Texts.tierPips(content.tier);
-            g.drawString(font, pips, right - font.width(pips), y + 11, 0xFFFFFF, true);
-            drawSlots(g, content, left, right, y + SLOTS_TOP);
+            graphics.drawString(font, pips, right - font.width(pips), y + 11, 0xFFFFFF, true);
+            drawSlots(graphics, content, left, right, y + SLOTS_TOP);
         }
     }
 
@@ -170,16 +170,16 @@ public final class SetCard {
      * Une case par emplacement. Les pièces "au choix" (épée / hache...) partagent une case qui les fait
      * défiler, avec un petit point par pièce en bas : la pièce affichée en clair, celle portée en vert.
      */
-    private static void drawSlots(GuiGraphics g, SetCardContent card, int left, int right, int y) {
+    private static void drawSlots(GuiGraphics graphics, SetCardContent card, int left, int right, int y) {
         pieceSlots.clear();
         int x = left;
         for (List<SetLayout.Piece> group : card.slots) {
             if (x + SLOT > right + 2) break;
             SetLayout.Piece shown = cyclingPiece(group);
             boolean slotFilled = group.stream().anyMatch(piece -> card.worn.contains(piece.id()));
-            drawSlotFrame(g, x, y, slotFilled, card.accent);
-            g.renderFakeItem(shown.stack(), x + 1, y + 1);
-            drawSlotOverlay(g, group, shown, card, x, y, slotFilled);
+            drawSlotFrame(graphics, x, y, slotFilled, card.accent);
+            graphics.renderFakeItem(shown.stack(), x + 1, y + 1);
+            drawSlotOverlay(graphics, group, shown, card, x, y, slotFilled);
             pieceSlots.add(new PieceSlot(shown, x, y));
             x += SLOT;
         }
@@ -192,62 +192,62 @@ public final class SetCard {
     }
 
     /** Fond et contour de la case, à la couleur de la panoplie si une de ses pièces est portée. */
-    private static void drawSlotFrame(GuiGraphics g, int x, int y, boolean filled, int accent) {
-        if (filled) RpgFrame.box(g, x, y, BOX, BOX, accent, 1f);
-        else RpgFrame.box(g, x, y, BOX, BOX, Palette.TEXT_FAINT, 0.65f);
+    private static void drawSlotFrame(GuiGraphics graphics, int x, int y, boolean filled, int accent) {
+        if (filled) RpgFrame.box(graphics, x, y, BOX, BOX, accent, 1f);
+        else RpgFrame.box(graphics, x, y, BOX, BOX, Palette.TEXT_FAINT, 0.65f);
     }
 
     /** Voile sur une pièce pas portée (plus léger si une autre pièce au choix l'est), puis les points de choix. */
-    private static void drawSlotOverlay(GuiGraphics g, List<SetLayout.Piece> group, SetLayout.Piece shown, SetCardContent card,
+    private static void drawSlotOverlay(GuiGraphics graphics, List<SetLayout.Piece> group, SetLayout.Piece shown, SetCardContent card,
                                         int x, int y, boolean slotFilled) {
-        g.pose().pushPose();
-        g.pose().translate(0, 0, 200);
-        if (!card.worn.contains(shown.id())) g.fill(x + 1, y + 1, x + BOX - 1, y + BOX - 1, slotFilled ? DIM_OTHER_CHOICE : DIM_MISSING);
-        if (group.size() > 1) drawChoiceDots(g, group, shown, card.worn, card.accent, x, y);
-        g.pose().popPose();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 200);
+        if (!card.worn.contains(shown.id())) graphics.fill(x + 1, y + 1, x + BOX - 1, y + BOX - 1, slotFilled ? DIM_OTHER_CHOICE : DIM_MISSING);
+        if (group.size() > 1) drawChoiceDots(graphics, group, shown, card.worn, card.accent, x, y);
+        graphics.pose().popPose();
     }
 
     /** Un point de 2 px par pièce au choix : couleur de la panoplie pour celle affichée, vert pour celle portée. */
-    private static void drawChoiceDots(GuiGraphics g, List<SetLayout.Piece> group, SetLayout.Piece shown, Set<String> worn, int accent, int x, int y) {
+    private static void drawChoiceDots(GuiGraphics graphics, List<SetLayout.Piece> group, SetLayout.Piece shown, Set<String> worn, int accent, int x, int y) {
         int dotsW = group.size() * 3 - 1;
         int dx = x + (BOX - dotsW) / 2, dy = y + BOX - 4;
-        g.fill(dx - 1, dy - 1, dx + dotsW + 1, dy + 3, DOTS_BG);
+        graphics.fill(dx - 1, dy - 1, dx + dotsW + 1, dy + 3, DOTS_BG);
         for (SetLayout.Piece piece : group) {
             int color = piece == shown ? Palette.argb(accent, 0xFF)
                     : worn.contains(piece.id()) ? Palette.argb(Palette.POSITIVE, 0xC0)
                     : Palette.argb(Palette.TEXT_FAINT, 0xA0);
-            g.fill(dx, dy, dx + 2, dy + 2, color);
+            graphics.fill(dx, dy, dx + 2, dy + 2, color);
             dx += 3;
         }
     }
 
     /** Petite infobulle sur la case survolée : nom de la pièce, type, portée ou non, pièces au choix. */
-    private static void hoverPiece(GuiGraphics g, int mouseX, int mouseY, Set<String> worn) {
+    private static void hoverPiece(GuiGraphics graphics, int mouseX, int mouseY, Set<String> worn) {
         for (PieceSlot slot : pieceSlots) {
             if (!slot.contains(mouseX, mouseY)) continue;
-            drawPieceTooltip(g, slot.shown(), worn.contains(slot.shown().id()), mouseX, mouseY);
+            drawPieceTooltip(graphics, slot.shown(), worn.contains(slot.shown().id()), mouseX, mouseY);
             return;
         }
     }
 
-    private static void drawPieceTooltip(GuiGraphics g, SetLayout.Piece piece, boolean worn, int mouseX, int mouseY) {
+    private static void drawPieceTooltip(GuiGraphics graphics, SetLayout.Piece piece, boolean worn, int mouseX, int mouseY) {
         Font font = Minecraft.getInstance().font;
-        Component name = piece.stack().getHoverName().copy().withStyle(s -> s.withColor(Palette.TEXT));
+        Component name = piece.stack().getHoverName().copy().withStyle(style -> style.withColor(Palette.TEXT));
         Component type = ItemTypes.typeName(piece.stack());
         Component state = Component.translatable(worn ? "setcard.kpitemsrarity.worn" : "setcard.kpitemsrarity.missing");
         List<SetLayout.Piece> others = openSet != null ? SetLayout.of(openSet).alternatives(piece.id()) : List.of();
         Component choice = others.isEmpty() ? null : Component.translatable("tooltip.kpitemsrarity.rpg.set_choice", SetLayout.names(others));
 
-        int w = Math.max(Math.max(font.width(name), font.width(type) + 10 + font.width(state)), choice == null ? 0 : font.width(choice)) + 12;
-        int h = choice == null ? 28 : 39;
-        int x = Math.min(mouseX + 10, g.guiWidth() - w - 4), y = Math.max(4, mouseY - h - 4);
-        g.pose().pushPose();
-        g.pose().translate(0, 0, PIECE_Z);
-        RpgFrame.draw(g, x, y, w, h, 0, FrameStyle.plain(worn ? Palette.POSITIVE : Palette.TEXT_DIM));
-        g.drawString(font, name, x + 6, y + 5, 0xFFFFFF, true);
-        g.drawString(font, type, x + 6, y + 16, Palette.TEXT_DIM, true);
-        g.drawString(font, state, x + w - 6 - font.width(state), y + 16, worn ? Palette.POSITIVE : Palette.TEXT_FAINT, true);
-        if (choice != null) g.drawString(font, choice, x + 6, y + 27, Palette.TEXT_DIM, true);
-        g.pose().popPose();
+        int width = Math.max(Math.max(font.width(name), font.width(type) + 10 + font.width(state)), choice == null ? 0 : font.width(choice)) + 12;
+        int height = choice == null ? 28 : 39;
+        int x = Math.min(mouseX + 10, graphics.guiWidth() - width - 4), y = Math.max(4, mouseY - height - 4);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, PIECE_Z);
+        RpgFrame.draw(graphics, x, y, width, height, 0, FrameStyle.plain(worn ? Palette.POSITIVE : Palette.TEXT_DIM));
+        graphics.drawString(font, name, x + 6, y + 5, 0xFFFFFF, true);
+        graphics.drawString(font, type, x + 6, y + 16, Palette.TEXT_DIM, true);
+        graphics.drawString(font, state, x + width - 6 - font.width(state), y + 16, worn ? Palette.POSITIVE : Palette.TEXT_FAINT, true);
+        if (choice != null) graphics.drawString(font, choice, x + 6, y + 27, Palette.TEXT_DIM, true);
+        graphics.pose().popPose();
     }
 }

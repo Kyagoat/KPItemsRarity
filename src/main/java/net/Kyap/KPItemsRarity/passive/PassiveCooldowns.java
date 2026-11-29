@@ -22,15 +22,15 @@ public final class PassiveCooldowns {
     private static final Map<String, Long> CLIENT = new ConcurrentHashMap<>();
 
     /** Le passif est-il prêt ? S'il l'est et a une recharge, on la lance (et on prévient le joueur). */
-    public static boolean ready(LivingEntity entity, PassiveDefinition p) {
-        if (p.cooldown <= 0) return true;
+    public static boolean ready(LivingEntity entity, PassiveDefinition passive) {
+        if (passive.cooldown <= 0) return true;
         long now = entity.level().getGameTime();
-        Map<String, Long> map = SERVER.computeIfAbsent(entity.getUUID(), k -> new HashMap<>());
-        Long until = map.get(p.id);
+        Map<String, Long> map = SERVER.computeIfAbsent(entity.getUUID(), key -> new HashMap<>());
+        Long until = map.get(passive.id);
         if (until != null && until > now) return false;
-        int ticks = (int) Math.round(p.cooldown * 20);
-        map.put(p.id, now + ticks);
-        if (entity instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new PassiveCooldownPayload(p.id, ticks));
+        int ticks = (int) Math.round(passive.cooldown * 20);
+        map.put(passive.id, now + ticks);
+        if (entity instanceof ServerPlayer serverPlayer) PacketDistributor.sendToPlayer(serverPlayer, new PassiveCooldownPayload(passive.id, ticks));
         return true;
     }
 

@@ -32,19 +32,19 @@ public final class ItemRarity {
     public static ModRarity of(ItemStack stack) {
         ModRarity rolled = stack.get(ModDataComponents.RARITY);
         if (rolled != null) return rolled;
-        ItemDefinition def = RarityData.itemDef(stack);
-        if (def != null) return def.minimumRarity(); // pas encore tiré (menu créatif, JEI)
+        ItemDefinition definition = RarityData.itemDef(stack);
+        if (definition != null) return definition.minimumRarity(); // pas encore tiré (menu créatif, JEI)
         return ModRarity.fromVanilla(stack.getRarity()); // kp_rarity compris : voir ItemStackMixin
     }
 
     /** La rareté que méritent ces jets, au moins celle de la définition. */
-    public static ModRarity rolled(ItemDefinition def, ItemStats stats) {
+    public static ModRarity rolled(ItemDefinition definition, ItemStats stats) {
         ModRarity fromRoll = switch (stats.upgrades()) {
-            case 0 -> byQuality(quality(def, stats));
+            case 0 -> byQuality(quality(definition, stats));
             case 1 -> ModRarity.LEGENDARY;
             default -> ModRarity.MYTHIC;
         };
-        return ModRarity.max(fromRoll, def.minimumRarity());
+        return ModRarity.max(fromRoll, definition.minimumRarity());
     }
 
     private static ModRarity byQuality(float quality) {
@@ -57,20 +57,20 @@ public final class ItemRarity {
     /** Qualité des jets de l'objet, de 0 à 1 (1 = jet parfait) ; 0 s'il n'est pas tiré. */
     public static float quality(ItemStack stack) {
         ItemStats stats = ItemRolls.stats(stack);
-        ItemDefinition def = RarityData.itemDef(stack);
-        return stats == null || def == null ? 0f : quality(def, stats);
+        ItemDefinition definition = RarityData.itemDef(stack);
+        return stats == null || definition == null ? 0f : quality(definition, stats);
     }
 
     /**
      * La moyenne de la position de chaque ligne dans sa fourchette, sans la ligne de base (Dégâts).
      * Un malus (fourchette négative) compte de la même façon : plus proche de 0 = meilleur.
      */
-    public static float quality(ItemDefinition def, ItemStats stats) {
+    public static float quality(ItemDefinition definition, ItemStats stats) {
         float total = 0;
         int count = 0;
         for (String statId : stats.lines().keySet()) {
             StatDefinition stat = RarityData.stat(statId);
-            RollRange range = ItemRolls.range(def, statId, stats.upgrades());
+            RollRange range = ItemRolls.range(definition, statId, stats.upgrades());
             if (range == null || stat != null && stat.base) continue;
             total += range.position(stats.get(statId));
             count++;

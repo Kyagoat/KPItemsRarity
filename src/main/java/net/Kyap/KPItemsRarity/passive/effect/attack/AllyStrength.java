@@ -11,7 +11,7 @@ public final class AllyStrength implements PassiveEffect {
     }
 
     @Override
-    public void onAllyAttack(Attack hit, PassiveDefinition p) {
-        hit.multiply(1 + p.num("bonus", 0.1));
+    public void onAllyAttack(Attack hit, PassiveDefinition passive) {
+        hit.multiply(1 + passive.num("bonus", 0.1));
     }
 }

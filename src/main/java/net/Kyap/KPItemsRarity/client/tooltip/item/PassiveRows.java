@@ -36,11 +36,11 @@ public final class PassiveRows {
     private static final int ACTIVE = 0xF2C14E, INACTIVE = 0x9A8A6A, COOLDOWN = 0xF0A040, WAITING = 0xE8D25A;
 
     /** "✔ Armure totale ≤ 8" en vert si le joueur remplit la condition, "✖ ..." en rouge sinon. */
-    static void addConditions(List<Elem> body, @Nullable ItemDefinition def) {
-        if (def == null || !def.hasConditions()) return;
+    static void addConditions(List<Elem> body, @Nullable ItemDefinition definition) {
+        if (definition == null || !definition.hasConditions()) return;
         Player player = Minecraft.getInstance().player;
         body.add(Elem.Gap.SECTION);
-        def.conditions.forEach((condition, limit) -> {
+        definition.conditions.forEach((condition, limit) -> {
             boolean met = player == null || Conditions.met(player, condition, limit);
             Component line = Component.literal(met ? "✔ " : "✖ ")
                     .append(Conditions.text(condition, limit))
@@ -50,12 +50,12 @@ public final class PassiveRows {
     }
 
     /** Les passifs de l'objet lui-même (ceux de sa panoplie sont dans la carte de panoplie). */
-    static void addPassives(List<Elem> body, @Nullable ItemDefinition def) {
-        if (def == null || def.passives.isEmpty()) return;
+    static void addPassives(List<Elem> body, @Nullable ItemDefinition definition) {
+        if (definition == null || definition.passives.isEmpty()) return;
         Player player = Minecraft.getInstance().player;
         Set<String> active = activeIds(player);
         List<Elem> boxes = new ArrayList<>();
-        for (String id : def.passives) {
+        for (String id : definition.passives) {
             Elem box = box(id, player, active);
             if (box != null) boxes.add(box);
         }

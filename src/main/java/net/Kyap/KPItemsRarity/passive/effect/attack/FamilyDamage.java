@@ -13,7 +13,7 @@ public final class FamilyDamage implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (hit.from(p.source(HitSource.ANY)) && Families.is(hit.target(), p.str("tag", ""))) hit.multiply(1 + p.num("ratio", 0));
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (hit.from(passive.source(HitSource.ANY)) && Families.is(hit.target(), passive.str("tag", ""))) hit.multiply(1 + passive.num("ratio", 0));
     }
 }

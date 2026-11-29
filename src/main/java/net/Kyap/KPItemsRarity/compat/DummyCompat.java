@@ -34,9 +34,9 @@ public final class DummyCompat {
         if (method == null) return;
         try {
             method.invoke(null, player, target, multiplier);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             onCrit = null; // version incompatible : on n'insiste pas
-            KPItemsRarity.LOGGER.warn("Dummmmmmy : impossible de signaler un tir critique au mannequin", e);
+            KPItemsRarity.LOGGER.warn("Dummmmmmy : impossible de signaler un tir critique au mannequin", exception);
         }
     }
 
@@ -47,7 +47,7 @@ public final class DummyCompat {
             if (ModList.get().isLoaded(MOD_ID)) {
                 try {
                     onCrit = Class.forName(EVENTS).getMethod("onEntityCriticalHit", Player.class, Entity.class, float.class);
-                } catch (ReflectiveOperationException e) {
+                } catch (ReflectiveOperationException exception) {
                     KPItemsRarity.LOGGER.warn("Dummmmmmy présent mais sans {}.onEntityCriticalHit : tirs critiques non signalés", EVENTS);
                 }
             }

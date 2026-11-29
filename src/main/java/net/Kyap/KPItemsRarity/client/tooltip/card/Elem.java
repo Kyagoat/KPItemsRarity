@@ -35,7 +35,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
     /** Largeur que le contenu demande à la fenêtre (0 : il s'adapte à la largeur). */
     int width(Font font);
 
-    void draw(GuiGraphics g, Font font, Area area, int y);
+    void draw(GuiGraphics graphics, Font font, Area area, int y);
 
     /**
      * Zone du corps : bords gauche et droit, largeur utile, place gardée à droite pour la barre de défilement
@@ -75,20 +75,20 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
 
         @Override
         public int width(Font font) {
-            int w = indent + font.width(left);
+            int width = indent + font.width(left);
             int rw = hint ? 0 : font.width(right);
-            return rw > 0 ? w + 12 + rw : w;
+            return rw > 0 ? width + 12 + rw : width;
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
             Component rt = right;
             int room = area.inner() - area.gutter();
             if (hint && font.width(left) + indent + 8 + font.width(rt) > room) rt = Component.empty();
             int rightW = font.width(rt);
             int leftMax = room - indent - (rightW > 0 ? rightW + 6 : 0);
-            g.drawString(font, RpgFrame.fit(font, left, leftMax), area.left() + indent, y, 0xFFFFFF, true);
-            if (rightW > 0) g.drawString(font, rt, area.textRight() - rightW, y, 0xFFFFFF, true);
+            graphics.drawString(font, RpgFrame.fit(font, left, leftMax), area.left() + indent, y, 0xFFFFFF, true);
+            if (rightW > 0) graphics.drawString(font, rt, area.textRight() - rightW, y, 0xFFFFFF, true);
         }
     }
 
@@ -105,8 +105,8 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
-            RpgFrame.sectionTitle(g, font, title, area.left(), y, area.inner(), color);
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
+            RpgFrame.sectionTitle(graphics, font, title, area.left(), y, area.inner(), color);
         }
     }
 
@@ -125,7 +125,7 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {}
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {}
     }
 
     /** Trait fin de séparation (avant le texte libre du bas). */
@@ -141,8 +141,8 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
-            RpgFrame.rule(g, area.left(), area.right(), y + 1, Palette.TEXT_FAINT, 1f);
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
+            RpgFrame.rule(graphics, area.left(), area.right(), y + 1, Palette.TEXT_FAINT, 1f);
         }
     }
 
@@ -183,11 +183,11 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
-            if (keys != null) keys.draw(g, font, area.textRight() - font.width(keys.text()), y);
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
+            if (keys != null) keys.draw(graphics, font, area.textRight() - font.width(keys.text()), y);
             for (int i = 0; i < paragraphs.size(); i++) {
                 for (FormattedCharSequence line : paragraphs.get(i).lines(font, area.wrapWidth(), reserve(font, i))) {
-                    g.drawString(font, line, area.left(), y, color, true);
+                    graphics.drawString(font, line, area.left(), y, color, true);
                     y += LINE_H;
                 }
             }
@@ -203,12 +203,12 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
      * @param progress remplissage, de 0 à 1 ; -1 sans maintien
      */
     public record Keys(Component text, int barWidth, float progress) {
-        void draw(GuiGraphics g, Font font, int x, int y) {
-            g.drawString(font, text, x, y, 0xFFFFFF, true);
+        void draw(GuiGraphics graphics, Font font, int x, int y) {
+            graphics.drawString(font, text, x, y, 0xFFFFFF, true);
             if (progress < 0) return;
             int under = y + 9;
-            g.fill(x, under, x + barWidth, under + 1, 0x60000000 | (Palette.KEY & 0xFFFFFF));
-            g.fill(x, under, x + Math.round(barWidth * progress), under + 1, 0xFF000000 | Palette.KEY_FILL);
+            graphics.fill(x, under, x + barWidth, under + 1, 0x60000000 | (Palette.KEY & 0xFFFFFF));
+            graphics.fill(x, under, x + Math.round(barWidth * progress), under + 1, 0xFF000000 | Palette.KEY_FILL);
         }
     }
 
@@ -231,24 +231,24 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
             int x = area.left(), textY = y + (items.isEmpty() ? 0 : 3);
-            g.drawString(font, value, x, textY, 0xFFFFFF, true);
+            graphics.drawString(font, value, x, textY, 0xFFFFFF, true);
             x += font.width(value) + 4;
             if (!items.isEmpty()) {
-                drawBox(g, items.get((int) ((Util.getMillis() / CYCLE_MS) % items.size())), x, y);
+                drawBox(graphics, items.get((int) ((Util.getMillis() / CYCLE_MS) % items.size())), x, y);
                 x += BOX + 3;
             }
-            g.drawString(font, name, x, textY, 0xFFFFFF, true);
+            graphics.drawString(font, name, x, textY, 0xFFFFFF, true);
         }
 
-        private void drawBox(GuiGraphics g, ItemStack item, int x, int y) {
-            RpgFrame.box(g, x, y, BOX, BOX, color, 1f);
-            g.pose().pushPose();
-            g.pose().translate(x + 1, y + 1, 0);
-            g.pose().scale(ICON / 16f, ICON / 16f, 1f);
-            g.renderFakeItem(item, 0, 0);
-            g.pose().popPose();
+        private void drawBox(GuiGraphics graphics, ItemStack item, int x, int y) {
+            RpgFrame.box(graphics, x, y, BOX, BOX, color, 1f);
+            graphics.pose().pushPose();
+            graphics.pose().translate(x + 1, y + 1, 0);
+            graphics.pose().scale(ICON / 16f, ICON / 16f, 1f);
+            graphics.renderFakeItem(item, 0, 0);
+            graphics.pose().popPose();
         }
     }
 
@@ -295,15 +295,15 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
             int x0 = area.left(), x1 = area.textRight(), y0 = y + 1, y1 = y + height(font, area.wrapWidth()) - BELOW;
-            RpgFrame.box(g, x0, y0, x1 - x0, y1 - y0, color, on ? 1f : 0.5f);
+            RpgFrame.box(graphics, x0, y0, x1 - x0, y1 - y0, color, on ? 1f : 0.5f);
             int textY = y0 + INSIDE_TOP;
-            g.drawString(font, name, x0 + PAD, textY, 0xFFFFFF, true);
-            g.drawString(font, state, x1 - PAD - font.width(state), textY, 0xFFFFFF, true);
+            graphics.drawString(font, name, x0 + PAD, textY, 0xFFFFFF, true);
+            graphics.drawString(font, state, x1 - PAD - font.width(state), textY, 0xFFFFFF, true);
             textY += NAME_H;
             for (FormattedCharSequence line : descriptionLines(font, area.wrapWidth())) {
-                g.drawString(font, line, x0 + PAD, textY, on ? 0xE8E8E8 : Palette.TEXT_DIM, true);
+                graphics.drawString(font, line, x0 + PAD, textY, on ? 0xE8E8E8 : Palette.TEXT_DIM, true);
                 textY += LINE_H;
             }
         }
@@ -322,8 +322,8 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         }
 
         @Override
-        public void draw(GuiGraphics g, Font font, Area area, int y) {
-            component.renderImage(font, area.left(), y + 1, g);
+        public void draw(GuiGraphics graphics, Font font, Area area, int y) {
+            component.renderImage(font, area.left(), y + 1, graphics);
         }
     }
 }

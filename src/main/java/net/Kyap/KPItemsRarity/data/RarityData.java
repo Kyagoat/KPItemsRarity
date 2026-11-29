@@ -159,8 +159,8 @@ public final class RarityData {
                 T definition = GSON.fromJson(json, type);
                 resolve.accept(definition, key);
                 out.put(idOf.apply(definition), definition);
-            } catch (Exception e) {
-                KPItemsRarity.LOGGER.error("KP Items Rarity : impossible de lire {} ({})", key, type.getSimpleName(), e);
+            } catch (Exception exception) {
+                KPItemsRarity.LOGGER.error("KP Items Rarity : impossible de lire {} ({})", key, type.getSimpleName(), exception);
             }
         });
         return out;
@@ -172,11 +172,11 @@ public final class RarityData {
      */
     private static Map<Item, ItemDefinition> byItem(Iterable<ItemDefinition> definitions) {
         Map<Item, ItemDefinition> byItem = new HashMap<>();
-        for (ItemDefinition def : definitions) {
-            for (String id : def.items) {
+        for (ItemDefinition definition : definitions) {
+            for (String id : definition.items) {
                 ResourceLocation key = ResourceLocation.tryParse(id);
                 Item item = key == null ? null : BuiltInRegistries.ITEM.getOptional(key).orElse(null);
-                if (item != null) byItem.merge(item, def, (old, candidate) -> candidate.hasSet() || !old.hasSet() ? candidate : old);
+                if (item != null) byItem.merge(item, definition, (old, candidate) -> candidate.hasSet() || !old.hasSet() ? candidate : old);
             }
         }
         return Map.copyOf(byItem);
@@ -184,8 +184,8 @@ public final class RarityData {
 
     private static Map<String, List<String>> setPieces(Iterable<ItemDefinition> definitions) {
         Map<String, List<String>> pieces = new HashMap<>();
-        for (ItemDefinition def : definitions) {
-            if (def.hasSet()) pieces.computeIfAbsent(def.set, set -> new ArrayList<>()).addAll(def.items);
+        for (ItemDefinition definition : definitions) {
+            if (definition.hasSet()) pieces.computeIfAbsent(definition.set, set -> new ArrayList<>()).addAll(definition.items);
         }
         Map<String, List<String>> frozen = new HashMap<>();
         pieces.forEach((set, items) -> frozen.put(set, List.copyOf(items)));

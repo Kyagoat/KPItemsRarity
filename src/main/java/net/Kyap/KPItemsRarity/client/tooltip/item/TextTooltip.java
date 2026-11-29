@@ -30,9 +30,9 @@ final class TextTooltip {
     private record Shown(String title) {}
 
     /** @return vrai si l'infobulle a été dessinée à notre façon */
-    static boolean draw(GuiGraphics g, Font font, List<ClientTooltipComponent> lines, int mouseX, int mouseY, int z) {
+    static boolean draw(GuiGraphics graphics, Font font, List<ClientTooltipComponent> lines, int mouseX, int mouseY, int z) {
         if (!ClientConfig.rpgTextTooltips()) return false;
-        SHOWN.render(g, font, new Shown(ForeignLines.title(lines)), ForeignLines.signature(lines), () -> card(lines), mouseX, mouseY, z);
+        SHOWN.render(graphics, font, new Shown(ForeignLines.title(lines)), ForeignLines.signature(lines), () -> card(lines), mouseX, mouseY, z);
         return true;
     }
 

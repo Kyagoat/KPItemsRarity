@@ -21,7 +21,7 @@ public record PassiveCooldownPayload(String passive, int ticks) implements Custo
         return TYPE;
     }
 
-    static void handle(PassiveCooldownPayload p, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> PassiveCooldowns.startClient(p.passive(), p.ticks()));
+    static void handle(PassiveCooldownPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> PassiveCooldowns.startClient(payload.passive(), payload.ticks()));
     }
 }

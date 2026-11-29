@@ -16,26 +16,26 @@ public final class CrouchGuard implements PassiveEffect {
     }
 
     @Override
-    public boolean onDefend(Defense hit, PassiveDefinition p) {
+    public boolean onDefend(Defense hit, PassiveDefinition passive) {
         Player victim = hit.victim();
         if (!victim.isCrouching()) return false;
-        if (p.flag("reflect_projectiles") && hit.projectile() && hit.source().getEntity() instanceof LivingEntity shooter && shooter != victim) {
+        if (passive.flag("reflect_projectiles") && hit.projectile() && hit.source().getEntity() instanceof LivingEntity shooter && shooter != victim) {
             float damage = hit.event().getAmount();
             hit.event().setCanceled(true);
             shooter.hurt(victim.damageSources().thorns(victim), damage);
             return true;
         }
-        hit.multiply(1 - p.num("ratio", 0.3));
+        hit.multiply(1 - passive.num("ratio", 0.3));
         return false;
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
+    public void onAttack(Attack hit, PassiveDefinition passive) {
         if (hit.attacker().isCrouching()) hit.event().setCanceled(true);
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
         return !wearer.isCrouching();
     }
 }

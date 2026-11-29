@@ -13,9 +13,9 @@ public final class BonusDamage implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!hit.from(p.source(HitSource.ANY))) return;
-        double bonus = p.num("ratio", 0) * PassiveStats.fraction(hit.attacker(), p.str("stat", "strength"));
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (!hit.from(passive.source(HitSource.ANY))) return;
+        double bonus = passive.num("ratio", 0) * PassiveStats.fraction(hit.attacker(), passive.str("stat", "strength"));
         if (bonus != 0) hit.multiply(1 + bonus);
     }
 }

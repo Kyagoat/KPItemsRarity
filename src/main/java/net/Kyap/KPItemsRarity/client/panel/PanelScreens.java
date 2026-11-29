@@ -51,8 +51,8 @@ final class PanelScreens {
     /** Le personnage dont la fiche est affichée : le joueur, ou celui d'un écran enregistré. */
     @Nullable
     static LivingEntity subject(Screen screen) {
-        Function<Screen, LivingEntity> f = EXTRA.get(screen.getClass());
-        return f != null ? f.apply(screen) : Minecraft.getInstance().player;
+        Function<Screen, LivingEntity> subjectOf = EXTRA.get(screen.getClass());
+        return subjectOf != null ? subjectOf.apply(screen) : Minecraft.getInstance().player;
     }
 
     /** x de la fiche (à droite de l'inventaire, sinon à gauche), ou NO_ROOM s'il n'y a pas la place. */

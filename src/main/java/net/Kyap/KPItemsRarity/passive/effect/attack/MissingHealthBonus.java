@@ -13,16 +13,16 @@ public final class MissingHealthBonus implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (!hit.from(p.source(HitSource.ANY))) return;
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (!hit.from(passive.source(HitSource.ANY))) return;
         Player attacker = hit.attacker();
         double missing = 1 - attacker.getHealth() / attacker.getMaxHealth();
-        if (missing > 0) hit.multiply(1 + missing * p.num("ratio", 1));
+        if (missing > 0) hit.multiply(1 + missing * passive.num("ratio", 1));
     }
 
     /** En pleine santé, il n'ajoute rien. */
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
         return wearer.getHealth() >= wearer.getMaxHealth();
     }
 }

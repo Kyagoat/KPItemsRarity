@@ -49,62 +49,62 @@ public final class ItemRolls {
      * Les lignes de base (Dégâts) et les malus ne bougent pas.
      */
     @Nullable
-    public static RollRange range(ItemDefinition def, String statId, int upgrades) {
-        RollRange r = def.range(statId);
-        if (r == null || upgrades <= 0) return r;
+    public static RollRange range(ItemDefinition definition, String statId, int upgrades) {
+        RollRange range = definition.range(statId);
+        if (range == null || upgrades <= 0) return range;
         StatDefinition stat = RarityData.stat(statId);
-        if ((stat != null && stat.base) || r.max() <= 0) return r;
-        for (int i = 0; i < upgrades; i++) r = r.upgraded();
-        return r;
+        if ((stat != null && stat.base) || range.max() <= 0) return range;
+        for (int i = 0; i < upgrades; i++) range = range.upgraded();
+        return range;
     }
 
     @Nullable
     public static RollRange range(ItemStack stack, String statId) {
-        ItemDefinition def = RarityData.itemDef(stack);
-        return def == null ? null : range(def, statId, upgrades(stack));
+        ItemDefinition definition = RarityData.itemDef(stack);
+        return definition == null ? null : range(definition, statId, upgrades(stack));
     }
 
     /** Donne ses jets à un objet qui n'en a pas encore (craft, drop, coffre, échange...). */
     public static void ensureRolled(ItemStack stack, RandomSource random) {
         if (stack.isEmpty()) return;
-        ItemDefinition def = RarityData.itemDef(stack);
-        if (def == null) return;
+        ItemDefinition definition = RarityData.itemDef(stack);
+        if (definition == null) return;
         ItemStats stats = stats(stack);
         // Déjà tiré ET à jour : rien à faire. Si la définition a changé de lignes (rééquilibrage, nouvelle
         // ligne Dégâts...), l'objet est retiré automatiquement, en gardant son exo et ses crans de rareté.
-        if (stats != null && stats.lines().keySet().equals(expectedLines(def))) {
+        if (stats != null && stats.lines().keySet().equals(expectedLines(definition))) {
             // Objets d'avant la rareté dynamique (ou définition rééquilibrée) : on recalcule la rareté.
-            ModRarity expected = ItemRarity.rolled(def, stats);
+            ModRarity expected = ItemRarity.rolled(definition, stats);
             if (stack.get(ModDataComponents.RARITY) != expected) stack.set(ModDataComponents.RARITY, expected);
             return;
         }
-        roll(stack, def, random);
+        roll(stack, definition, random);
     }
 
-    private static Set<String> expectedLines(ItemDefinition def) {
+    private static Set<String> expectedLines(ItemDefinition definition) {
         Set<String> keys = new HashSet<>();
-        for (String stat : def.stats.keySet()) if (RarityData.stat(stat) != null && def.range(stat) != null) keys.add(stat);
+        for (String stat : definition.stats.keySet()) if (RarityData.stat(stat) != null && definition.range(stat) != null) keys.add(stat);
         return keys;
     }
 
     /** (Re)tire toutes les lignes dans leurs fourchettes. Garde l'exo et les crans de rareté. */
-    public static void roll(ItemStack stack, ItemDefinition def, RandomSource random) {
+    public static void roll(ItemStack stack, ItemDefinition definition, RandomSource random) {
         int upgrades = upgrades(stack);
-        store(stack, def, lines(def, upgrades, r -> r.roll(random)), upgrades);
+        store(stack, definition, lines(definition, upgrades, rollRange -> rollRange.roll(random)), upgrades);
     }
 
     /** Met toutes les lignes au maximum (commande de test). */
-    public static void maxOut(ItemStack stack, ItemDefinition def) {
+    public static void maxOut(ItemStack stack, ItemDefinition definition) {
         int upgrades = upgrades(stack);
-        store(stack, def, lines(def, upgrades, RollRange::max), upgrades);
+        store(stack, definition, lines(definition, upgrades, RollRange::max), upgrades);
     }
 
     /** Une valeur par ligne de la définition, choisie dans sa fourchette. Stat d'un mod absent : pas de ligne. */
-    private static Map<String, Integer> lines(ItemDefinition def, int upgrades, ToIntFunction<RollRange> pick) {
+    private static Map<String, Integer> lines(ItemDefinition definition, int upgrades, ToIntFunction<RollRange> pick) {
         Map<String, Integer> lines = new LinkedHashMap<>();
-        def.stats.keySet().forEach(stat -> {
-            RollRange r = range(def, stat, upgrades);
-            if (r != null && RarityData.stat(stat) != null) lines.put(stat, pick.applyAsInt(r));
+        definition.stats.keySet().forEach(stat -> {
+            RollRange rollRange = range(definition, stat, upgrades);
+            if (rollRange != null && RarityData.stat(stat) != null) lines.put(stat, pick.applyAsInt(rollRange));
         });
         return lines;
     }
@@ -115,31 +115,31 @@ public final class ItemRolls {
      * @return false si l'objet est déjà au plafond (2 crans = Mythique).
      */
     public static boolean upgradeRarity(ItemStack stack, RandomSource random) {
-        ItemDefinition def = RarityData.itemDef(stack);
-        if (def == null) return false;
+        ItemDefinition definition = RarityData.itemDef(stack);
+        if (definition == null) return false;
         ensureRolled(stack, random);
         ItemStats stats = stats(stack);
         int upgrades = stats.upgrades();
         if (upgrades >= MAX_UPGRADES) return false;
         Map<String, Integer> lines = new LinkedHashMap<>(stats.lines());
-        for (String stat : def.stats.keySet()) {
-            RollRange r = range(def, stat, upgrades);
-            if (r == null || !lines.containsKey(stat)) continue;
-            StatDefinition sd = RarityData.stat(stat);
-            if (sd != null && sd.base) continue;
-            lines.put(stat, Math.max(lines.get(stat), r.max()));
+        for (String stat : definition.stats.keySet()) {
+            RollRange rollRange = range(definition, stat, upgrades);
+            if (rollRange == null || !lines.containsKey(stat)) continue;
+            StatDefinition statDefinition = RarityData.stat(stat);
+            if (statDefinition != null && statDefinition.base) continue;
+            lines.put(stat, Math.max(lines.get(stat), rollRange.max()));
         }
-        store(stack, def, lines, upgrades + 1);
+        store(stack, definition, lines, upgrades + 1);
         return true;
     }
 
     /** Remplace les jets d'un objet (forgemagie) et recalcule sa rareté. */
-    public static void setStats(ItemStack stack, ItemDefinition def, ItemStats stats) {
+    public static void setStats(ItemStack stack, ItemDefinition definition, ItemStats stats) {
         stack.set(ModDataComponents.STATS, stats);
-        stack.set(ModDataComponents.RARITY, ItemRarity.rolled(def, stats));
+        stack.set(ModDataComponents.RARITY, ItemRarity.rolled(definition, stats));
     }
 
-    private static void store(ItemStack stack, ItemDefinition def, Map<String, Integer> lines, int upgrades) {
+    private static void store(ItemStack stack, ItemDefinition definition, Map<String, Integer> lines, int upgrades) {
         ItemStats old = stack.get(ModDataComponents.STATS);
         ItemStats stats = new ItemStats(lines,
                 old != null ? old.exoStat() : "",
@@ -147,7 +147,7 @@ public final class ItemRolls {
                 upgrades,
                 old != null ? old.well() : 0);
         stack.set(ModDataComponents.STATS, stats);
-        stack.set(ModDataComponents.RARITY, ItemRarity.rolled(def, stats));
+        stack.set(ModDataComponents.RARITY, ItemRarity.rolled(definition, stats));
         stack.remove(ModDataComponents.LEGACY_EFFECTS);
     }
 }

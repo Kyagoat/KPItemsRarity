@@ -26,7 +26,7 @@ public final class BetterCombatCompat {
         if (rangeForItem == null) return -1;
         try {
             return (double) rangeForItem.invoke(null, player, player.getMainHandItem());
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             return -1;
         }
     }

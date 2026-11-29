@@ -11,10 +11,10 @@ public final class DistanceBonus implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
+    public void onAttack(Attack hit, PassiveDefinition passive) {
         if (!hit.projectile()) return;
-        double over = hit.attacker().distanceTo(hit.target()) - p.num("min_distance", 10);
+        double over = hit.attacker().distanceTo(hit.target()) - passive.num("min_distance", 10);
         if (over <= 0) return;
-        hit.multiply(1 + Math.min(p.num("max", 0.3), over * p.num("per_block", 0.02)));
+        hit.multiply(1 + Math.min(passive.num("max", 0.3), over * passive.num("per_block", 0.02)));
     }
 }

@@ -20,17 +20,17 @@ public final class CritExplosion implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
+    public void onAttack(Attack hit, PassiveDefinition passive) {
         Player attacker = hit.attacker();
-        if (!hit.from(p.source(HitSource.MELEE)) || !CritTracker.critNow(attacker) || isWaiting(attacker, p) || !PassiveCooldowns.ready(attacker, p)) return;
+        if (!hit.from(passive.source(HitSource.MELEE)) || !CritTracker.critNow(attacker) || isWaiting(attacker, passive) || !PassiveCooldowns.ready(attacker, passive)) return;
         LivingEntity target = hit.target();
         attacker.level().explode(attacker, target.getX(), target.getY(0.5), target.getZ(),
-                (float) p.num("radius", 2.5), Level.ExplosionInteraction.NONE);
+                (float) passive.num("radius", 2.5), Level.ExplosionInteraction.NONE);
     }
 
     /** N'agit que sous max_health PV. */
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        return wearer.getHealth() > p.num("max_health", 2.0);
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        return wearer.getHealth() > passive.num("max_health", 2.0);
     }
 }

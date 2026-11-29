@@ -19,16 +19,16 @@ public final class ChargedStrike implements PassiveEffect {
     }
 
     @Override
-    public void onSwing(Swing swing, PassiveDefinition p) {
+    public void onSwing(Swing swing, PassiveDefinition passive) {
         Player attacker = swing.attacker();
         long now = attacker.level().getGameTime();
         Long before = last.put(attacker, now);
-        if (before == null || now - before >= p.num("idle", 2) * 20) CritTracker.forceNext(attacker);
+        if (before == null || now - before >= passive.num("idle", 2) * 20) CritTracker.forceNext(attacker);
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
         Long before = last.get(wearer);
-        return before != null && wearer.level().getGameTime() - before < p.num("idle", 2) * 20;
+        return before != null && wearer.level().getGameTime() - before < passive.num("idle", 2) * 20;
     }
 }

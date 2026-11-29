@@ -41,8 +41,8 @@ public final class GearSlots {
 
     /** Amulette, anneau ou relique : ses stats ne comptent que dans une case d'accessoire. */
     public static boolean isAccessory(ItemStack stack) {
-        ItemDefinition def = RarityData.itemDef(stack);
-        return def != null && def.slot != null && ACCESSORY_SLOTS.contains(def.slot);
+        ItemDefinition definition = RarityData.itemDef(stack);
+        return definition != null && definition.slot != null && ACCESSORY_SLOTS.contains(definition.slot);
     }
 
     /** L'objet est-il porté au bon endroit pour compter ? */

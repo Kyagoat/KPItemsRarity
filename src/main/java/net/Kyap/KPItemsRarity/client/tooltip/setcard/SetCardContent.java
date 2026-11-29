@@ -81,21 +81,21 @@ final class SetCardContent {
         var active = counts.floor(wornCount);
         Set<String> activePassives = PassiveRows.activeIds(player);
         boolean first = true;
-        for (int n : counts) {
-            boolean reached = n <= wornCount;
-            boolean isActive = active != null && active == n;
+        for (int count : counts) {
+            boolean reached = count <= wornCount;
+            boolean isActive = active != null && active == count;
             if (!first) body.add(Elem.Gap.SECTION);
             first = false;
             String mark = isActive ? "▸ " : reached ? "✔ " : "";
             int titleColor = isActive ? Palette.POSITIVE : reached ? Palette.TEXT_SOFT : Palette.TEXT_FAINT;
-            body.add(new Elem.Title(Component.literal(mark).append(Component.translatable("setcard.kpitemsrarity.pieces", n)), titleColor));
-            List<Map.Entry<String, Integer>> lines = new ArrayList<>(thresholds.getOrDefault(n, Map.of()).entrySet());
-            lines.sort(Comparator.comparingInt(b -> b.getValue() < 0 ? 1 : 0));
+            body.add(new Elem.Title(Component.literal(mark).append(Component.translatable("setcard.kpitemsrarity.pieces", count)), titleColor));
+            List<Map.Entry<String, Integer>> lines = new ArrayList<>(thresholds.getOrDefault(count, Map.of()).entrySet());
+            lines.sort(Comparator.comparingInt(bonus -> bonus.getValue() < 0 ? 1 : 0));
             for (Map.Entry<String, Integer> b : lines) {
                 StatDefinition stat = RarityData.stat(b.getKey());
                 if (stat != null) body.add(new Elem.Line(bonusText(stat, b.getValue(), reached)));
             }
-            for (String id : passiveTiers.getOrDefault(n, List.of())) {
+            for (String id : passiveTiers.getOrDefault(count, List.of())) {
                 Elem box = PassiveRows.box(id, player, activePassives);
                 if (box != null) body.add(box);
             }
@@ -105,8 +105,8 @@ final class SetCardContent {
     private static Component bonusText(StatDefinition stat, int value, boolean reached) {
         int valueColor = !reached ? Palette.TEXT_FAINT : value < 0 ? Palette.NEGATIVE : Palette.POSITIVE;
         int nameColor = reached ? Palette.TEXT_SOFT : Palette.TEXT_FAINT;
-        return Component.literal(stat.formatValue(value, true) + " ").withStyle(st -> st.withColor(valueColor))
-                .append(stat.name().withStyle(st -> st.withColor(nameColor)));
+        return Component.literal(stat.formatValue(value, true) + " ").withStyle(style -> style.withColor(valueColor))
+                .append(stat.name().withStyle(style -> style.withColor(nameColor)));
     }
 
     /** "Palier 2 · 5 pièces" (ou seulement le nombre de pièces si aucune n'a de définition). */
@@ -121,8 +121,8 @@ final class SetCardContent {
     static Set<String> wornIds(@Nullable Player player) {
         Set<String> worn = new HashSet<>();
         if (player == null) return worn;
-        for (ItemStack s : GearSlots.wornGear(player)) worn.add(ItemIds.of(s));
-        for (ItemStack s : GearSlots.wornAccessories(player)) worn.add(ItemIds.of(s));
+        for (ItemStack stack : GearSlots.wornGear(player)) worn.add(ItemIds.of(stack));
+        for (ItemStack stack : GearSlots.wornAccessories(player)) worn.add(ItemIds.of(stack));
         return worn;
     }
 }

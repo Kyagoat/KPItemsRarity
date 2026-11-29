@@ -12,12 +12,12 @@ public final class HealingInWater implements PassiveEffect {
     }
 
     @Override
-    public void onHeal(Heal heal, PassiveDefinition p) {
-        if (!isWaiting(heal.player(), p)) heal.event().setAmount((float) (heal.event().getAmount() * p.num("multiplier", 2)));
+    public void onHeal(Heal heal, PassiveDefinition passive) {
+        if (!isWaiting(heal.player(), passive)) heal.event().setAmount((float) (heal.event().getAmount() * passive.num("multiplier", 2)));
     }
 
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
         return !wearer.isInWater();
     }
 }

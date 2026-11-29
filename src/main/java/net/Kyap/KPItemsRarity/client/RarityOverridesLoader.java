@@ -36,9 +36,9 @@ public final class RarityOverridesLoader extends SimplePreparableReloadListener<
             try (Reader reader = resource.openAsReader()) {
                 JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
                 String rarity = json.get("rarity").getAsString();
-                for (JsonElement e : json.getAsJsonArray("items")) out.put(e.getAsString(), rarity);
-            } catch (Exception e) {
-                KPItemsRarity.LOGGER.warn("Fichier de rareté illisible : {} ({})", file, e.getMessage());
+                for (JsonElement element : json.getAsJsonArray("items")) out.put(element.getAsString(), rarity);
+            } catch (Exception exception) {
+                KPItemsRarity.LOGGER.warn("Fichier de rareté illisible : {} ({})", file, exception.getMessage());
             }
         }));
         return out;

@@ -21,9 +21,9 @@ public final class TargetStateBonus implements PassiveEffect {
     }
 
     @Override
-    public void onAttack(Attack hit, PassiveDefinition p) {
-        if (hit.from(p.source(HitSource.ANY)) && matches(hit.attacker(), hit.target(), p.str("state", ""))) {
-            hit.multiply(1 + p.num("bonus", 0));
+    public void onAttack(Attack hit, PassiveDefinition passive) {
+        if (hit.from(passive.source(HitSource.ANY)) && matches(hit.attacker(), hit.target(), passive.str("state", ""))) {
+            hit.multiply(1 + passive.num("bonus", 0));
         }
     }
 
@@ -31,7 +31,7 @@ public final class TargetStateBonus implements PassiveEffect {
         if (state.startsWith("below:")) {
             try {
                 return target.getHealth() <= target.getMaxHealth() * Double.parseDouble(state.substring(6));
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException exception) {
                 return false;
             }
         }

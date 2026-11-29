@@ -42,7 +42,7 @@ import java.util.Locale;
 final class StatRows {
     private StatRows() {}
 
-    private static final Comparator<Entry> ORDER = Comparator.comparingInt((Entry e) -> e.stat().order).thenComparing(e -> e.stat().id);
+    private static final Comparator<Entry> ORDER = Comparator.comparingInt((Entry entry) -> entry.stat().order).thenComparing(entry -> entry.stat().id);
 
     /**
      * Une ligne à écrire : la stat, sa valeur, et sa fourchette de jet (null si aucune).
@@ -50,15 +50,15 @@ final class StatRows {
      */
     private record Entry(StatDefinition stat, int value, @Nullable RollRange range, boolean possible) {}
 
-    static void add(List<Elem> body, ItemStack stack, @Nullable ItemDefinition def, @Nullable ItemStats stats, Font font) {
+    static void add(List<Elem> body, ItemStack stack, @Nullable ItemDefinition definition, @Nullable ItemStats stats, Font font) {
         List<Entry> entries = new ArrayList<>();
         List<Elem> unknown = new ArrayList<>();
-        if (stats != null) collectRolled(entries, unknown, def, stats);
-        else if (def != null) collectPossible(entries, def);
+        if (stats != null) collectRolled(entries, unknown, definition, stats);
+        else if (definition != null) collectPossible(entries, definition);
         List<Elem> otherAttributes = collectVanilla(entries, stack);
         entries.sort(ORDER);
 
-        for (Entry e : entries) body.add(line(e));
+        for (Entry entry : entries) body.add(line(entry));
         body.addAll(otherAttributes);
         body.addAll(unknown);
     }
@@ -66,21 +66,21 @@ final class StatRows {
     // ---------------------------------------------------------------- Collecte
 
     /** Les jets de l'objet ; une stat que le jeu ne connaît plus est gardée à part, en gris, à la fin. */
-    private static void collectRolled(List<Entry> entries, List<Elem> unknown, @Nullable ItemDefinition def, ItemStats stats) {
+    private static void collectRolled(List<Entry> entries, List<Elem> unknown, @Nullable ItemDefinition definition, ItemStats stats) {
         stats.lines().forEach((statId, value) -> {
             StatDefinition stat = RarityData.stat(statId);
             if (stat == null) {
                 unknown.add(new Elem.Line(Component.literal(value + " " + statId).withStyle(ChatFormatting.DARK_GRAY)));
             } else if (!stat.base) { // la ligne de base (Dégâts) est en grand dans l'en-tête
-                entries.add(new Entry(stat, value, def != null ? ItemRolls.range(def, statId, stats.upgrades()) : null, false));
+                entries.add(new Entry(stat, value, definition != null ? ItemRolls.range(definition, statId, stats.upgrades()) : null, false));
             }
         });
     }
 
-    private static void collectPossible(List<Entry> entries, ItemDefinition def) {
-        for (String statId : def.stats.keySet()) {
+    private static void collectPossible(List<Entry> entries, ItemDefinition definition) {
+        for (String statId : definition.stats.keySet()) {
             StatDefinition stat = RarityData.stat(statId);
-            RollRange range = def.range(statId);
+            RollRange range = definition.range(statId);
             if (stat != null && !stat.base && range != null) entries.add(new Entry(stat, range.max(), range, true));
         }
     }
@@ -91,9 +91,9 @@ final class StatRows {
      */
     private static List<Elem> collectVanilla(List<Entry> entries, ItemStack stack) {
         List<Elem> others = new ArrayList<>();
-        for (ItemAttributeModifiers.Entry e : stack.getAttributeModifiers().modifiers()) {
-            AttributeModifier modifier = e.modifier();
-            Holder<Attribute> attribute = e.attribute();
+        for (ItemAttributeModifiers.Entry entry : stack.getAttributeModifiers().modifiers()) {
+            AttributeModifier modifier = entry.modifier();
+            Holder<Attribute> attribute = entry.attribute();
             if (AttributeEvents.isOurModifier(modifier.id()) || modifier.amount() == 0) continue;
             if (attribute.equals(Attributes.ATTACK_DAMAGE) || attribute.equals(Attributes.ATTACK_SPEED) || attribute.equals(Attributes.ARMOR)) continue;
             StatDefinition stat = statFor(attribute, modifier.operation());
@@ -109,10 +109,10 @@ final class StatRows {
      */
     private static void addVanilla(List<Entry> entries, StatDefinition stat, int points) {
         for (int i = 0; i < entries.size(); i++) {
-            Entry e = entries.get(i);
-            if (e.stat() != stat) continue;
-            RollRange r = e.range() == null ? null : new RollRange(e.range().min() + points, e.range().max() + points);
-            entries.set(i, new Entry(stat, e.value() + points, r, e.possible()));
+            Entry entry = entries.get(i);
+            if (entry.stat() != stat) continue;
+            RollRange range = entry.range() == null ? null : new RollRange(entry.range().min() + points, entry.range().max() + points);
+            entries.set(i, new Entry(stat, entry.value() + points, range, entry.possible()));
             return;
         }
         entries.add(new Entry(stat, points, null, false));
@@ -130,29 +130,29 @@ final class StatRows {
     // ---------------------------------------------------------------- Mise en forme
 
     /** "+7 % Force (5 - 8)", "+1 - +3 % Critique", "-5 % Soins" : la seule façon d'écrire une stat. */
-    private static Elem.Line line(Entry e) {
-        StatDefinition stat = e.stat();
+    private static Elem.Line line(Entry entry) {
+        StatDefinition stat = entry.stat();
         if (!stat.isActive()) {
             // Stat d'un mod absent : barrée, sans effet.
-            return new Elem.Line(Component.literal(valueText(e) + " ").append(stat.name()).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH));
+            return new Elem.Line(Component.literal(valueText(entry) + " ").append(stat.name()).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH));
         }
-        int color = valueColor(e);
-        MutableComponent text = Component.literal(valueText(e) + " ").withStyle(s -> s.withColor(color))
-                .append(stat.name().withStyle(s -> s.withColor(Palette.TEXT_SOFT)));
+        int color = valueColor(entry);
+        MutableComponent text = Component.literal(valueText(entry) + " ").withStyle(style -> style.withColor(color))
+                .append(stat.name().withStyle(style -> style.withColor(Palette.TEXT_SOFT)));
         // Fourchette juste après la stat (pas collée à droite) : l'infobulle reste étroite.
-        if (!e.possible() && e.range() != null) {
-            text.append(Component.literal(" (" + e.range().format(stat) + ")").withStyle(s -> s.withColor(Palette.TEXT_FAINT)));
+        if (!entry.possible() && entry.range() != null) {
+            text.append(Component.literal(" (" + entry.range().format(stat) + ")").withStyle(style -> style.withColor(Palette.TEXT_FAINT)));
         }
         return new Elem.Line(text);
     }
 
     /** "+7 %" pour un jet ; "+1 - +3 %" pour une fourchette (un seul nombre si min = max). */
-    private static String valueText(Entry e) {
-        StatDefinition stat = e.stat();
-        RollRange r = e.range();
-        if (!e.possible() || r == null || r.min() == r.max()) return stat.formatValue(e.possible() && r != null ? r.min() : e.value(), true);
+    private static String valueText(Entry entry) {
+        StatDefinition stat = entry.stat();
+        RollRange range = entry.range();
+        if (!entry.possible() || range == null || range.min() == range.max()) return stat.formatValue(entry.possible() && range != null ? range.min() : entry.value(), true);
         String unit = "percent".equalsIgnoreCase(stat.format) ? " %" : "hearts".equalsIgnoreCase(stat.format) ? " ❤" : "";
-        return number(stat, r.min()) + " - " + number(stat, r.max()) + unit;
+        return number(stat, range.min()) + " - " + number(stat, range.max()) + unit;
     }
 
     /** Un nombre signé au format de la stat, sans l'unité. */
@@ -163,10 +163,10 @@ final class StatRows {
     }
 
     /** Gris pour un jet pas encore tiré ; sinon vert pour un bonus, rouge pour un malus, or au-dessus du maximum. */
-    private static int valueColor(Entry e) {
-        if (e.possible()) return Palette.TEXT_DIM;
-        if (e.range() != null && e.value() > e.range().max()) return Palette.OVERMAX;
-        return e.value() < 0 ? Palette.NEGATIVE : Palette.POSITIVE;
+    private static int valueColor(Entry entry) {
+        if (entry.possible()) return Palette.TEXT_DIM;
+        if (entry.range() != null && entry.value() > entry.range().max()) return Palette.OVERMAX;
+        return entry.value() < 0 ? Palette.NEGATIVE : Palette.POSITIVE;
     }
 
     /** Un attribut vanilla sans stat du mod pour le représenter : même style, nom tel que le jeu le donne. */
@@ -177,9 +177,9 @@ final class StatRows {
                 ? sign + Texts.number(amount)
                 : sign + Texts.number(amount * 100) + " %";
         int color = amount < 0 ? Palette.NEGATIVE : Palette.POSITIVE;
-        return new Elem.Line(Component.literal(value + " ").withStyle(s -> s.withColor(color))
+        return new Elem.Line(Component.literal(value + " ").withStyle(style -> style.withColor(color))
                 .append(Component.literal(capitalized(Component.translatable(attribute.value().getDescriptionId()).getString()))
-                        .withStyle(s -> s.withColor(Palette.TEXT_SOFT))));
+                        .withStyle(style -> style.withColor(Palette.TEXT_SOFT))));
     }
 
     private static String capitalized(String text) {

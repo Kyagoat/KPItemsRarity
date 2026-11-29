@@ -59,29 +59,29 @@ public final class RpgTooltip {
      *                le dernier texte d'objet préparé, voir TooltipStacks)
      * @return vrai si l'infobulle vanilla ne doit pas être dessinée
      */
-    public static boolean replace(GuiGraphics g, Font font, List<ClientTooltipComponent> lines, @Nullable ItemStack hovered,
+    public static boolean replace(GuiGraphics graphics, Font font, List<ClientTooltipComponent> lines, @Nullable ItemStack hovered,
                                   int mouseX, int mouseY) {
         if (SetCard.isOpen()) return true; // carte de panoplie figée : aucune autre infobulle, même sans objet
         if (lines.isEmpty()) return false;
         ItemStack stack = hovered != null && !hovered.isEmpty() ? hovered : ForeignLines.hoveredSlotItem(lines);
         if (stack.isEmpty()) stack = TooltipStacks.recent(ForeignLines.title(lines)); // mod qui ne donne que le texte (Cinematic)
-        if (stack.isEmpty()) return TextTooltip.draw(g, font, lines, mouseX, mouseY, Z); // aide, guide, bouton : fenêtre simple
+        if (stack.isEmpty()) return TextTooltip.draw(graphics, font, lines, mouseX, mouseY, Z); // aide, guide, bouton : fenêtre simple
         if (ShareKey.isSetDetailsDown() && SetCard.open(stack, mouseX, mouseY)) return true;
-        draw(g, font, lines, stack, mouseX, mouseY);
+        draw(graphics, font, lines, stack, mouseX, mouseY);
         return true;
     }
 
-    private static void draw(GuiGraphics g, Font font, List<ClientTooltipComponent> lines, ItemStack stack, int mouseX, int mouseY) {
+    private static void draw(GuiGraphics graphics, Font font, List<ClientTooltipComponent> lines, ItemStack stack, int mouseX, int mouseY) {
         try {
             Hovered key = new Hovered(stack.copy());
-            CardRenderer.Placement shown = SHOWN.render(g, font, key, ForeignLines.signature(lines),
+            CardRenderer.Placement shown = SHOWN.render(graphics, font, key, ForeignLines.signature(lines),
                     () -> ItemCard.of(stack, lines, font, SHOWN.shownSince()), mouseX, mouseY, Z);
             if (shown.viewport().scrolling()) lastScrollingRender = Util.getMillis();
-        } catch (RuntimeException e) {
+        } catch (RuntimeException exception) {
             // Pas de repli sur une infobulle texte : le bug est signalé une fois dans le journal, rien n'est affiché.
             if (!warned) {
                 warned = true;
-                KPItemsRarity.LOGGER.error("Infobulle RPG impossible pour {}", stack, e);
+                KPItemsRarity.LOGGER.error("Infobulle RPG impossible pour {}", stack, exception);
             }
         }
     }

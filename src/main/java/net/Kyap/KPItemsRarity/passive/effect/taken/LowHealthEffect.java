@@ -19,16 +19,16 @@ public final class LowHealthEffect implements PassiveEffect {
     }
 
     @Override
-    public void onTaken(Taken hit, PassiveDefinition p) {
+    public void onTaken(Taken hit, PassiveDefinition passive) {
         Player victim = hit.victim();
-        if (!victim.isAlive() || isWaiting(victim, p)) return;
-        MobEffectInstance effect = Effects.of(p);
-        if (effect != null && PassiveCooldowns.ready(victim, p)) victim.addEffect(effect, victim);
+        if (!victim.isAlive() || isWaiting(victim, passive)) return;
+        MobEffectInstance effect = Effects.of(passive);
+        if (effect != null && PassiveCooldowns.ready(victim, passive)) victim.addEffect(effect, victim);
     }
 
     /** N'agit que sous le seuil de vie. */
     @Override
-    public boolean isWaiting(Player wearer, PassiveDefinition p) {
-        return wearer.getHealth() > wearer.getMaxHealth() * p.num("below_health", 0.3);
+    public boolean isWaiting(Player wearer, PassiveDefinition passive) {
+        return wearer.getHealth() > wearer.getMaxHealth() * passive.num("below_health", 0.3);
     }
 }

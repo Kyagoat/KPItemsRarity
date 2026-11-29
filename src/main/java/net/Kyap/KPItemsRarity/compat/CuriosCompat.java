@@ -49,12 +49,12 @@ public final class CuriosCompat {
             getEquippedCurios = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler")
                     .getMethod("getEquippedCurios");
             Class change = Class.forName(CHANGE_EVENT);
-            NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, (Class<Event>) change, e ->
+            NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, (Class<Event>) change, event ->
                     SetBonusEvents.refresh(
-                            ((LivingEvent) e).getEntity()));
+                            ((LivingEvent) event).getEntity()));
             KPItemsRarity.LOGGER.info("KP Items Rarity : accessoires Curios activés");
-        } catch (ReflectiveOperationException | LinkageError e) {
-            KPItemsRarity.LOGGER.warn("KP Items Rarity : Curios trouvé mais son API a changé, accessoires sans stats ({})", e.toString());
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            KPItemsRarity.LOGGER.warn("KP Items Rarity : Curios trouvé mais son API a changé, accessoires sans stats ({})", exception.toString());
         }
     }
 
@@ -88,8 +88,8 @@ public final class CuriosCompat {
                 } catch (ReflectiveOperationException ignored) {
                 }
             });
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            KPItemsRarity.LOGGER.debug("Curios : modificateurs ignorés ({})", e.toString());
+        } catch (ReflectiveOperationException | ClassCastException exception) {
+            KPItemsRarity.LOGGER.debug("Curios : modificateurs ignorés ({})", exception.toString());
         }
     }
 }

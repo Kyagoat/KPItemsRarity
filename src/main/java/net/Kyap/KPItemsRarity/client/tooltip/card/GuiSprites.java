@@ -48,27 +48,27 @@ public final class GuiSprites {
     }
 
     /** L'image teintée de {@code argb} (0xFFFFFFFF = telle quelle). */
-    public static void draw(GuiGraphics g, ResourceLocation sprite, int x, int y, int w, int h, int argb) {
-        if (w <= 0 || h <= 0) return;
+    public static void draw(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int width, int height, int argb) {
+        if (width <= 0 || height <= 0) return;
         RenderSystem.enableBlend(); // les images ont de la transparence ; blitSprite ne l'active pas de lui-même
-        g.setColor(((argb >> 16) & 0xFF) / 255f, ((argb >> 8) & 0xFF) / 255f, (argb & 0xFF) / 255f, ((argb >>> 24) & 0xFF) / 255f);
-        g.blitSprite(sprite, x, y, w, h);
-        g.setColor(1f, 1f, 1f, 1f);
+        graphics.setColor(((argb >> 16) & 0xFF) / 255f, ((argb >> 8) & 0xFF) / 255f, (argb & 0xFF) / 255f, ((argb >>> 24) & 0xFF) / 255f);
+        graphics.blitSprite(sprite, x, y, width, height);
+        graphics.setColor(1f, 1f, 1f, 1f);
     }
 
     /**
      * L'image d'une variante si un pack la fournit (dessinée sans teinte, avec seulement l'opacité de {@code argb}),
      * sinon l'image commune teintée.
      */
-    public static void draw(GuiGraphics g, ResourceLocation sprite, @Nullable String variant, int x, int y, int w, int h, int argb) {
+    public static void draw(GuiGraphics graphics, ResourceLocation sprite, @Nullable String variant, int x, int y, int width, int height, int argb) {
         if (variant != null) {
             ResourceLocation own = sprite.withSuffix("_" + variant);
             if (exists(own)) {
-                draw(g, own, x, y, w, h, (argb & 0xFF000000) | 0xFFFFFF);
+                draw(graphics, own, x, y, width, height, (argb & 0xFF000000) | 0xFFFFFF);
                 return;
             }
         }
-        draw(g, sprite, x, y, w, h, argb);
+        draw(graphics, sprite, x, y, width, height, argb);
     }
 
     private static boolean exists(ResourceLocation sprite) {

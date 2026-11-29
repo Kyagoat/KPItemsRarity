@@ -15,11 +15,11 @@ public final class PotionDuration implements PassiveEffect {
     }
 
     @Override
-    public void onEffectGiven(EffectGiven given, PassiveDefinition p) {
+    public void onEffectGiven(EffectGiven given, PassiveDefinition passive) {
         MobEffectInstance effect = given.effect();
         if (!effect.getEffect().value().isBeneficial() || effect.getEffect().value().isInstantenous()
                 || effect.isInfiniteDuration() || effect.getDuration() <= 1) return;
-        int longer = (int) Math.round(effect.getDuration() * (1 + p.num("bonus", 0.5)));
+        int longer = (int) Math.round(effect.getDuration() * (1 + passive.num("bonus", 0.5)));
         // Le même niveau avec une durée plus longue : update() n'allonge que la durée.
         effect.update(new MobEffectInstance(effect.getEffect(), longer, effect.getAmplifier(),
                 effect.isAmbient(), effect.isVisible(), effect.showIcon()));

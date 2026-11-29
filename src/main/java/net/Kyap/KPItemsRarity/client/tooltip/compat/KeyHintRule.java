@@ -18,10 +18,10 @@ final class KeyHintRule implements LineRule {
     @Override
     public boolean take(Component line, String text, ForeignTooltips.Found found) {
         if (text.length() > MAX_LENGTH) return false;
-        Matcher m = BRACKETS.matcher(text);
-        while (m.find()) {
-            if (GameKeys.isKeyName(m.group(1))) {
-                found.key(m.group(1));
+        Matcher matcher = BRACKETS.matcher(text);
+        while (matcher.find()) {
+            if (GameKeys.isKeyName(matcher.group(1))) {
+                found.key(matcher.group(1));
                 return true;
             }
         }

@@ -42,13 +42,13 @@ public final class ThemeLoader extends SimplePreparableReloadListener<Map<String
         for (Resource resource : manager.getResourceStack(FILE)) {
             try (Reader reader = resource.openAsReader()) {
                 JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-                for (Map.Entry<String, JsonElement> e : json.entrySet()) {
-                    Integer rgb = parse(e.getValue().getAsString());
-                    if (rgb == null) KPItemsRarity.LOGGER.warn("Thème {} : couleur illisible pour \"{}\"", resource.sourcePackId(), e.getKey());
-                    else theme.put(e.getKey(), rgb);
+                for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+                    Integer rgb = parse(entry.getValue().getAsString());
+                    if (rgb == null) KPItemsRarity.LOGGER.warn("Thème {} : couleur illisible pour \"{}\"", resource.sourcePackId(), entry.getKey());
+                    else theme.put(entry.getKey(), rgb);
                 }
-            } catch (Exception e) {
-                KPItemsRarity.LOGGER.warn("Thème illisible dans {} ({})", resource.sourcePackId(), e.getMessage());
+            } catch (Exception exception) {
+                KPItemsRarity.LOGGER.warn("Thème illisible dans {} ({})", resource.sourcePackId(), exception.getMessage());
             }
         }
         return theme;
@@ -68,7 +68,7 @@ public final class ThemeLoader extends SimplePreparableReloadListener<Map<String
         if (hex.length() != 6) return null;
         try {
             return Integer.parseInt(hex, 16);
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException exception) {
             return null;
         }
     }
