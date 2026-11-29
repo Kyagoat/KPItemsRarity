@@ -122,6 +122,8 @@ configurations {
 dependencies {
     // Aucune dépendance obligatoire : crit, vol de vie, esquive... sont des attributs du mod (registry/ModAttributes).
     // La forgemagie (et Cinematic Interactions) est dans le mod KP Forge.
+    // JEI, facultatif : la fiche de personnage lui déclare sa place (compat/jei). Seulement pour compiler.
+    compileOnly files("libs/jei-1.21.1-neoforge-19.64.0.455.jar")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
