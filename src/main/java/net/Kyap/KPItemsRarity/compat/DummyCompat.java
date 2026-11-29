@@ -13,8 +13,9 @@ import java.lang.reflect.Method;
  *
  * En mêlée, il lit déjà CriticalHitEvent, où ce mod décide le critique en premier (CombatEvents). Mais nos tirs
  * critiques se décident ailleurs (aucun événement de critique n'existe pour un projectile) : on prévient donc le
- * mannequin nous-mêmes, par la méthode qu'il appelle lui-même depuis CriticalHitEvent. Elle note le critique pour le
- * coup qui arrive dans ce tick, et le mannequin le relie aux dégâts par leur source (le tireur).
+ * mannequin nous-mêmes, par la méthode qu'il appelle lui-même depuis CriticalHitEvent. Elle note le critique, et le
+ * mannequin le relie au coup qui arrive par sa source (le tireur), AU DÉBUT de son hurt() : il faut donc l'appeler
+ * avant les dégâts, à l'impact du projectile (CombatEvents.onProjectileImpact).
  *
  * Dummmmmmy n'est PAS une dépendance de compilation : méthode trouvée par réflexion, seulement s'il est installé.
  */

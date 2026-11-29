@@ -20,12 +20,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.item.CrossbowItem;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
@@ -135,16 +137,37 @@ public final class CombatEvents {
         if (resist > 0) event.setAmount((float) (event.getAmount() * Math.max(0.0, 1 - resist)));
     }
 
-    /** Critique des projectiles (le corps à corps passe par CriticalHitEvent) : mêmes chance et dégâts, même son. */
-    private static void projectileCrit(LivingIncomingDamageEvent event, LivingEntity attacker) {
-        if (!(attacker instanceof Player player) || !(event.getSource().getDirectEntity() instanceof Projectile)) return;
+    /**
+     * Tirs critiques décidés à l'impact, juste avant les dégâts : le projectile qui touche est noté ici avec son
+     * multiplicateur, puis appliqué quand ses dégâts arrivent (projectileCrit). Pourquoi pas directement dans les
+     * dégâts : un mod qui veut savoir qu'un coup est critique (le mannequin Dummmmmmy) le regarde au début de son
+     * hurt(), avant l'événement de dégâts ; décidé plus tard, il le rate.
+     */
+    private static final Map<Projectile, Float> PENDING_CRITS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    @SubscribeEvent
+    public static void onProjectileImpact(ProjectileImpactEvent event) {
+        Projectile projectile = event.getProjectile();
+        if (projectile.level().isClientSide() || !(projectile.getOwner() instanceof Player player)) return;
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
         boolean forced = CritTracker.consumeForced(player); // « ton coup suivant est un critique » vaut aussi pour un tir
-        if (!forced && player.getRandom().nextDouble() >= value(player, ModAttributes.CRIT_CHANCE)) return;
+        if (!forced && player.getRandom().nextDouble() >= value(player, ModAttributes.CRIT_CHANCE)) {
+            PENDING_CRITS.remove(projectile); // une flèche perçante qui touche une 2e cible relance son critique
+            return;
+        }
         float multiplier = (float) value(player, ModAttributes.CRIT_DAMAGE);
+        PENDING_CRITS.put(projectile, multiplier);
+        DummyCompat.projectileCrit(player, target, multiplier); // le mannequin d'entraînement l'affichera en rouge
+    }
+
+    /** Applique le critique décidé à l'impact (onProjectileImpact) : mêmes dégâts, même son qu'en mêlée. */
+    private static void projectileCrit(LivingIncomingDamageEvent event, LivingEntity attacker) {
+        if (!(attacker instanceof Player player) || !(event.getSource().getDirectEntity() instanceof Projectile projectile)) return;
+        Float multiplier = PENDING_CRITS.remove(projectile);
+        if (multiplier == null) return;
         event.setAmount(event.getAmount() * multiplier);
         CritTracker.record(player);
         LivingEntity target = event.getEntity();
-        DummyCompat.projectileCrit(player, target, multiplier); // le mannequin d'entraînement l'affiche en rouge
         target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.0f);
         if (target.level() instanceof ServerLevel level) {
