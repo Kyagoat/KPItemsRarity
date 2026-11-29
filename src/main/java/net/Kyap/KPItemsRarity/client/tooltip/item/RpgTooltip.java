@@ -21,6 +21,7 @@ import java.util.List;
 
 /**
  * L'infobulle RPG, pour TOUS les objets : c'est le principe du mod, il n'y a pas d'autre infobulle d'objet.
+ * Une infobulle sans objet (aide, guide, bouton) passe dans une fenêtre RPG simple ({@link TextTooltip}).
  * GuiGraphicsTooltipMixin la demande à la place de chaque infobulle du jeu ; elle construit le contenu
  * ({@link ItemCard}) et le confie au moteur commun des fenêtres, qui le garde d'une image à l'autre ({@link LiveCard}).
  * Alt maintenu sur une pièce de panoplie : la carte de panoplie la remplace.
@@ -64,7 +65,7 @@ public final class RpgTooltip {
         if (lines.isEmpty()) return false;
         ItemStack stack = hovered != null && !hovered.isEmpty() ? hovered : ForeignLines.hoveredSlotItem(lines);
         if (stack.isEmpty()) stack = TooltipStacks.recent(ForeignLines.title(lines)); // mod qui ne donne que le texte (Cinematic)
-        if (stack.isEmpty()) return false; // infobulle d'un bouton, d'un panneau... : celle du jeu
+        if (stack.isEmpty()) return TextTooltip.draw(g, font, lines, mouseX, mouseY, Z); // aide, guide, bouton : fenêtre simple
         if (ShareKey.isSetDetailsDown() && SetCard.open(stack, mouseX, mouseY)) return true;
         draw(g, font, lines, stack, mouseX, mouseY);
         return true;

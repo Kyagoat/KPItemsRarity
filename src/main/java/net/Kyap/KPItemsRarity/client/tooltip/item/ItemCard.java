@@ -6,6 +6,7 @@ import net.Kyap.KPItemsRarity.client.tooltip.card.Elem;
 import net.Kyap.KPItemsRarity.client.tooltip.card.FrameStyle;
 import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
 import net.Kyap.KPItemsRarity.client.tooltip.compat.CreateCompat;
+import net.Kyap.KPItemsRarity.client.tooltip.compat.ForeignTooltips;
 import net.Kyap.KPItemsRarity.client.tooltip.text.ItemDescriptions;
 import net.Kyap.KPItemsRarity.client.tooltip.text.LoreText;
 import net.Kyap.KPItemsRarity.client.tooltip.text.Texts;
@@ -78,6 +79,7 @@ final class ItemCard {
         StatRows.add(body, stack, def, stats, font);
         addFood();
         if (!vanillaRepeated) body.addAll(foreign.statLines());
+        addGauges(foreign.gauges());
         foreign.images().forEach(image -> body.add(new Elem.Image(image)));
         addExo();
         addWell();
@@ -163,38 +165,47 @@ final class ItemCard {
 
     // ---------------------------------------------------------------- Touches
 
-    private static final int HOLD_BAR_LENGTH = 8;
-
     /**
      * Les touches des autres mods ("[Z] [Maj]" de Create : Ponder, résumé) : elles agissent sur la description de
-     * l'objet, elles se mettent donc au bout de sa première ligne. Pendant un maintien, sa barre s'y remplit en petit.
+     * l'objet, elles se mettent donc au bout de sa première ligne. La touche de Ponder vient toujours en premier et
+     * reste là pendant qu'on la maintient (Create remplace alors son aide par une barre) : le maintien se voit au
+     * trait qui se remplit sous elle, sans que rien ne bouge.
      */
     @Nullable
-    private static Component foreignKeys(List<String> keys, float hold) {
-        List<Component> parts = new ArrayList<>();
+    private Elem.Keys foreignKeys(List<String> keys, float hold) {
+        List<String> shown = new ArrayList<>();
         String ponder = CreateCompat.ponderKey();
-        if (hold >= 0) {
-            MutableComponent bar = Component.literal(ponder != null ? "[" + ponder + "] " : "").withStyle(style -> style.withColor(Palette.KEY));
-            int filled = Math.round(hold * HOLD_BAR_LENGTH);
-            bar.append(Component.literal("|".repeat(filled)).withStyle(style -> style.withColor(Palette.KEY_FILL)));
-            bar.append(Component.literal("|".repeat(HOLD_BAR_LENGTH - filled)).withStyle(style -> style.withColor(Palette.KEY)));
-            parts.add(bar);
+        if (ponder != null && (hold >= 0 || keys.contains(ponder))) shown.add(ponder);
+        for (String key : keys) if (!shown.contains(key)) shown.add(key);
+        if (shown.isEmpty()) return null;
+        MutableComponent text = Component.empty();
+        for (int i = 0; i < shown.size(); i++) {
+            if (i > 0) text.append(" ");
+            text.append(Component.literal("[" + shown.get(i) + "]"));
         }
-        for (String key : keys) {
-            if (hold >= 0 && key.equals(ponder)) continue;
-            parts.add(Component.literal("[" + key + "]").withStyle(style -> style.withColor(Palette.KEY)));
+        text.withStyle(style -> style.withColor(Palette.KEY));
+        int barWidth = font.width("[" + shown.getFirst() + "]");
+        return new Elem.Keys(text, barWidth, shown.getFirst().equals(ponder) ? hold : -1);
+    }
+
+    /** Les jauges des autres mods ("Impact sur le stress cinétique  ◆◇◇ Faible"), comme nos lignes de stats. */
+    private void addGauges(List<ForeignTooltips.Gauge> gauges) {
+        for (ForeignTooltips.Gauge gauge : gauges) {
+            Component left = Component.literal(gauge.label()).withStyle(style -> style.withColor(Palette.TEXT_SOFT));
+            MutableComponent right = Component.literal("◆".repeat(gauge.filled())).withStyle(style -> style.withColor(Palette.KEY_FILL))
+                    .append(Component.literal("◇".repeat(gauge.total() - gauge.filled())).withStyle(style -> style.withColor(Palette.TEXT_FAINT)));
+            if (!gauge.word().isEmpty()) {
+                right.append(Component.literal(" " + gauge.word()).withStyle(style -> style.withColor(Palette.TEXT_SOFT)));
+            }
+            body.add(gauge.label().isEmpty() ? new Elem.Line(right) : new Elem.Line(left, right));
         }
-        if (parts.isEmpty()) return null;
-        MutableComponent out = Component.empty();
-        for (int i = 0; i < parts.size(); i++) out.append(i == 0 ? Component.empty() : Component.literal(" ")).append(parts.get(i));
-        return out;
     }
 
     /**
      * Le texte du bas, après un trait : celui des autres mods, puis le lore d'un équipement ou la description d'un
      * objet simple. Une description automatique s'efface devant le texte que le mod de l'objet écrit déjà.
      */
-    private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description description, @Nullable Component keys) {
+    private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description description, @Nullable Elem.Keys keys) {
         List<Component> texts = new ArrayList<>(foreignTexts);
         if (gear) {
             Component lore = LoreText.item(stack, def);
@@ -203,7 +214,7 @@ final class ItemCard {
             texts.addAll(description.lines());
         }
         if (texts.isEmpty()) {
-            if (keys != null) body.add(new Elem.Line(Component.empty(), keys)); // rare : des touches sans aucun texte
+            if (keys != null) body.add(new Elem.Line(Component.empty(), keys.text())); // rare : des touches sans aucun texte
             return;
         }
         if (!body.isEmpty()) body.add(new Elem.Rule());

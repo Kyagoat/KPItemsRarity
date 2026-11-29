@@ -152,17 +152,17 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
         private static final int HINT_GAP = 6;
         private final List<Wrapped> paragraphs = new ArrayList<>();
         private final int color;
-        /** Touches au bout de la première ligne ("[Z]"), la ligne s'arrêtant avant elles ; null s'il n'y en a pas. */
-        @Nullable private final Component hint;
+        /** Touches au bout de la première ligne ("[Z] [Maj]"), la ligne s'arrêtant avant elles ; null s'il n'y en a pas. */
+        @Nullable private final Keys keys;
 
         public Text(List<Component> paragraphs, int color) {
             this(paragraphs, color, null);
         }
 
-        public Text(List<Component> paragraphs, int color, @Nullable Component hint) {
+        public Text(List<Component> paragraphs, int color, @Nullable Keys keys) {
             for (Component paragraph : paragraphs) this.paragraphs.add(new Wrapped(paragraph, MIN_WIDTH));
             this.color = color;
-            this.hint = hint;
+            this.keys = keys;
         }
 
         @Override
@@ -172,9 +172,9 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
             return lines * LINE_H;
         }
 
-        /** Place gardée à droite de la première ligne du premier paragraphe, pour la touche. */
+        /** Place gardée à droite de la première ligne du premier paragraphe, pour les touches. */
         private int reserve(Font font, int paragraph) {
-            return paragraph == 0 && hint != null ? font.width(hint) + HINT_GAP : 0;
+            return paragraph == 0 && keys != null ? font.width(keys.text()) + HINT_GAP : 0;
         }
 
         @Override
@@ -184,13 +184,31 @@ public sealed interface Elem permits Elem.Line, Elem.Title, Elem.Gap, Elem.Rule,
 
         @Override
         public void draw(GuiGraphics g, Font font, Area area, int y) {
-            if (hint != null) g.drawString(font, hint, area.textRight() - font.width(hint), y, 0xFFFFFF, true);
+            if (keys != null) keys.draw(g, font, area.textRight() - font.width(keys.text()), y);
             for (int i = 0; i < paragraphs.size(); i++) {
                 for (FormattedCharSequence line : paragraphs.get(i).lines(font, area.wrapWidth(), reserve(font, i))) {
                     g.drawString(font, line, area.left(), y, color, true);
                     y += LINE_H;
                 }
             }
+        }
+    }
+
+    /**
+     * Des touches à citer ("[Z] [Maj]"), et peut-être un maintien en cours sur la première : un trait sous elle se
+     * remplit de gauche à droite. Le texte ne change pas pendant le maintien, la description autour ne bouge donc pas.
+     *
+     * @param text     les touches
+     * @param barWidth largeur de la première touche, sous laquelle le trait se remplit
+     * @param progress remplissage, de 0 à 1 ; -1 sans maintien
+     */
+    public record Keys(Component text, int barWidth, float progress) {
+        void draw(GuiGraphics g, Font font, int x, int y) {
+            g.drawString(font, text, x, y, 0xFFFFFF, true);
+            if (progress < 0) return;
+            int under = y + 9;
+            g.fill(x, under, x + barWidth, under + 1, 0x60000000 | (Palette.KEY & 0xFFFFFF));
+            g.fill(x, under, x + Math.round(barWidth * progress), under + 1, 0xFF000000 | Palette.KEY_FILL);
         }
     }
 

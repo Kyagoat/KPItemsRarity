@@ -49,7 +49,8 @@ final class ForeignLines {
     private static final Pattern SENTENCE_END = Pattern.compile(".*[.!?:;)\\]]$");
 
     /** Les lignes triées : celles qui ressemblent à des stats, les images, et le texte (en phrases). */
-    record Split(List<Elem> statLines, List<ClientTooltipComponent> images, List<Component> texts, List<String> keys, float hold) {}
+    record Split(List<Elem> statLines, List<ClientTooltipComponent> images, List<Component> texts, List<String> keys, float hold,
+                 List<ForeignTooltips.Gauge> gauges) {}
 
     /** Le bloc vanilla des attributs ("Dans la main principale : ...") ne sert à rien : l'en-tête et les stats le disent déjà. */
     @SubscribeEvent
@@ -81,7 +82,7 @@ final class ForeignLines {
             if (stat.matches()) statLines.add(new Elem.Line(asStatLine(stat)));
             else texts.add(line);
         }
-        return new Split(statLines, images, joinBrokenLines(texts), foreign.keys(), foreign.hold());
+        return new Split(statLines, images, joinBrokenLines(texts), foreign.keys(), foreign.hold(), foreign.gauges());
     }
 
     /** Empreinte des lignes (texte et couleurs) : change quand un autre mod anime son texte (barre Ponder de Create). */
@@ -186,7 +187,7 @@ final class ForeignLines {
     // ---------------------------------------------------------------- Lecture
 
     /** Une ligne prête à dessiner, remise en texte avec ses styles (pour la relire et la remettre à nos couleurs). */
-    private static Component text(ClientTextTooltip line) {
+    static Component text(ClientTextTooltip line) {
         FormattedCharSequence characters = ((ClientTextTooltipAccessor) line).kpitemsrarity$getText();
         MutableComponent out = Component.empty();
         StringBuilder run = new StringBuilder();

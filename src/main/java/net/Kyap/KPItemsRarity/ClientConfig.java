@@ -34,10 +34,19 @@ public final class ClientConfig {
                      "avec leur barre de maintien. Coupé : leurs lignes d'aide restent dans le texte, telles quelles.")
             .define("groupForeignKeys", true);
 
+    public static final ModConfigSpec.BooleanValue RPG_TEXT_TOOLTIPS = BUILDER
+            .comment("Infobulles sans objet (aide d'un écran, d'un bouton, guide de Cinematic Interactions...) dans une",
+                     "fenêtre RPG simple, leur texte gardé tel quel. Coupé : celles du jeu.")
+            .define("rpgTextTooltips", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     public static boolean groupForeignKeys() {
         return !SPEC.isLoaded() || GROUP_FOREIGN_KEYS.get();
+    }
+
+    public static boolean rpgTextTooltips() {
+        return !SPEC.isLoaded() || RPG_TEXT_TOOLTIPS.get();
     }
 
     public static int tooltipMaxWidth() {
