@@ -2,7 +2,6 @@ package net.Kyap.KPItemsRarity.events;
 
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.combat.CriticalHits;
-import net.Kyap.KPItemsRarity.compat.DummyCompat;
 import net.Kyap.KPItemsRarity.registry.ModAttributes;
 import net.Kyap.KPItemsRarity.util.AttributeValues;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,13 +17,11 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
@@ -45,7 +42,7 @@ import java.util.WeakHashMap;
 public final class CombatEvents {
     private CombatEvents() {}
 
-    // ---------------------------------------------------------------- Esquive, critique à distance, perce-armure
+    // ---------------------------------------------------------------- Esquive, perce-armure
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDodge(LivingIncomingDamageEvent event) {
@@ -67,7 +64,7 @@ public final class CombatEvents {
         resistances(event);
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         flatDamage(event, attacker);
-        projectileCrit(event, attacker);
+        CriticalHits.applyToProjectileHit(event, attacker); // après les dégâts fixes : ils sont multipliés aussi
         armorPierce(event, attacker);
     }
 
@@ -107,44 +104,6 @@ public final class CombatEvents {
         if (source.is(DamageTypeTags.IS_PROJECTILE)) resist = AttributeValues.of(player, ModAttributes.PROJECTILE_RESISTANCE);
         else if (source.is(DamageTypeTags.IS_EXPLOSION)) resist = AttributeValues.of(player, ModAttributes.EXPLOSION_RESISTANCE);
         if (resist > 0) event.setAmount((float) (event.getAmount() * Math.max(0.0, 1 - resist)));
-    }
-
-    /**
-     * Tirs critiques décidés à l'impact, juste avant les dégâts : le projectile qui touche est noté ici avec son
-     * multiplicateur, puis appliqué quand ses dégâts arrivent (projectileCrit). Pourquoi pas directement dans les
-     * dégâts : un mod qui veut savoir qu'un coup est critique (le mannequin Dummmmmmy) le regarde au début de son
-     * hurt(), avant l'événement de dégâts ; décidé plus tard, il le rate.
-     */
-    private static final Map<Projectile, Float> PENDING_CRITS = Collections.synchronizedMap(new WeakHashMap<>());
-
-    @SubscribeEvent
-    public static void onProjectileImpact(ProjectileImpactEvent event) {
-        Projectile projectile = event.getProjectile();
-        if (projectile.level().isClientSide() || !(projectile.getOwner() instanceof Player player)) return;
-        if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
-        boolean forced = CriticalHits.consumeForced(player); // « ton coup suivant est un critique » vaut aussi pour un tir
-        if (!forced && player.getRandom().nextDouble() >= AttributeValues.of(player, ModAttributes.CRIT_CHANCE)) {
-            PENDING_CRITS.remove(projectile); // une flèche perçante qui touche une 2e cible relance son critique
-            return;
-        }
-        float multiplier = (float) AttributeValues.of(player, ModAttributes.CRIT_DAMAGE);
-        PENDING_CRITS.put(projectile, multiplier);
-        DummyCompat.projectileCrit(player, target, multiplier); // le mannequin d'entraînement l'affichera en rouge
-    }
-
-    /** Applique le critique décidé à l'impact (onProjectileImpact) : mêmes dégâts, même son qu'en mêlée. */
-    private static void projectileCrit(LivingIncomingDamageEvent event, LivingEntity attacker) {
-        if (!(attacker instanceof Player player) || !(event.getSource().getDirectEntity() instanceof Projectile projectile)) return;
-        Float multiplier = PENDING_CRITS.remove(projectile);
-        if (multiplier == null) return;
-        event.setAmount(event.getAmount() * multiplier);
-        CriticalHits.record(player);
-        LivingEntity target = event.getEntity();
-        target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
-                SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.0f);
-        if (target.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
-        }
     }
 
     /** Perce-armure : une partie de l'armure de la cible est ignorée. */
