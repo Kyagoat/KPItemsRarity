@@ -11,11 +11,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
@@ -83,18 +85,23 @@ public final class CriticalHits {
 
     /** Applies the crit decided on impact to the projectile's damage. Called by CombatEvents. */
     public static void applyToProjectileHit(LivingIncomingDamageEvent event, LivingEntity attacker) {
-        if (!(attacker instanceof Player player) || !(event.getSource().getDirectEntity() instanceof Projectile projectile)) return;
-        Float multiplier = PENDING_PROJECTILE_MULTIPLIER.remove(projectile);
+        Float multiplier = PENDING_PROJECTILE_MULTIPLIER.remove(event.getSource().getDirectEntity());
         if (multiplier == null) return;
         event.setAmount(event.getAmount() * multiplier);
-        record(player);
+        record(attacker);
         LivingEntity target = event.getEntity();
         target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.0f);
-        if (target.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), PROJECTILE_PARTICLE_COUNT,
-                    PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPEED);
-        }
+        ((ServerLevel) target.level()).sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(),
+                PROJECTILE_PARTICLE_COUNT, PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPREAD,
+                PROJECTILE_PARTICLE_SPEED);
+    }
+
+    /** Removes the vanilla full-draw arrow crit (random bonus damage) when vanilla crits are disabled. */
+    @SubscribeEvent
+    public static void removeVanillaArrowCrit(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() || !Config.DISABLE_VANILLA_CRITS.get()) return;
+        if (event.getEntity() instanceof AbstractArrow arrow) arrow.setCritArrow(false);
     }
 
     private static void record(LivingEntity attacker) {

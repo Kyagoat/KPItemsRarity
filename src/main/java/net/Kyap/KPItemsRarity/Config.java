@@ -10,7 +10,7 @@ public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.BooleanValue DISABLE_VANILLA_CRITS = BUILDER
-            .comment("Désactive le coup critique vanilla (saut + coup). Les crits viennent alors uniquement",
+            .comment("Désactive le coup critique vanilla (saut + coup, flèche à pleine tension). Les crits viennent alors uniquement",
                      "de la chance de critique du joueur (kpitemsrarity:crit_chance, 5 % de base).")
             .define("disableVanillaCrits", true);
 
