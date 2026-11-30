@@ -64,7 +64,7 @@ public final class CombatEvents {
         resistances(event);
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         flatDamage(event, attacker);
-        CriticalHits.applyToProjectileHit(event, attacker); // après les dégâts fixes : ils sont multipliés aussi
+        CriticalHits.applyToProjectileHit(event); // après les dégâts fixes : ils sont multipliés aussi
         armorPierce(event, attacker);
     }
 

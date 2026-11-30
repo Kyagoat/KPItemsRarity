@@ -81,6 +81,7 @@ public final class CriticalHits {
         if (critical) {
             float attackerCritDamage = (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE);
             PENDING_PROJECTILE_MULTIPLIER.put(projectile, attackerCritDamage);
+            record(attacker, target);
             DummyCompat.projectileCrit(attacker, target, attackerCritDamage);
             return;
         }
@@ -88,12 +89,11 @@ public final class CriticalHits {
     }
 
     /** Applies the crit decided on impact to the projectile's damage. Called by CombatEvents. */
-    public static void applyToProjectileHit(LivingIncomingDamageEvent event, LivingEntity attacker) {
+    public static void applyToProjectileHit(LivingIncomingDamageEvent event) {
         if (!(event.getSource().getDirectEntity() instanceof Projectile projectile)) return;
         Float multiplier = PENDING_PROJECTILE_MULTIPLIER.remove(projectile);
         if (multiplier == null) return;
         event.setAmount(event.getAmount() * multiplier);
-        record(attacker, event.getEntity());
         playProjectileCritFeedback(event.getEntity());
     }
 
