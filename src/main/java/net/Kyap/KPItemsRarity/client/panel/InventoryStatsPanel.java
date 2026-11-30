@@ -16,7 +16,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -33,7 +32,6 @@ import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
 import java.util.List;
 import java.util.function.Function;
 
@@ -111,19 +109,6 @@ public final class InventoryStatsPanel {
     /** Les autres mods passent par api/KPItemsRarityClientApi.registerStatsPanel. */
     public static void registerScreen(Class<?> screen, Function<Screen, LivingEntity> subject) {
         PanelScreens.register(screen, subject);
-    }
-
-    /**
-     * La place prise par la fiche ouverte sur cet écran (x, y, largeur, hauteur), pour que les autres overlays
-     * l'évitent (JEI : voir compat/jei) ; vide si elle est fermée ou n'a pas la place.
-     */
-    public static Optional<Rect2i> area(Screen screen) {
-        if (!open || !(PanelScreens.panelScreen(screen) instanceof AbstractContainerScreen<?> containerScreen) || PanelScreens.subject(containerScreen) == null) {
-            return Optional.empty();
-        }
-        int x = PanelScreens.panelX(containerScreen);
-        if (x == PanelScreens.NO_ROOM) return Optional.empty();
-        return Optional.of(new Rect2i(x, containerScreen.getGuiTop(), WIDTH, containerScreen.getYSize()));
     }
 
     // ---------------------------------------------------------------- Bouton

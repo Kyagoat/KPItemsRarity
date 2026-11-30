@@ -23,7 +23,7 @@ public final class DummyCompat {
     private DummyCompat() {}
 
     private static final String MOD_ID = "dummmmmmy";
-    private static final String EVENTS = "net.mehvahdjukaar.dummmmmmy.common.ModEvents";
+    private static final String MOD_EVENTS_CLASS = "net.mehvahdjukaar.dummmmmmy.common.ModEvents";
 
     private static boolean looked;
     @Nullable private static Method onCrit;
@@ -46,9 +46,9 @@ public final class DummyCompat {
             looked = true;
             if (ModList.get().isLoaded(MOD_ID)) {
                 try {
-                    onCrit = Class.forName(EVENTS).getMethod("onEntityCriticalHit", Player.class, Entity.class, float.class);
+                    onCrit = Class.forName(MOD_EVENTS_CLASS).getMethod("onEntityCriticalHit", Player.class, Entity.class, float.class);
                 } catch (ReflectiveOperationException exception) {
-                    KPItemsRarity.LOGGER.warn("Dummmmmmy présent mais sans {}.onEntityCriticalHit : tirs critiques non signalés", EVENTS);
+                    KPItemsRarity.LOGGER.warn("Dummmmmmy présent mais sans {}.onEntityCriticalHit : tirs critiques non signalés", MOD_EVENTS_CLASS);
                 }
             }
         }

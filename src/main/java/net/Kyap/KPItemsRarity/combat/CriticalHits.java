@@ -46,15 +46,16 @@ public final class CriticalHits {
     /** Attackers whose next hit, melee or projectile, is a guaranteed crit. */
     private static final Set<LivingEntity> FORCED_NEXT = Collections.newSetFromMap(new WeakHashMap<>());
 
+
     /** Decides a melee crit first (HIGHEST) so other listeners see our decision and can still change it. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void decideMelee(CriticalHitEvent event) {
         Player attacker = event.getEntity();
         if (attacker.level().isClientSide()) return;
         boolean isVanillaCrit = event.isVanillaCritical() && !Config.DISABLE_VANILLA_CRITS.get();
-        boolean critical = consumeForcedCritical(attacker) || isVanillaCrit || rollCrit(attacker);
-        event.setCriticalHit(critical);
-        if (critical) {
+        boolean isCrit = consumeForcedCritical(attacker) || isVanillaCrit || rollCrit(attacker);
+        event.setCriticalHit(isCrit);
+        if (isCrit) {
             float attackerCritDamage = (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE);
             event.setDamageMultiplier(attackerCritDamage);
         }
@@ -62,8 +63,8 @@ public final class CriticalHits {
 
     /** Records the final melee crit, after every other listener (LOWEST). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void recordMelee(CriticalHitEvent event) {
-        if (event.isCriticalHit() && !event.getEntity().level().isClientSide()) record(event.getEntity(), event.getTarget());
+    public static void registerMeleeCrit(CriticalHitEvent event) {
+        if (event.isCriticalHit() && !event.getEntity().level().isClientSide()) registerCrit(event.getEntity(), event.getTarget());
     }
 
     /** Decides a projectile crit on impact, before damage: Dummmmmmy reads crits at the start of its hurt(). */
@@ -72,9 +73,12 @@ public final class CriticalHits {
         Projectile projectile = event.getProjectile();
         if (projectile.level().isClientSide() || !(projectile.getOwner() instanceof Player attacker)) return;
         if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
-        if (!consumeForcedCritical(attacker) && !rollCrit(attacker)) return;
-        record(attacker, target);
-        DummyCompat.projectileCrit(attacker, target, (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE));
+        boolean isCrit = consumeForcedCritical(attacker) || rollCrit(attacker);
+        if (isCrit) {
+            registerCrit(attacker, target);
+            float attackerCritDamage = (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE);
+            DummyCompat.projectileCrit(attacker, target, attackerCritDamage);
+        }
     }
 
     /** Multiplies a projectile hit recorded as a crit on impact. Called by CombatEvents. */
@@ -83,7 +87,8 @@ public final class CriticalHits {
         if (!(event.getSource().getEntity() instanceof Player attacker)) return;
         LivingEntity target = event.getEntity();
         if (!isCriticalNow(attacker, target)) return;
-        event.setAmount(event.getAmount() * (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE));
+        float attackerCritDamage = (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE);
+        event.setAmount(event.getAmount() * attackerCritDamage);
         playProjectileCritFeedback(target);
     }
 
@@ -104,7 +109,7 @@ public final class CriticalHits {
         if (event.getEntity() instanceof AbstractArrow arrow) arrow.setCritArrow(false);
     }
 
-    private static void record(LivingEntity attacker, Entity target) {
+    private static void registerCrit(LivingEntity attacker, Entity target) {
         LAST_CRITICAL_HIT.put(target, new CriticalHit(attacker, attacker.level().getGameTime()));
     }
 
