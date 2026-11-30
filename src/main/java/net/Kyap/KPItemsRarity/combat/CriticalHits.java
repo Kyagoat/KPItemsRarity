@@ -45,11 +45,6 @@ public final class CriticalHits {
     private static final Map<Entity, CriticalHit> LAST_CRITICAL_HIT = new WeakHashMap<>();
     /** Attackers whose next hit, melee or projectile, is a guaranteed crit. */
     private static final Set<LivingEntity> FORCED_NEXT = Collections.newSetFromMap(new WeakHashMap<>());
-    /**
-     * Crit multiplier decided on impact, waiting for the projectile's damage.
-     * Decided on impact because Dummmmmmy reads crits before the damage event.
-     */
-    private static final Map<Projectile, Float> PENDING_PROJECTILE_MULTIPLIER = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** Decides a melee crit first (HIGHEST) so other listeners see our decision and can still change it. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -71,30 +66,25 @@ public final class CriticalHits {
         if (event.isCriticalHit() && !event.getEntity().level().isClientSide()) record(event.getEntity(), event.getTarget());
     }
 
-    /** Decides a projectile crit when it hits a living entity. */
+    /** Decides a projectile crit on impact, before damage: Dummmmmmy reads crits at the start of its hurt(). */
     @SubscribeEvent
     public static void decideProjectile(ProjectileImpactEvent event) {
         Projectile projectile = event.getProjectile();
         if (projectile.level().isClientSide() || !(projectile.getOwner() instanceof Player attacker)) return;
         if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
-        boolean critical = consumeForcedCritical(attacker) || rollCrit(attacker);
-        if (critical) {
-            float attackerCritDamage = (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE);
-            PENDING_PROJECTILE_MULTIPLIER.put(projectile, attackerCritDamage);
-            record(attacker, target);
-            DummyCompat.projectileCrit(attacker, target, attackerCritDamage);
-            return;
-        }
-        PENDING_PROJECTILE_MULTIPLIER.remove(projectile); // a piercing arrow rolls again on each target
+        if (!consumeForcedCritical(attacker) && !rollCrit(attacker)) return;
+        record(attacker, target);
+        DummyCompat.projectileCrit(attacker, target, (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE));
     }
 
-    /** Applies the crit decided on impact to the projectile's damage. Called by CombatEvents. */
+    /** Multiplies a projectile hit recorded as a crit on impact. Called by CombatEvents. */
     public static void applyToProjectileHit(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getDirectEntity() instanceof Projectile projectile)) return;
-        Float multiplier = PENDING_PROJECTILE_MULTIPLIER.remove(projectile);
-        if (multiplier == null) return;
-        event.setAmount(event.getAmount() * multiplier);
-        playProjectileCritFeedback(event.getEntity());
+        if (!(event.getSource().getDirectEntity() instanceof Projectile)) return;
+        if (!(event.getSource().getEntity() instanceof Player attacker)) return;
+        LivingEntity target = event.getEntity();
+        if (!isCriticalNow(attacker, target)) return;
+        event.setAmount(event.getAmount() * (float) AttributeValues.of(attacker, ModAttributes.CRIT_DAMAGE));
+        playProjectileCritFeedback(target);
     }
 
     /** Crit sound and particles on the target, like a vanilla melee crit. */
