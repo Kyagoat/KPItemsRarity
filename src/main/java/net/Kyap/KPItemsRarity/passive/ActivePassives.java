@@ -8,6 +8,7 @@ import net.Kyap.KPItemsRarity.stats.Conditions;
 import net.Kyap.KPItemsRarity.stats.EquippedStats;
 import net.Kyap.KPItemsRarity.stats.GearSlots;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -64,14 +65,11 @@ public final class ActivePassives {
         return passives.isEmpty();
     }
 
-    /**
-     * Seulement les passifs qui réagissent à ce coup (leur réglage "hit_types", voir HitType). Passives filtre ainsi
-     * chaque moment qui a un coup (donné, reçu, infligé, subi, mortel, kill) : les effets n'ont pas à le vérifier.
-     */
-    ActivePassives reactingTo(DamageSource source) {
+    /** Only the passives reacting to this hit on this target ("hit_types", "crit_only"): effects never check these. */
+    ActivePassives reactingTo(DamageSource source, Entity target) {
         if (passives.isEmpty()) return this;
         List<PassiveDefinition> kept = new ArrayList<>();
-        for (PassiveDefinition passive : passives) if (passive.reactsTo(source)) kept.add(passive);
+        for (PassiveDefinition passive : passives) if (passive.reactsTo(source, target)) kept.add(passive);
         return new ActivePassives(kept);
     }
 

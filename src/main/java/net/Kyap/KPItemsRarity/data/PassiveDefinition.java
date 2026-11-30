@@ -3,11 +3,14 @@ package net.Kyap.KPItemsRarity.data;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.passive.HitType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -19,7 +22,7 @@ import java.util.Set;
  * Un passif, à la manière des objets légendaires de Dofus : data/<ns>/kp_passives/<nom>.json
  * {
  *   "effect": "life_steal",                   // type d'effet (voir passive/PassiveEffects)
- *   "params": { "ratio": 0.2, "below_health": 0.3, "low_ratio": 1.5 },  // "hit_types" : voir passive/HitType
+ *   "params": { "ratio": 0.2, "below_health": 0.3, "low_ratio": 1.5 },  // "hit_types" : voir passive/HitType ; "crit_only" : true
  *   "cooldown": 0,                            // secondes ; 0 = pas de recharge
  *   "and": [ { "effect": "...", "params": {} } ] // facultatif : d'autres effets du même passif (même nom, même recharge)
  * }
@@ -38,15 +41,19 @@ public class PassiveDefinition {
 
     /** Réglage "hit_types" converti au chargement ; vide s'il est absent (tous les coups comptent alors). */
     private transient Set<HitType> hitTypes = EnumSet.noneOf(HitType.class);
+    /** "crit_only" setting: the effect only reacts to critical hits. */
+    private transient boolean critOnly;
 
     /** Donne son identifiant au passif et à ses autres effets, et lit leurs types de coups. */
     public void setId(String id) {
         this.id = id;
         this.hitTypes = readHitTypes();
+        this.critOnly = flag("crit_only");
         for (PassiveDefinition part : and) {
             part.id = id;
             part.cooldown = cooldown;
             part.hitTypes = part.readHitTypes();
+            part.critOnly = part.flag("crit_only");
         }
     }
 
@@ -73,11 +80,19 @@ public class PassiveDefinition {
         return hitTypes;
     }
 
-    /** L'effet réagit-il à ce coup ? Oui s'il n'a pas de "hit_types", ou si le coup est de l'un d'eux. */
-    public boolean reactsTo(DamageSource source) {
+    /** Whether the effect reacts to this hit on this target, given its "hit_types" and "crit_only" settings. */
+    public boolean reactsTo(DamageSource source, Entity target) {
+        return matchesHitTypes(source) && (!critOnly || isCritical(source, target));
+    }
+
+    private boolean matchesHitTypes(DamageSource source) {
         if (hitTypes.isEmpty()) return true;
         for (HitType type : hitTypes) if (type.matches(source)) return true;
         return false;
+    }
+
+    private static boolean isCritical(DamageSource source, Entity target) {
+        return source.getEntity() instanceof LivingEntity attacker && CriticalHits.isCriticalNow(attacker, target);
     }
 
     public double num(String key, double fallback) {

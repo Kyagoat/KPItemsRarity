@@ -9,6 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -37,8 +38,11 @@ public final class CriticalHits {
     private static final double PROJECTILE_PARTICLE_SPREAD = 0.3;
     private static final double PROJECTILE_PARTICLE_SPEED = 0.2;
 
-    /** Game tick of each attacker's last crit. */
-    private static final Map<LivingEntity, Long> LAST_CRITICAL_TICK = new WeakHashMap<>();
+    /** Who last landed a crit on a target, and on which game tick. */
+    private record CriticalHit(LivingEntity attacker, long tick) {}
+
+    /** Last crit received by each target. */
+    private static final Map<Entity, CriticalHit> LAST_CRITICAL_HIT = new WeakHashMap<>();
     /** Attackers whose next hit, melee or projectile, is a guaranteed crit. */
     private static final Set<LivingEntity> FORCED_NEXT = Collections.newSetFromMap(new WeakHashMap<>());
     /**
@@ -64,7 +68,7 @@ public final class CriticalHits {
     /** Records the final melee crit, after every other listener (LOWEST). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void recordMelee(CriticalHitEvent event) {
-        if (event.isCriticalHit() && !event.getEntity().level().isClientSide()) record(event.getEntity());
+        if (event.isCriticalHit() && !event.getEntity().level().isClientSide()) record(event.getEntity(), event.getTarget());
     }
 
     /** Decides a projectile crit when it hits a living entity. */
@@ -85,14 +89,20 @@ public final class CriticalHits {
 
     /** Applies the crit decided on impact to the projectile's damage. Called by CombatEvents. */
     public static void applyToProjectileHit(LivingIncomingDamageEvent event, LivingEntity attacker) {
-        Float multiplier = PENDING_PROJECTILE_MULTIPLIER.remove(event.getSource().getDirectEntity());
+        if (!(event.getSource().getDirectEntity() instanceof Projectile projectile)) return;
+        Float multiplier = PENDING_PROJECTILE_MULTIPLIER.remove(projectile);
         if (multiplier == null) return;
         event.setAmount(event.getAmount() * multiplier);
-        record(attacker);
-        LivingEntity target = event.getEntity();
-        target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
+        record(attacker, event.getEntity());
+        playProjectileCritFeedback(event.getEntity());
+    }
+
+    /** Crit sound and particles on the target, like a vanilla melee crit. */
+    private static void playProjectileCritFeedback(LivingEntity target) {
+        ServerLevel level = (ServerLevel) target.level();
+        level.playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0f, 1.0f);
-        ((ServerLevel) target.level()).sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(),
+        level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(),
                 PROJECTILE_PARTICLE_COUNT, PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPREAD, PROJECTILE_PARTICLE_SPREAD,
                 PROJECTILE_PARTICLE_SPEED);
     }
@@ -104,14 +114,14 @@ public final class CriticalHits {
         if (event.getEntity() instanceof AbstractArrow arrow) arrow.setCritArrow(false);
     }
 
-    private static void record(LivingEntity attacker) {
-        LAST_CRITICAL_TICK.put(attacker, attacker.level().getGameTime());
+    private static void record(LivingEntity attacker, Entity target) {
+        LAST_CRITICAL_HIT.put(target, new CriticalHit(attacker, attacker.level().getGameTime()));
     }
 
-    /** Whether the attacker's current hit is a crit. */
-    public static boolean isCriticalNow(LivingEntity attacker) {
-        Long tick = LAST_CRITICAL_TICK.get(attacker);
-        return tick != null && tick == attacker.level().getGameTime();
+    /** Whether the attacker's current hit on this target is a crit. */
+    public static boolean isCriticalNow(LivingEntity attacker, Entity target) {
+        CriticalHit hit = LAST_CRITICAL_HIT.get(target);
+        return hit != null && hit.attacker() == attacker && hit.tick() == attacker.level().getGameTime();
     }
 
     /** Makes the attacker's next hit, melee or projectile, a crit. */
