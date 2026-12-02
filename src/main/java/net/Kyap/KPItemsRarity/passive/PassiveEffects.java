@@ -5,8 +5,7 @@ import net.Kyap.KPItemsRarity.passive.effect.attack.ArmorIgnore;
 import net.Kyap.KPItemsRarity.passive.effect.attack.BonusDamage;
 import net.Kyap.KPItemsRarity.passive.effect.attack.ChargedStrike;
 import net.Kyap.KPItemsRarity.passive.effect.attack.ContextDamage;
-import net.Kyap.KPItemsRarity.passive.effect.attack.CritEffect;
-import net.Kyap.KPItemsRarity.passive.effect.attack.CritExplosion;
+import net.Kyap.KPItemsRarity.passive.effect.attack.Explosion;
 import net.Kyap.KPItemsRarity.passive.effect.attack.DistanceBonus;
 import net.Kyap.KPItemsRarity.passive.effect.attack.FallingStrike;
 import net.Kyap.KPItemsRarity.passive.effect.attack.FamilyDamage;
@@ -73,7 +72,7 @@ public final class PassiveEffects {
                 // coup lancé, coup donné
                 new ChargedStrike(), new BonusDamage(), new FlatDamage(), new FamilyDamage(), new ContextDamage(), new TargetStateBonus(),
                 new DistanceBonus(), new StrengthInWater(), new FallingStrike(), new SprintCharge(), new MissingHealthBonus(),
-                new ArmorIgnore(), new CritEffect(), new CritExplosion(), new CrouchGuard(), new AllyStrength(), new Ignite(),
+                new ArmorIgnore(), new Explosion(), new CrouchGuard(), new AllyStrength(), new Ignite(),
                 // coup reçu (renvoi des projectiles avant l'esquive), chute
                 new CallAllies(), new Dodge(), new DamageReduction(), new FamilyResistance(), new FallBounce(), new Repel(),
                 // PV perdus, coup mortel

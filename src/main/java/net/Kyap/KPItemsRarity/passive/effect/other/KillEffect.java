@@ -1,8 +1,8 @@
 package net.Kyap.KPItemsRarity.passive.effect.other;
 
+import net.Kyap.KPItemsRarity.combat.CriticalHits;
 import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.passive.Allies;
-import net.Kyap.KPItemsRarity.passive.CritTracker;
 import net.Kyap.KPItemsRarity.passive.PassiveCooldowns;
 import net.Kyap.KPItemsRarity.passive.PassiveEffect;
 import net.Kyap.KPItemsRarity.passive.effect.common.Effects;
@@ -36,7 +36,7 @@ public final class KillEffect implements PassiveEffect {
             if (stacks > 1 && current != null) amplifier = Math.min(stacks - 1, current.getAmplifier() + 1);
             killer.addEffect(new MobEffectInstance(effect.getEffect(), effect.getDuration(), amplifier, false, false, true), killer);
         }
-        if (passive.flag("next_crit")) CritTracker.forceNext(killer);
+        if (passive.flag("next_crit")) CriticalHits.forceNext(killer);
         if (passive.flag("drop_aggro")) {
             for (Mob mob : killer.level().getEntitiesOfClass(Mob.class, killer.getBoundingBox().inflate(16), candidate -> Allies.targets(candidate, killer))) {
                 Allies.forget(mob);
