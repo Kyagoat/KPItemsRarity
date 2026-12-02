@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:iron_leggings"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:iron",
+  "stats": {
+    "resistance": [
+      1,
+      1
+    ],
+    "knockback_resistance": [
+      4,
+      6
+    ]
+  }
+}

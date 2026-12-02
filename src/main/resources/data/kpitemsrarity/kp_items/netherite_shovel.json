@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:netherite_shovel"
+  ],
+  "tier": 4,
+  "rarity": "common",
+  "stats": {
+    "harvest": [
+      30,
+      45
+    ],
+    "wisdom": [
+      20,
+      30
+    ]
+  }
+}

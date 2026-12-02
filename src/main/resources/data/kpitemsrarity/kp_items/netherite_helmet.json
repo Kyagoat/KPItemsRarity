@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:netherite_helmet"
+  ],
+  "tier": 4,
+  "rarity": "common",
+  "set": "kpitemsrarity:netherite",
+  "stats": {
+    "toughness": [
+      1,
+      2
+    ],
+    "explosion_resistance": [
+      6,
+      9
+    ]
+  }
+}

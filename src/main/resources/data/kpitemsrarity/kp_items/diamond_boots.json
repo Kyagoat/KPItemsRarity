@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:diamond_boots"
+  ],
+  "tier": 3,
+  "rarity": "common",
+  "set": "kpitemsrarity:diamond",
+  "stats": {
+    "vitality": [
+      1,
+      2
+    ],
+    "knockback_resistance": [
+      5,
+      8
+    ]
+  }
+}

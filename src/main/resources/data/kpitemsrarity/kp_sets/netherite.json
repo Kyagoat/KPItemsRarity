@@ -1,0 +1,11 @@
+{
+  "bonuses": {
+    "2": {
+      "explosion_resistance": 5
+    },
+    "4": {
+      "toughness": 1,
+      "explosion_resistance": 7
+    }
+  }
+}

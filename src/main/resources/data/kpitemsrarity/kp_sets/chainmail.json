@@ -1,0 +1,10 @@
+{
+  "bonuses": {
+    "2": {
+      "projectile_resistance": 3
+    },
+    "4": {
+      "projectile_resistance": 7
+    }
+  }
+}

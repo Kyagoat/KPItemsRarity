@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:chainmail_leggings"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:chainmail",
+  "stats": {
+    "projectile_resistance": [
+      6,
+      9
+    ],
+    "agility": [
+      1,
+      2
+    ]
+  }
+}

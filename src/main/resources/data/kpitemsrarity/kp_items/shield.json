@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:shield"
+  ],
+  "tier": 1,
+  "rarity": "common",
+  "stats": {
+    "knockback_resistance": [
+      9,
+      13
+    ],
+    "resistance": [
+      1,
+      1
+    ]
+  }
+}

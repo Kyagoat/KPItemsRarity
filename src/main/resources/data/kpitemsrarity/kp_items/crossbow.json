@@ -1,0 +1,21 @@
+{
+  "items": [
+    "minecraft:crossbow"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "stats": {
+    "arrow_damage": [
+      5,
+      10
+    ],
+    "strength": [
+      7,
+      10
+    ],
+    "critical": [
+      3,
+      5
+    ]
+  }
+}

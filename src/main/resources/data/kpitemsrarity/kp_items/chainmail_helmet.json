@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:chainmail_helmet"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:chainmail",
+  "stats": {
+    "projectile_resistance": [
+      6,
+      9
+    ],
+    "critical": [
+      2,
+      3
+    ]
+  }
+}

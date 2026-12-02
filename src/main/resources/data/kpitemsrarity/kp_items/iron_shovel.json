@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:iron_shovel"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "stats": {
+    "harvest": [
+      16,
+      25
+    ],
+    "wisdom": [
+      11,
+      16
+    ]
+  }
+}

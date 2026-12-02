@@ -1,4 +1,4 @@
-# Items Rarity Mod
+# KP Items Rarity
 
 A Minecraft 1.20.1 Forge mod that adds item rarity tiers (heavily inspired by the Tierify and Tiered mods).
 
@@ -8,7 +8,7 @@ I wanted a mod like Tierify for my RPG / SMP / RP modpack for me and my friends,
 
 ## Item Rarity Upgrade System
 
-Weapons and armor can be upgraded in rarity using a special **Upgraded Anvil**.
+## Dependencies
 
 Each upgrade consumes:
 - 1 rarity material (Manganese, Bismuth, or Osmium)

@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:iron_boots"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:iron",
+  "stats": {
+    "vitality": [
+      1,
+      2
+    ],
+    "fall": [
+      1,
+      1
+    ]
+  }
+}

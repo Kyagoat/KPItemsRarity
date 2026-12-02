@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:diamond_chestplate"
+  ],
+  "tier": 3,
+  "rarity": "common",
+  "set": "kpitemsrarity:diamond",
+  "stats": {
+    "vitality": [
+      1,
+      2
+    ],
+    "resistance": [
+      1,
+      1
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:netherite_chestplate"
+  ],
+  "tier": 4,
+  "rarity": "common",
+  "set": "kpitemsrarity:netherite",
+  "stats": {
+    "vitality": [
+      2,
+      3
+    ],
+    "toughness": [
+      1,
+      1
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "bonuses": {
+    "2": {
+      "resistance": 1
+    },
+    "4": {
+      "resistance": 1,
+      "vitality": 1
+    }
+  }
+}

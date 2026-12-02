@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:diamond_hoe"
+  ],
+  "tier": 3,
+  "rarity": "common",
+  "stats": {
+    "harvest": [
+      22,
+      33
+    ],
+    "wisdom": [
+      15,
+      22
+    ]
+  }
+}

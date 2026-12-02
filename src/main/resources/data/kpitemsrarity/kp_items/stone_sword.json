@@ -1,0 +1,21 @@
+{
+  "items": [
+    "minecraft:stone_sword"
+  ],
+  "tier": 1,
+  "rarity": "common",
+  "stats": {
+    "damage": [
+      4,
+      5
+    ],
+    "strength": [
+      5,
+      7
+    ],
+    "critical": [
+      2,
+      3
+    ]
+  }
+}

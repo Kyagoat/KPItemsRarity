@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:golden_leggings"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:golden",
+  "stats": {
+    "wisdom": [
+      16,
+      24
+    ],
+    "luck": [
+      7,
+      11
+    ]
+  }
+}

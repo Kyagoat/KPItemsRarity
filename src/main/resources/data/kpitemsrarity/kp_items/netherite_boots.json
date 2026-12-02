@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:netherite_boots"
+  ],
+  "tier": 4,
+  "rarity": "common",
+  "set": "kpitemsrarity:netherite",
+  "stats": {
+    "knockback_resistance": [
+      10,
+      15
+    ],
+    "vitality": [
+      1,
+      2
+    ]
+  }
+}

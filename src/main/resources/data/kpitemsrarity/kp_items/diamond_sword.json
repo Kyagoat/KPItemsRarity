@@ -1,0 +1,22 @@
+{
+  "items": [
+    "minecraft:diamond_sword"
+  ],
+  "tier": 3,
+  "rarity": "common",
+  "set": "kpitemsrarity:diamond",
+  "stats": {
+    "damage": [
+      6,
+      7
+    ],
+    "strength": [
+      9,
+      13
+    ],
+    "critical": [
+      4,
+      6
+    ]
+  }
+}

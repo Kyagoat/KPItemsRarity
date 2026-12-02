@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:turtle_helmet"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "stats": {
+    "apnea": [
+      1,
+      2
+    ],
+    "vitality": [
+      1,
+      2
+    ]
+  }
+}

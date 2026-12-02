@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:golden_shovel"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "stats": {
+    "harvest": [
+      16,
+      25
+    ],
+    "luck": [
+      7,
+      11
+    ]
+  }
+}

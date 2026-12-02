@@ -1,0 +1,12 @@
+{
+  "attribute": "kpitemsrarity:prospecting",
+  "operation": "add_value",
+  "scale": 0.01,
+  "format": "int",
+  "color": "#7BE0A5",
+  "category": "utility",
+  "order": 500,
+  "rune_power": 1,
+  "exo": true,
+  "weight": 0.6
+}

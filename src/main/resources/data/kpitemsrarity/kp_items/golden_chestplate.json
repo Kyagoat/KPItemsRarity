@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:golden_chestplate"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:golden",
+  "stats": {
+    "luck": [
+      8,
+      12
+    ],
+    "vitality": [
+      1,
+      2
+    ]
+  }
+}

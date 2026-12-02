@@ -1,0 +1,22 @@
+{
+  "items": [
+    "minecraft:netherite_sword"
+  ],
+  "tier": 4,
+  "rarity": "common",
+  "set": "kpitemsrarity:netherite",
+  "stats": {
+    "damage": [
+      7,
+      8
+    ],
+    "strength": [
+      12,
+      18
+    ],
+    "critical": [
+      6,
+      9
+    ]
+  }
+}

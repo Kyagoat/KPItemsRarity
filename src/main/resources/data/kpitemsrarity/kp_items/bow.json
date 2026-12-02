@@ -1,0 +1,21 @@
+{
+  "items": [
+    "minecraft:bow"
+  ],
+  "tier": 1,
+  "rarity": "common",
+  "stats": {
+    "arrow_damage": [
+      0,
+      5
+    ],
+    "draw_speed": [
+      7,
+      10
+    ],
+    "critical": [
+      2,
+      3
+    ]
+  }
+}

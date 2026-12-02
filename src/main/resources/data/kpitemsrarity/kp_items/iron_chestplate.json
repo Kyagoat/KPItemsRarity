@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:iron_chestplate"
+  ],
+  "tier": 2,
+  "rarity": "common",
+  "set": "kpitemsrarity:iron",
+  "stats": {
+    "vitality": [
+      1,
+      2
+    ],
+    "resistance": [
+      1,
+      1
+    ]
+  }
+}

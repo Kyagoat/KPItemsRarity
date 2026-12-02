@@ -1,0 +1,18 @@
+{
+  "items": [
+    "minecraft:diamond_leggings"
+  ],
+  "tier": 3,
+  "rarity": "common",
+  "set": "kpitemsrarity:diamond",
+  "stats": {
+    "toughness": [
+      1,
+      1
+    ],
+    "vitality": [
+      1,
+      1
+    ]
+  }
+}
