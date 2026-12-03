@@ -15,6 +15,12 @@ import java.util.function.Supplier;
  */
 public final class LiveCard {
     private static final long REFRESH_MS = 250;
+    /** How long a scrolling card keeps the mouse wheel after it was last drawn. */
+    private static final long WHEEL_WINDOW_MS = 150;
+
+    /** The last card drawn with a scrolling body, and when: it gets the mouse wheel (see CardWheel). */
+    @Nullable private static LiveCard latestScrolling;
+    private static long latestScrollingAt;
 
     private final CardScroll scroll = new CardScroll();
     @Nullable private Object key;
@@ -54,7 +60,12 @@ public final class LiveCard {
             card = built;
             builtAt = now;
         }
-        return CardRenderer.render(graphics, font, card, size, scroll, anchorX, anchorY, z);
+        CardRenderer.Placement placement = CardRenderer.render(graphics, font, card, size, scroll, anchorX, anchorY, z);
+        if (placement.viewport().scrolling()) {
+            latestScrolling = this;
+            latestScrollingAt = now;
+        }
+        return placement;
     }
 
     /** Depuis quand la clé actuelle est affichée (pour les animations qui attendent un peu : nom qui défile). */
@@ -65,5 +76,11 @@ public final class LiveCard {
     /** Un cran de molette ; vrai si le corps a défilé. */
     public boolean wheel(double deltaY) {
         return scroll.wheel(deltaY);
+    }
+
+    /** Scrolls the card that was just drawn with a scrolling body; false if none is shown or it is at its end. */
+    static boolean wheelLatestScrolling(double deltaY) {
+        if (latestScrolling == null || Util.getMillis() - latestScrollingAt > WHEEL_WINDOW_MS) return false;
+        return latestScrolling.wheel(deltaY);
     }
 }

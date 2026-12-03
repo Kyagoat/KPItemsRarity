@@ -124,12 +124,10 @@ public final class SetCard {
         openSet = null;
     }
 
-    /** Molette pendant que la carte est figée : fait défiler les bonus (l'en-tête reste). */
+    /** While the card is frozen, the screen behind never gets the wheel (CardWheel scrolls the card itself). */
     @SubscribeEvent
     public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
-        if (!isOpen()) return;
-        SHOWN.wheel(event.getScrollDeltaY());
-        event.setCanceled(true);
+        if (isOpen()) event.setCanceled(true);
     }
 
     // ---------------------------------------------------------------- En-tête
