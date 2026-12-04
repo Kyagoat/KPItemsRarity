@@ -1,14 +1,12 @@
 # KP Items Rarity
 
-A Minecraft 1.20.1 Forge mod that adds item rarity tiers (heavily inspired by the Tierify and Tiered mods).
+A Minecraft 1.21.1 Neoforge mod that adds item rarity tiers with RPG like statistics.
 
 This mod aims to provide an alternative to Tierify for Forge 1.20.1 modpacks.
 Since Tierify is not fully compatible with Connector Sinytra—which I wanted to include in my modpack. I decided to recreate some of its features with inspired adjustments.
 I wanted a mod like Tierify for my RPG / SMP / RP modpack for me and my friends, so I decided to make my first mod.
 
 ## Item Rarity Upgrade System
-
-## Dependencies
 
 Each upgrade consumes:
 - 1 rarity material (Manganese, Bismuth, or Osmium)
