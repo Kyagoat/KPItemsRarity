@@ -2,19 +2,13 @@ package net.Kyap.KPItemsRarity.client.tooltip.item;
 
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.client.ShareKey;
-import net.Kyap.KPItemsRarity.client.tooltip.card.CardRenderer;
 import net.Kyap.KPItemsRarity.client.tooltip.card.LiveCard;
 import net.Kyap.KPItemsRarity.client.tooltip.compat.TooltipStacks;
 import net.Kyap.KPItemsRarity.client.tooltip.setcard.SetCard;
-import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,16 +20,12 @@ import java.util.List;
  * ({@link ItemCard}) et le confie au moteur commun des fenêtres, qui le garde d'une image à l'autre ({@link LiveCard}).
  * Alt maintenu sur une pièce de panoplie : la carte de panoplie la remplace.
  */
-@EventBusSubscriber(modid = KPItemsRarity.MOD_ID, value = Dist.CLIENT)
 public final class RpgTooltip {
     private RpgTooltip() {}
 
     private static final int Z = 400;
-    /** La molette n'est retenue que si une infobulle qui défile vient d'être dessinée. */
-    private static final long WHEEL_WINDOW_MS = 150;
 
     private static final LiveCard SHOWN = new LiveCard();
-    private static long lastScrollingRender;
     private static boolean warned;
 
     /** Ce que montre l'infobulle : l'objet, comparé par son contenu, pas par sa case. */
@@ -74,9 +64,8 @@ public final class RpgTooltip {
     private static void draw(GuiGraphics graphics, Font font, List<ClientTooltipComponent> lines, ItemStack stack, int mouseX, int mouseY) {
         try {
             Hovered key = new Hovered(stack.copy());
-            CardRenderer.Placement shown = SHOWN.render(graphics, font, key, ForeignLines.signature(lines),
+            SHOWN.render(graphics, font, key, ForeignLines.signature(lines),
                     () -> ItemCard.of(stack, lines, font, SHOWN.shownSince()), mouseX, mouseY, Z);
-            if (shown.viewport().scrolling()) lastScrollingRender = Util.getMillis();
         } catch (RuntimeException exception) {
             // Pas de repli sur une infobulle texte : le bug est signalé une fois dans le journal, rien n'est affiché.
             if (!warned) {
@@ -84,12 +73,5 @@ public final class RpgTooltip {
                 KPItemsRarity.LOGGER.error("Infobulle RPG impossible pour {}", stack, exception);
             }
         }
-    }
-
-    /** Molette sur un objet dont l'infobulle défile : c'est le corps de l'infobulle qui défile, pas l'écran. */
-    @SubscribeEvent
-    public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
-        if (Util.getMillis() - lastScrollingRender > WHEEL_WINDOW_MS) return;
-        if (SHOWN.wheel(event.getScrollDeltaY())) event.setCanceled(true);
     }
 }
