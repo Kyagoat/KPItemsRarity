@@ -56,8 +56,10 @@ final class ItemHeader implements Card.Header {
         this.stack = stack;
         this.shownSince = shownSince;
         this.accent = Palette.rarity(rarity);
+        // Name: base rarity (how hard to get). Frame and label: this copy's rolls.
+        int nameColor = Palette.rarity(ModRarity.fromVanilla(stack.getRarity()));
         this.name = stack.getHoverName().copy().withStyle(Style.EMPTY.withBold(true)
-                .withColor(TextColor.fromRgb(Palette.mix(accent, 0xFFFFFF, 0.25f))));
+                .withColor(TextColor.fromRgb(Palette.mix(nameColor, 0xFFFFFF, 0.25f))));
         this.rarityLabel = rarityLabel(rarity, accent, stats != null ? stats.upgrades() : 0);
         MutableComponent sub = ItemTypes.typeName(stack).copy();
         if (definition != null) sub.append(" · ").append(Component.translatable("tooltip.kpitemsrarity.tier", definition.tier));
