@@ -163,7 +163,7 @@ public final class SetLayout {
     private static String slotOf(String id, ItemStack stack) {
         if (stack.getItem() instanceof ArmorItem armor) return armor.getType().getName();
         ItemDefinition definition = RarityData.itemDef(stack);
-        if (definition != null && definition.slot != null && GearSlots.ACCESSORY_SLOTS.contains(definition.slot)) return definition.slot;
+        if (GearSlots.isAccessory(definition)) return definition.slot;
         if (stack.isEmpty()) return id; // objet d'un mod absent : une case à lui
         return GearSlots.slotGroupFor(stack) == EquipmentSlotGroup.OFFHAND ? "offhand" : "mainhand";
     }

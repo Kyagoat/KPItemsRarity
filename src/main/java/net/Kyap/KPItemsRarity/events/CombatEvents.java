@@ -32,6 +32,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Effets des attributs de combat du mod (registry/ModAttributes) :
@@ -46,7 +47,7 @@ public final class CombatEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDodge(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         DamageSource source = event.getSource();
         if (source.getEntity() == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         double dodge = AttributeValues.of(player, ModAttributes.DODGE_CHANCE);

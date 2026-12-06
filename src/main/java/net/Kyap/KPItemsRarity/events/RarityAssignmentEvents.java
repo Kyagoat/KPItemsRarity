@@ -3,9 +3,9 @@ package net.Kyap.KPItemsRarity.events;
 import net.Kyap.KPItemsRarity.Config;
 import net.Kyap.KPItemsRarity.KPItemsRarity;
 import net.Kyap.KPItemsRarity.stats.ItemRolls;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -25,14 +25,12 @@ public final class RarityAssignmentEvents {
 
     @SubscribeEvent
     public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemRolls.ensureRolled(event.getCrafting(), player.getRandom());
     }
 
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
-        if (event.getEntity().level().isClientSide()) return;
         for (ItemEntity itemEntity : event.getDrops()) {
             ItemRolls.ensureRolled(itemEntity.getItem(), event.getEntity().getRandom());
         }
@@ -40,8 +38,7 @@ public final class RarityAssignmentEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         int interval = Config.INVENTORY_SCAN_INTERVAL.get();
         if (interval <= 0 || player.tickCount % interval != 0) return;
 

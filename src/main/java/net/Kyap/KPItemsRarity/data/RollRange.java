@@ -16,6 +16,11 @@ public record RollRange(int min, int max) {
     }
 
     /** Un cran de rareté de plus : le minimum devient l'ancien maximum, le maximum monte de 10 % (au moins +1). */
+    /** A negative range: a drawback, not a bonus. */
+    public boolean isMalus() {
+        return max <= 0;
+    }
+
     public RollRange upgraded() {
         return new RollRange(max, max + Math.max(1, Math.round(max * 0.10f)));
     }

@@ -5,7 +5,6 @@ import net.Kyap.KPItemsRarity.component.ModDataComponents;
 import net.Kyap.KPItemsRarity.data.ItemDefinition;
 import net.Kyap.KPItemsRarity.data.RarityData;
 import net.Kyap.KPItemsRarity.data.RollRange;
-import net.Kyap.KPItemsRarity.data.StatDefinition;
 import net.Kyap.KPItemsRarity.rarity.ItemRarity;
 import net.Kyap.KPItemsRarity.rarity.ModRarity;
 import net.minecraft.util.RandomSource;
@@ -51,11 +50,14 @@ public final class ItemRolls {
     @Nullable
     public static RollRange range(ItemDefinition definition, String statId, int upgrades) {
         RollRange range = definition.range(statId);
-        if (range == null || upgrades <= 0) return range;
-        StatDefinition stat = RarityData.stat(statId);
-        if ((stat != null && stat.base) || range.max() <= 0) return range;
+        if (range == null || !growsWithUpgrades(statId, range)) return range;
         for (int i = 0; i < upgrades; i++) range = range.upgraded();
         return range;
+    }
+
+    /** The base line (Damage) and maluses never grow with rarity upgrades. */
+    private static boolean growsWithUpgrades(String statId, RollRange range) {
+        return !RarityData.isBaseStat(statId) && !range.isMalus();
     }
 
     @Nullable
@@ -125,8 +127,7 @@ public final class ItemRolls {
         for (String stat : definition.stats.keySet()) {
             RollRange rollRange = range(definition, stat, upgrades);
             if (rollRange == null || !lines.containsKey(stat)) continue;
-            StatDefinition statDefinition = RarityData.stat(stat);
-            if (statDefinition != null && statDefinition.base) continue;
+            if (RarityData.isBaseStat(stat)) continue;
             lines.put(stat, Math.max(lines.get(stat), rollRange.max()));
         }
         store(stack, definition, lines, upgrades + 1);
