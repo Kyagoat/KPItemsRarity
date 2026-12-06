@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Donne leurs jets aux équipements qui n'en ont pas encore :
  *  - craft, drop de mob, coffres/pêche (loot/ApplyRarityLootModifier)
- *  - tout le reste via un scan léger de l'inventaire (échanges, table de forgeron, commandes...).
+ *  - tout le reste dès l'arrivée dans un emplacement (SlotRollListener), avec un scan espacé en filet de sécurité.
  * La rareté vient de la définition de l'objet (kp_items), elle n'est plus tirée au hasard.
  * Côté serveur uniquement : le client reçoit le résultat via les data components.
  */
