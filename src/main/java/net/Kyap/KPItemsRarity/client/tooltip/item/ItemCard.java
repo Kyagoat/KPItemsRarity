@@ -8,7 +8,6 @@ import net.Kyap.KPItemsRarity.client.tooltip.card.Palette;
 import net.Kyap.KPItemsRarity.client.tooltip.compat.CreateCompat;
 import net.Kyap.KPItemsRarity.client.tooltip.compat.ForeignTooltips;
 import net.Kyap.KPItemsRarity.client.tooltip.text.ItemDescriptions;
-import net.Kyap.KPItemsRarity.client.tooltip.text.LoreText;
 import net.Kyap.KPItemsRarity.client.tooltip.text.Texts;
 import net.Kyap.KPItemsRarity.component.ItemStats;
 import net.Kyap.KPItemsRarity.component.ModDataComponents;
@@ -19,6 +18,7 @@ import net.Kyap.KPItemsRarity.data.StatDefinition;
 import net.Kyap.KPItemsRarity.rarity.ItemRarity;
 import net.Kyap.KPItemsRarity.rarity.ModRarity;
 import net.Kyap.KPItemsRarity.stats.SetLayout;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -28,9 +28,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxSong;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -49,8 +53,6 @@ final class ItemCard {
     private final ItemStack stack;
     @Nullable private final ItemDefinition definition;
     @Nullable private final ItemStats stats;
-    /** Équipement du mod (il a une définition ou des jets) ; sinon un objet simple, qui a une description. */
-    private final boolean gear;
     private final Font font;
     private final List<Elem> body = new ArrayList<>();
 
@@ -59,7 +61,6 @@ final class ItemCard {
         this.font = font;
         this.definition = RarityData.itemDef(stack);
         this.stats = stack.get(ModDataComponents.STATS);
-        this.gear = definition != null || stats != null;
     }
 
     /**
@@ -73,9 +74,9 @@ final class ItemCard {
     private Card build(List<ClientTooltipComponent> vanilla, long shownSince) {
         ItemEnchantments enchantments = stack.getTagEnchantments();
         ForeignLines.Split foreign = ForeignLines.read(vanilla, stack, enchantmentNames(enchantments));
-        ItemDescriptions.Description description = gear ? null : ItemDescriptions.describe(stack);
-        // La description redit déjà les lignes vanilla (effets d'une potion...) : on ne les répète pas.
-        boolean vanillaRepeated = description != null && description.coversVanillaLines();
+        ItemDescriptions.Description values = definition != null || stats != null ? null : ItemDescriptions.values(stack);
+        // La phrase redit déjà les lignes vanilla (effets d'une potion...) : on ne les répète pas.
+        boolean vanillaRepeated = values != null && values.coversVanillaLines();
 
         StatRows.add(body, stack, definition, stats, font);
         addFood();
@@ -88,7 +89,7 @@ final class ItemCard {
         addSet();
         PassiveRows.addConditions(body, definition);
         PassiveRows.addPassives(body, definition);
-        List<Component> foreignTexts = vanillaRepeated ? List.of() : foreign.texts();
+        List<Component> foreignTexts = vanillaRepeated ? dropRepeated(foreign.texts()) : foreign.texts();
         List<String> keys = foreign.keys();
         List<Component> createSummary = CreateCompat.description(stack);
         if (!createSummary.isEmpty()) {
@@ -99,7 +100,7 @@ final class ItemCard {
             if (!Screen.hasShiftDown()) texts.addAll(foreignTexts);
             foreignTexts = texts;
         }
-        addBottomText(foreignTexts, description, foreignKeys(keys, foreign.hold()));
+        addBottomText(foreignTexts, values, foreignKeys(keys, foreign.hold()));
 
         ModRarity rarity = ItemRarity.of(stack);
         return new Card(new ItemHeader(stack, definition, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
@@ -113,6 +114,21 @@ final class ItemCard {
     }
 
     // ---------------------------------------------------------------- Corps, dans l'ordre
+
+    /**
+     * Les lignes vanilla que la phrase en couleur redit (effets d'une potion, musique d'un disque) : on les retire,
+     * mais on garde celles des autres mods (Item Descriptions).
+     */
+    private List<Component> dropRepeated(List<Component> texts) {
+        Level level = Minecraft.getInstance().level;
+        List<Component> vanilla = new ArrayList<>();
+        Item.TooltipContext context = level == null ? Item.TooltipContext.EMPTY : Item.TooltipContext.of(level);
+        stack.getItem().appendHoverText(stack, context, vanilla, TooltipFlag.NORMAL);
+        if (level != null) JukeboxSong.fromStack(level.registryAccess(), stack).ifPresent(song -> vanilla.add(song.value().description()));
+        Set<String> repeated = new HashSet<>();
+        vanilla.forEach(line -> repeated.add(line.getString()));
+        return texts.stream().filter(line -> !repeated.contains(line.getString())).toList();
+    }
 
     /** Nourriture : "+4 Nutrition", la saturation à droite. */
     private void addFood() {
@@ -214,20 +230,16 @@ final class ItemCard {
     }
 
     /**
-     * Le texte du bas, après un trait : celui des autres mods, puis le lore d'un équipement ou la description d'un
-     * objet simple. Une description automatique s'efface devant le texte que le mod de l'objet écrit déjà.
+     * Le texte du bas, après un trait : la phrase qui lit les valeurs de l'objet (effets en couleur), puis le texte
+     * des autres mods. Les descriptions et le lore viennent d'Item Descriptions (Ctrl), comme n'importe quel autre mod.
      */
-    private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description description, @Nullable Elem.Keys keys) {
-        List<Component> texts = new ArrayList<>(foreignTexts);
-        if (gear) {
-            Component lore = LoreText.item(stack, definition);
-            if (lore != null) texts.add(lore);
-        } else if (description != null && !(description.automatic() && !texts.isEmpty())) {
-            texts.addAll(description.lines());
-        }
+    private void addBottomText(List<Component> foreignTexts, @Nullable ItemDescriptions.Description values, @Nullable Elem.Keys keys) {
+        List<Component> texts = new ArrayList<>();
+        if (values != null) texts.addAll(values.lines());
+        texts.addAll(foreignTexts);
         if (texts.isEmpty()) {
-            if (keys != null) body.add(new Elem.Line(Component.empty(), keys.text())); // rare : des touches sans aucun texte
-            return;
+            if (keys == null) return;
+            texts.add(Component.empty()); // des touches sans texte : une ligne vide les porte, avec leur barre de maintien
         }
         if (!body.isEmpty()) body.add(new Elem.Rule());
         body.add(new Elem.Text(texts, Palette.TEXT_DIM, keys));

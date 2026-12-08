@@ -51,6 +51,16 @@ public final class ItemDescriptions {
         return new Description(lines, explanation != null && explanation.coversVanillaLines(), false);
     }
 
+    /**
+     * Seulement les phrases qui lisent une valeur sur l'objet (effets d'une potion, combustion...), en couleur.
+     * Le reste des descriptions vient d'Item Descriptions.
+     */
+    @Nullable
+    public static Description values(ItemStack stack) {
+        DescriptionTemplate.Filled filled = automaticWithValues(stack);
+        return filled == null ? null : new Description(List.of(filled.text()), filled.coversVanillaLines(), true);
+    }
+
     @Nullable
     private static Description automatic(ItemStack stack) {
         String key = AUTOMATIC_PREFIX + ItemCategories.of(stack);
