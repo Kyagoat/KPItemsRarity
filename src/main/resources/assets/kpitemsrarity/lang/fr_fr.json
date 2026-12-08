@@ -72,6 +72,8 @@
   "tooltip.kpitemsrarity.rpg.set_hint": "[%s]",
   "tooltip.kpitemsrarity.rpg.durability": "Durabilité : %s / %s",
   "tooltip.kpitemsrarity.rpg.speed": "%s att/s",
+  "tooltip.kpitemsrarity.rpg.drop_chance": "Chance de butin",
+  "tooltip.kpitemsrarity.rpg.decimal": ",",
   "setcard.kpitemsrarity.hover_hint": "Survole une pièce pour voir son nom",
   "setcard.kpitemsrarity.worn": "Portée",
   "setcard.kpitemsrarity.missing": "Manquante",

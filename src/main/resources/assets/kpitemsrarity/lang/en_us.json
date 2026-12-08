@@ -72,6 +72,8 @@
   "tooltip.kpitemsrarity.rpg.set_hint": "[%s]",
   "tooltip.kpitemsrarity.rpg.durability": "Durability: %s / %s",
   "tooltip.kpitemsrarity.rpg.speed": "%s att/s",
+  "tooltip.kpitemsrarity.rpg.drop_chance": "Drop chance",
+  "tooltip.kpitemsrarity.rpg.decimal": ".",
   "setcard.kpitemsrarity.hover_hint": "Hover a piece to see its name",
   "setcard.kpitemsrarity.worn": "Worn",
   "setcard.kpitemsrarity.missing": "Missing",

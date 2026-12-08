@@ -103,7 +103,7 @@ final class ItemCard {
         addBottomText(foreignTexts, values, foreignKeys(keys, foreign.hold()));
 
         ModRarity rarity = ItemRarity.of(stack);
-        return new Card(new ItemHeader(stack, definition, stats, rarity, shownSince), body, durability(), FrameStyle.of(rarity));
+        return new Card(new ItemHeader(stack, definition, stats, rarity, shownSince, foreign.dropChance()), body, durability(), FrameStyle.of(rarity));
     }
 
     @Nullable
