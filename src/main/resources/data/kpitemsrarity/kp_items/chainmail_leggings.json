@@ -3,7 +3,7 @@
     "minecraft:chainmail_leggings"
   ],
   "tier": 2,
-  "rarity": "common",
+  "rarity": "uncommon",
   "set": "kpitemsrarity:chainmail",
   "stats": {
     "projectile_resistance": [

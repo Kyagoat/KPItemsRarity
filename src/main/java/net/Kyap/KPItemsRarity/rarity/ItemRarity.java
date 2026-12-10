@@ -7,6 +7,7 @@ import net.Kyap.KPItemsRarity.data.RarityData;
 import net.Kyap.KPItemsRarity.data.RollRange;
 import net.Kyap.KPItemsRarity.stats.ItemRolls;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * La rareté d'un équipement du mod dépend de CE QU'IL A TIRÉ, pas seulement de l'objet :
@@ -18,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
  *   1 cran de forge            Légendaire
  *   2 crans de forge           Mythique
  *
- * Le champ "rarity" de sa définition est un minimum (un objet de boss peut être au moins Rare). Les autres objets
- * gardent leur rareté vanilla, ou celle que leur donnent les fichiers kp_rarity (voir RarityOverrides).
+ * Base rarity ("rarity" field of the definition) is separate: how hard the item is to get. It colors the name,
+ * never raises the rolled rarity. Other items keep their vanilla rarity, or the kp_rarity one (see RarityOverrides).
  */
 public final class ItemRarity {
     private ItemRarity() {}
@@ -32,18 +33,27 @@ public final class ItemRarity {
         ModRarity rolled = stack.get(ModDataComponents.RARITY);
         if (rolled != null) return rolled;
         ItemDefinition definition = RarityData.itemDef(stack);
-        if (definition != null) return definition.minimumRarity(); // pas encore tiré (menu créatif, JEI)
+        if (definition != null) return definition.baseRarity(); // not rolled yet (creative menu, EMI)
         return ModRarity.fromVanilla(stack.getRarity()); // kp_rarity compris : voir ItemStackMixin
     }
 
-    /** La rareté que méritent ces jets, au moins celle de la définition. */
+    /**
+     * Base rarity of any item (name color), or null to keep vanilla's.
+     * Called from getRarity: must not call stack.getRarity().
+     */
+    @Nullable
+    public static ModRarity base(ItemStack stack) {
+        ItemDefinition definition = RarityData.itemDef(stack);
+        return definition != null ? definition.baseRarity() : RarityOverrides.get(stack);
+    }
+
+    /** Rarity earned by these rolls and forge upgrades only. */
     public static ModRarity rolled(ItemDefinition definition, ItemStats stats) {
-        ModRarity fromRoll = switch (stats.upgrades()) {
+        return switch (stats.upgrades()) {
             case 0 -> byQuality(quality(definition, stats));
             case 1 -> ModRarity.LEGENDARY;
             default -> ModRarity.MYTHIC;
         };
-        return ModRarity.max(fromRoll, definition.minimumRarity());
     }
 
     private static ModRarity byQuality(float quality) {

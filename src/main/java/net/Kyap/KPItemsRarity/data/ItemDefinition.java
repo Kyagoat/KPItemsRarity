@@ -12,7 +12,7 @@ import java.util.Map;
  * {
  *   "items": ["minecraft:iron_sword"],
  *   "tier": 2,
- *   "rarity": "common",          (rareté MINIMUM ; la vraie dépend des jets et des crans de forge)
+ *   "rarity": "common",          (base rarity: how hard the item is to get; colors its name)
  *   "set": "kpitemsrarity:iron",
  *   "stats": { "strength": [6, 10], "critical": [1, 2] },
  *   "conditions": { "max_armor": 8 }   (facultatif)
@@ -38,7 +38,7 @@ public class ItemDefinition {
      */
     public Map<String, Double> conditions = new LinkedHashMap<>();
 
-    private transient ModRarity minimumRarity = ModRarity.COMMON;
+    private transient ModRarity baseRarity = ModRarity.COMMON;
 
     /** Complète la définition après lecture de son fichier (champs absents ou vides, rareté). */
     void resolve(String file) {
@@ -48,16 +48,16 @@ public class ItemDefinition {
         if (passives == null) passives = List.of();
         if (conditions == null) conditions = new LinkedHashMap<>();
         ModRarity parsed = ModRarity.fromId(rarity);
-        minimumRarity = parsed != null ? parsed : ModRarity.COMMON;
+        baseRarity = parsed != null ? parsed : ModRarity.COMMON;
     }
 
     public boolean hasConditions() {
         return !conditions.isEmpty();
     }
 
-    /** La rareté la plus basse que l'objet peut avoir (champ "rarity"). */
-    public ModRarity minimumRarity() {
-        return minimumRarity;
+    /** How hard the item is to get ("rarity" field). Not a floor: the rolled rarity can be lower. */
+    public ModRarity baseRarity() {
+        return baseRarity;
     }
 
     /** La fourchette écrite dans le fichier ([min, max] ou [valeur]), remise dans l'ordre ; null si la stat n'y est pas. */

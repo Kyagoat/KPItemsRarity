@@ -3,7 +3,7 @@
     "minecraft:netherite_boots"
   ],
   "tier": 4,
-  "rarity": "common",
+  "rarity": "epic",
   "set": "kpitemsrarity:netherite",
   "stats": {
     "knockback_resistance": [
