@@ -26,6 +26,7 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 import java.util.function.BiConsumer;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Les passifs (data/<ns>/kp_passives) : des effets à déclencheur portés par un objet ou débloqués par une
@@ -46,8 +47,7 @@ public final class Passives {
     /** Le joueur lance un coup de mêlée (avant le critique : Mèche peut le rendre critique). */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onSwing(AttackEntityEvent swingEvent) {
-        Player attacker = swingEvent.getEntity();
-        if (attacker.level().isClientSide()) return;
+        if (!(swingEvent.getEntity() instanceof ServerPlayer attacker)) return;
         PassiveEffect.Swing swing = new PassiveEffect.Swing(attacker, swingEvent.getTarget());
         ActivePassives.of(attacker).forEachByEffect((effect, passive) -> effect.onSwing(swing, passive));
     }
@@ -56,7 +56,7 @@ public final class Passives {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onOutgoing(LivingIncomingDamageEvent damageEvent) {
         DamageSource source = damageEvent.getSource();
-        if (!(source.getEntity() instanceof Player attacker) || attacker.level().isClientSide() || SplashDamage.splashing()) return;
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || SplashDamage.splashing()) return;
         applyStrengthToArrows(damageEvent, attacker);
         PassiveEffect.Attack hit = new PassiveEffect.Attack(attacker, damageEvent.getEntity(), damageEvent);
         ActivePassives.of(attacker).reactingTo(source, damageEvent.getEntity()).forEachInOrder((effect, passive) -> effect.onAttack(hit, passive));
@@ -93,7 +93,7 @@ public final class Passives {
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncoming(LivingIncomingDamageEvent incomingDamageEvent) {
-        if (!(incomingDamageEvent.getEntity() instanceof Player victim) || victim.level().isClientSide()) return;
+        if (!(incomingDamageEvent.getEntity() instanceof ServerPlayer victim)) return;
         DamageSource source = incomingDamageEvent.getSource();
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         PassiveEffect.Defense hit = new PassiveEffect.Defense(victim, source, incomingDamageEvent);
@@ -127,7 +127,7 @@ public final class Passives {
     /** Le joueur tue une créature. */
     @SubscribeEvent
     public static void onKill(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof Player killer) || killer.level().isClientSide() || killer == event.getEntity()) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer killer) || killer == event.getEntity()) return;
         PassiveEffect.Kill kill = new PassiveEffect.Kill(killer, event.getEntity(), event.getSource());
         ActivePassives.of(killer).reactingTo(event.getSource(), event.getEntity()).forEachByEffect((effect, passive) -> effect.onKill(kill, passive));
     }
@@ -135,7 +135,7 @@ public final class Passives {
     /** Le joueur va perdre des PV (armure comptée) : réduction des gros coups. Avant le test du coup mortel. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onHurt(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof Player victim) || victim.level().isClientSide() || event.getNewDamage() <= 0) return;
+        if (!(event.getEntity() instanceof ServerPlayer victim) || event.getNewDamage() <= 0) return;
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         PassiveEffect.Hurt hit = new PassiveEffect.Hurt(victim, event);
         ActivePassives.of(victim).reactingTo(event.getSource(), victim).forEachByEffect((effect, passive) -> effect.onHurt(hit, passive));
@@ -144,7 +144,7 @@ public final class Passives {
     /** Le coup tuerait le joueur. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLethal(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof Player victim) || victim.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer victim)) return;
         if (event.getNewDamage() < victim.getHealth()) return;
         PassiveEffect.Lethal hit = new PassiveEffect.Lethal(victim, event);
         ActivePassives.of(victim).reactingTo(event.getSource(), victim).anyByEffect((effect, passive) -> effect.onLethal(hit, passive));
@@ -168,7 +168,7 @@ public final class Passives {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onHeal(LivingHealEvent event) {
-        if (passiveHealing || !(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
+        if (passiveHealing || !(event.getEntity() instanceof ServerPlayer player)) return;
         ActivePassives passives = ActivePassives.of(player);
         if (passives.isEmpty()) return;
         PassiveEffect.Heal heal = new PassiveEffect.Heal(player, event);
@@ -182,7 +182,7 @@ public final class Passives {
 
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide() || player.isShiftKeyDown()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isShiftKeyDown()) return;
         PassiveEffect.Fall fall = new PassiveEffect.Fall(player, event);
         ActivePassives.of(player).anyByEffect((effect, passive) -> effect.onFall(fall, passive));
     }
@@ -216,7 +216,7 @@ public final class Passives {
 
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         PassiveEffect.Jump jump = new PassiveEffect.Jump(player);
         ActivePassives.of(player).forEachByEffect((effect, passive) -> effect.onJump(jump, passive));
     }

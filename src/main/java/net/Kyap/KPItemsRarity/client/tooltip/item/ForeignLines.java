@@ -50,7 +50,7 @@ final class ForeignLines {
 
     /** Les lignes triées : celles qui ressemblent à des stats, les images, et le texte (en phrases). */
     record Split(List<Elem> statLines, List<ClientTooltipComponent> images, List<Component> texts, List<String> keys, float hold,
-                 List<ForeignTooltips.Gauge> gauges) {}
+                 List<ForeignTooltips.Gauge> gauges, float dropChance) {}
 
     /** Le bloc vanilla des attributs ("Dans la main principale : ...") ne sert à rien : l'en-tête et les stats le disent déjà. */
     @SubscribeEvent
@@ -82,7 +82,7 @@ final class ForeignLines {
             if (stat.matches()) statLines.add(new Elem.Line(asStatLine(stat)));
             else texts.add(line);
         }
-        return new Split(statLines, images, joinBrokenLines(texts), foreign.keys(), foreign.hold(), foreign.gauges());
+        return new Split(statLines, images, joinBrokenLines(texts), foreign.keys(), foreign.hold(), foreign.gauges(), foreign.dropChance());
     }
 
     /** Empreinte des lignes (texte et couleurs) : change quand un autre mod anime son texte (barre Ponder de Create). */

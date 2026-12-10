@@ -10,6 +10,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.neoforged.neoforge.common.ItemAbilities;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,10 @@ public final class GearSlots {
 
     /** Amulette, anneau ou relique : ses stats ne comptent que dans une case d'accessoire. */
     public static boolean isAccessory(ItemStack stack) {
-        ItemDefinition definition = RarityData.itemDef(stack);
+        return isAccessory(RarityData.itemDef(stack));
+    }
+
+    public static boolean isAccessory(@Nullable ItemDefinition definition) {
         return definition != null && definition.slot != null && ACCESSORY_SLOTS.contains(definition.slot);
     }
 

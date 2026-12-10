@@ -4,7 +4,6 @@ import net.Kyap.KPItemsRarity.component.ItemStats;
 import net.Kyap.KPItemsRarity.data.ItemDefinition;
 import net.Kyap.KPItemsRarity.data.RarityData;
 import net.Kyap.KPItemsRarity.data.SetDefinition;
-import net.Kyap.KPItemsRarity.data.StatDefinition;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,8 +45,7 @@ public final class EquippedStats {
             ItemStats stats = ItemRolls.stats(stack);
             if (stats == null || !Conditions.met(entity, RarityData.itemDef(stack))) continue;
             stats.lines().forEach((statId, points) -> {
-                StatDefinition stat = RarityData.stat(statId);
-                if (stat == null || !stat.base) totals.merge(statId, points, Integer::sum); // la ligne de base (Dégâts) n'est pas un bonus
+                if (RarityData.bonusStat(statId) != null) totals.merge(statId, points, Integer::sum);
             });
             if (stats.hasExo()) totals.merge(stats.exoStat(), stats.exoValue(), Integer::sum);
         }

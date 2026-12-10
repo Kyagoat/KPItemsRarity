@@ -75,6 +75,19 @@ public final class RarityData {
         return STATS.get().get(id);
     }
 
+    /** The item's base line (Damage): it replaces the vanilla value, it is not a bonus. */
+    public static boolean isBaseStat(String id) {
+        StatDefinition stat = stat(id);
+        return stat != null && stat.base;
+    }
+
+    /** The stat if it is a known bonus line (any line but the base one), else null. */
+    @Nullable
+    public static StatDefinition bonusStat(String id) {
+        StatDefinition stat = stat(id);
+        return stat != null && !stat.base ? stat : null;
+    }
+
     /** Toutes les stats, dans l'ordre d'affichage. */
     public static List<StatDefinition> statsSorted() {
         return STAT_ORDER.get();

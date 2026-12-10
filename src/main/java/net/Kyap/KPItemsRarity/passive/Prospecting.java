@@ -5,6 +5,7 @@ import net.Kyap.KPItemsRarity.data.PassiveDefinition;
 import net.Kyap.KPItemsRarity.passive.effect.other.ContextProspection;
 import net.Kyap.KPItemsRarity.registry.ModAttributes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +37,7 @@ public final class Prospecting {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onDrops(LivingDropsEvent event) {
-        if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide() || event.getDrops().isEmpty()) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getDrops().isEmpty()) return;
         double bonus = of(player);
         if (bonus <= 0) return;
         for (ItemEntity drop : event.getDrops()) {

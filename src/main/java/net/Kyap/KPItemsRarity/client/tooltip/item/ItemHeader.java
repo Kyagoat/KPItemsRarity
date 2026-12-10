@@ -16,6 +16,7 @@ import net.Kyap.KPItemsRarity.stats.ItemRolls;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -37,6 +38,9 @@ import org.jetbrains.annotations.Nullable;
  *   Épée · Palier 4               ╔════╗     type, palier
  *   ⚔ 9  (7 - 9)                  ║ 🗡 ║     valeur de base en grand (dégâts ou armure)
  *   1.6 att/s                     ╚════╝     aperçu de l'objet qui lévite et se retourne
+ *
+ * Dans Field Guide, la chance de butin de l'objet prend la place de la valeur de base : "♣ 25 %" en grand, sa jauge
+ * et son libellé dessous.
  */
 final class ItemHeader implements Card.Header {
     private static final int PAD = 7, NAME_H = 11, SUBTITLE_H = 10, ICON_TOP = PAD + 12;
@@ -48,11 +52,14 @@ final class ItemHeader implements Card.Header {
     private final Component rarityLabel;
     private final Component subtitle;
     @Nullable private final BaseValue base;
+    @Nullable private final DropChance chance;
     private final int accent;
     /** Taille de l'aperçu de l'objet (la même pour tous les objets). */
     private final int icon = ClientConfig.iconSize();
 
-    ItemHeader(ItemStack stack, @Nullable ItemDefinition definition, @Nullable ItemStats stats, ModRarity rarity, long shownSince) {
+    /** @param dropChance chance de butin en pourcent (Field Guide), ou -1 */
+    ItemHeader(ItemStack stack, @Nullable ItemDefinition definition, @Nullable ItemStats stats, ModRarity rarity, long shownSince,
+               float dropChance) {
         this.stack = stack;
         this.shownSince = shownSince;
         this.accent = Palette.rarity(rarity);
@@ -63,6 +70,7 @@ final class ItemHeader implements Card.Header {
         if (definition != null) sub.append(" · ").append(Component.translatable("tooltip.kpitemsrarity.tier", definition.tier));
         this.subtitle = sub;
         this.base = BaseValue.of(stack, definition, stats);
+        this.chance = dropChance >= 0 ? new DropChance(dropChance) : null;
     }
 
     /** "✦✦ Épique" : la rareté, avec une étoile par cran gagné à la forge. */
@@ -76,14 +84,15 @@ final class ItemHeader implements Card.Header {
     @Override
     public int width(Font font) {
         int nameLine = Math.min(font.width(name), ScrollingName.MAX_WIDTH) + 12 + font.width(rarityLabel);
-        int textBesideIcon = Math.max(font.width(subtitle), base != null ? base.width(font) : 0) + icon + 10;
+        int besides = Math.max(base != null ? base.width(font) : 0, chance != null ? chance.width(font) : 0);
+        int textBesideIcon = Math.max(font.width(subtitle), besides) + icon + 10;
         return Math.max(nameLine, textBesideIcon);
     }
 
     /** Assez haut pour le texte (nom, type, valeur de base) et pour l'aperçu, le plus haut des deux. */
     @Override
     public int height() {
-        int textBottom = PAD + NAME_H + SUBTITLE_H + (base != null ? base.height() + 3 : 0) - 3;
+        int textBottom = PAD + NAME_H + SUBTITLE_H + (base != null ? base.height() + 3 : 0) + (chance != null ? DropChance.HEIGHT + 3 : 0) - 3;
         int iconBottom = ICON_TOP + icon + 3;
         return Math.max(textBottom, iconBottom) + PAD - 2;
     }
@@ -96,7 +105,11 @@ final class ItemHeader implements Card.Header {
         y += NAME_H;
         graphics.drawString(font, subtitle, left, y, Palette.TEXT_DIM, true);
         y += SUBTITLE_H;
-        if (base != null) base.draw(graphics, font, left, y + 3);
+        if (base != null) {
+            base.draw(graphics, font, left, y + 3);
+            y += base.height() + 3;
+        }
+        if (chance != null) chance.draw(graphics, font, left, y + 3);
         drawIcon(graphics, right - icon, top + ICON_TOP);
     }
 
@@ -198,6 +211,52 @@ final class ItemHeader implements Card.Header {
             graphics.pose().popPose();
             if (!range.isEmpty()) graphics.drawString(font, range, valueX + (int) (font.width(value) * 1.5f) + 4, y + 4, Palette.TEXT_FAINT, true);
             if (!label.getString().isEmpty()) graphics.drawString(font, label, valueX, y + 14, Palette.TEXT_DIM, true);
+        }
+    }
+
+    // ---------------------------------------------------------------- Chance de butin
+
+    /** "♣ 25 %" en grand, une jauge fine dessous, puis "Chance de butin". La couleur dit si c'est courant ou rare. */
+    record DropChance(float percent) {
+        static final int HEIGHT = 27;
+        private static final int BAR_WIDTH = 46;
+
+        private String value() {
+            String number;
+            if (percent >= 10 || percent == Math.rint(percent)) number = String.valueOf(Math.round(percent));
+            else number = String.format(java.util.Locale.ROOT, percent >= 1 ? "%.1f" : "%.2f", percent).replaceAll("\\.?0+$", "");
+            String separator = Language.getInstance().getOrDefault("tooltip.kpitemsrarity.rpg.decimal", ".");
+            return number.replace(".", separator) + " %";
+        }
+
+        private int color() {
+            if (percent >= 50) return Palette.POSITIVE;
+            if (percent >= 10) return Palette.TEXT;
+            return Palette.OVERMAX;
+        }
+
+        private Component label() {
+            return Component.translatable("tooltip.kpitemsrarity.rpg.drop_chance");
+        }
+
+        int width(Font font) {
+            return 12 + Math.max(Math.max((int) (font.width(value()) * 1.5f), BAR_WIDTH), font.width(label()));
+        }
+
+        void draw(GuiGraphics graphics, Font font, int x, int y) {
+            int color = color();
+            graphics.drawString(font, "♣", x, y + 2, color, true);
+            int valueX = x + 12;
+            graphics.pose().pushPose();
+            graphics.pose().translate(valueX, y, 0);
+            graphics.pose().scale(1.5f, 1.5f, 1.0f);
+            graphics.drawString(font, value(), 0, 0, color, true);
+            graphics.pose().popPose();
+            // La jauge suit la racine de la chance : 1 % se voit encore, 100 % la remplit.
+            int barY = y + 14, filled = Math.max(1, Math.round(BAR_WIDTH * (float) Math.sqrt(percent / 100f)));
+            graphics.fill(valueX, barY, valueX + BAR_WIDTH, barY + 2, 0xFF000000 | Palette.TEXT_FAINT);
+            graphics.fill(valueX, barY, valueX + filled, barY + 2, 0xFF000000 | color);
+            graphics.drawString(font, label(), valueX, barY + 5, Palette.TEXT_DIM, true);
         }
     }
 

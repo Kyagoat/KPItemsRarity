@@ -71,7 +71,7 @@ public final class ItemTypes {
         if (type != null) return type;
         // Équipement du mod sans classe vanilla : son emplacement d'accessoire ("ring"...), sinon "Équipement".
         ItemDefinition definition = RarityData.itemDef(stack);
-        if (definition != null) return definition.slot != null && GearSlots.ACCESSORY_SLOTS.contains(definition.slot) ? definition.slot : "gear";
+        if (definition != null) return GearSlots.isAccessory(definition) ? definition.slot : "gear";
         return "material";
     }
 

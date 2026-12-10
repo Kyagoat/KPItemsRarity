@@ -5,7 +5,6 @@ import net.Kyap.KPItemsRarity.component.ModDataComponents;
 import net.Kyap.KPItemsRarity.data.ItemDefinition;
 import net.Kyap.KPItemsRarity.data.RarityData;
 import net.Kyap.KPItemsRarity.data.RollRange;
-import net.Kyap.KPItemsRarity.data.StatDefinition;
 import net.Kyap.KPItemsRarity.stats.ItemRolls;
 import net.minecraft.world.item.ItemStack;
 
@@ -69,9 +68,8 @@ public final class ItemRarity {
         float total = 0;
         int count = 0;
         for (String statId : stats.lines().keySet()) {
-            StatDefinition stat = RarityData.stat(statId);
             RollRange range = ItemRolls.range(definition, statId, stats.upgrades());
-            if (range == null || stat != null && stat.base) continue;
+            if (range == null || RarityData.isBaseStat(statId)) continue;
             total += range.position(stats.get(statId));
             count++;
         }

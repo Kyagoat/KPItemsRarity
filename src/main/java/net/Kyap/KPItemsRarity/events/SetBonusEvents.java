@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Bonus de panoplie : modificateurs "transient" posés directement sur le joueur
@@ -47,7 +48,7 @@ public final class SetBonusEvents {
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         // Changer d'objet dans la barre rapide déclenche cet event : on ne recalcule que si une pièce de panoplie,
         // une pièce à condition ou une pièce d'armure (l'Armure totale compte dans les conditions) bouge.
         if (isSetPiece(event.getFrom()) || isSetPiece(event.getTo()) || hasConditions(event.getFrom()) || hasConditions(event.getTo())
@@ -132,8 +133,8 @@ public final class SetBonusEvents {
             var stats = ItemRolls.stats(stack);
             if (stats == null) return;
             stats.pointsWithExo().forEach((statId, value) -> {
-                StatDefinition stat = RarityData.stat(statId);
-                if (stat == null || stat.base || value == 0) return;
+                StatDefinition stat = RarityData.bonusStat(statId);
+                if (stat == null || value == 0) return;
                 stat.attributeHolder().ifPresent(attribute -> {
                     AttributeInstance instance = entity.getAttributes().getInstance(attribute);
                     if (instance == null) return;

@@ -8,6 +8,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Depuis quand chaque joueur court, côté serveur (Charge en dépend). Le seul suivi à chaque tick des passifs :
@@ -21,8 +22,7 @@ public final class SprintTracker {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-        if (player.level().isClientSide()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.isSprinting()) SPRINT_START.putIfAbsent(player, player.level().getGameTime());
         else SPRINT_START.remove(player);
     }

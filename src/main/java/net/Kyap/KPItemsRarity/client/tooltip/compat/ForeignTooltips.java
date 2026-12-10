@@ -20,15 +20,16 @@ public final class ForeignTooltips {
     private ForeignTooltips() {}
 
     /** Dans l'ordre : la première règle qui prend une ligne la garde. */
-    private static final List<LineRule> RULES = List.of(new HoldBarRule(), new KeyHintRule(), new GaugeRule());
+    private static final List<LineRule> RULES = List.of(new HoldBarRule(), new KeyHintRule(), new GaugeRule(), new DropChanceRule());
 
     /**
      * @param remaining les lignes qu'aucune règle n'a prises
      * @param keys      les touches à afficher au bout de la première ligne de la description ("Z", "Maj")
      * @param hold      remplissage d'une barre de maintien en cours, de 0 à 1, ou -1 s'il n'y en a pas
      * @param gauges    les jauges ("Impact sur le stress cinétique" : 1 sur 3, "Faible"), à montrer comme des stats
+     * @param dropChance chance de butin en pourcent (Field Guide), ou -1 s'il n'y en a pas
      */
-    public record Result(List<Component> remaining, List<String> keys, float hold, List<Gauge> gauges) {
+    public record Result(List<Component> remaining, List<String> keys, float hold, List<Gauge> gauges, float dropChance) {
         public boolean holding() {
             return hold >= 0;
         }
@@ -43,6 +44,7 @@ public final class ForeignTooltips {
         private final List<Component> remaining = new ArrayList<>();
         private final List<Gauge> gauges = new ArrayList<>();
         private float hold = -1;
+        private float dropChance = -1;
 
         /** Une jauge prend avec elle la ligne juste au-dessus si c'est son libellé ("... :"). */
         public void gauge(int filled, int total, String word) {
@@ -61,13 +63,17 @@ public final class ForeignTooltips {
             if (!keys.contains(key)) keys.add(key);
         }
 
+        public void dropChance(float percent) {
+            dropChance = Math.max(0, Math.min(100, percent));
+        }
+
         public void hold(float progress) {
             hold = Math.max(0, Math.min(1, progress));
         }
     }
 
     public static Result read(List<Component> lines) {
-        if (!ClientConfig.groupForeignKeys()) return new Result(lines, List.of(), -1, List.of());
+        if (!ClientConfig.groupForeignKeys()) return new Result(lines, List.of(), -1, List.of(), -1);
         Found found = new Found();
         List<Component> remaining = found.remaining;
         for (Component line : lines) {
@@ -81,6 +87,6 @@ public final class ForeignTooltips {
             }
             if (!taken) remaining.add(line);
         }
-        return new Result(List.copyOf(remaining), List.copyOf(found.keys), found.hold, List.copyOf(found.gauges));
+        return new Result(List.copyOf(remaining), List.copyOf(found.keys), found.hold, List.copyOf(found.gauges), found.dropChance);
     }
 }

@@ -64,8 +64,8 @@ public final class AttributeEvents {
         ItemStats stats = stack.get(ModDataComponents.STATS);
         if (stats == null) return;
         stats.pointsWithExo().forEach((statId, points) -> {
-            StatDefinition stat = RarityData.stat(statId);
-            if (stat == null || stat.base || points == 0) return;
+            StatDefinition stat = RarityData.bonusStat(statId);
+            if (stat == null || points == 0) return;
             stat.attributeHolder().ifPresent(attribute -> sink.accept(attribute,
                     new AttributeModifier(KPItemsRarity.id(STAT_PREFIX + statId + "/" + slotKey), points * stat.scale, stat.parsedOperation())));
         });
