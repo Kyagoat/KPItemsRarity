@@ -15,10 +15,10 @@ public class Config {
             .define("disableVanillaCrits", true);
 
     public static final ModConfigSpec.IntValue INVENTORY_SCAN_INTERVAL = BUILDER
-            .comment("Toutes les combien de ticks l'inventaire des joueurs est vérifié pour donner une rareté",
-                     "aux équipements qui n'en ont pas (échanges villageois, table de forgeron, commandes...).",
-                     "20 ticks = 1 seconde. 0 = désactivé.")
-            .defineInRange("inventoryScanInterval", 20, 0, 1200);
+            .comment("Toutes les combien de ticks l'inventaire des joueurs est revérifié, en filet de sécurité.",
+                     "Les objets sont déjà tirés dès qu'ils arrivent dans un emplacement ; ce scan rattrape les cas",
+                     "rares et met à jour les objets après un rééquilibrage. 20 ticks = 1 seconde. 0 = désactivé.")
+            .defineInRange("inventoryScanInterval", 200, 0, 1200);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 }
